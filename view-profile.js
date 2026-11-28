@@ -8,7 +8,20 @@ export const meta = { label: 'Accueil', icon: 'home' };
 
 export function render(ctx) {
   ctx.setHead('', '');
-  ctx.setActions([h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Réglages', onclick: () => { location.hash = '#/settings'; } }, icon('settings'))]);
+  const menu = h('div', { class: 'home-glass-menu', hidden: true },
+    h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, 'Réglages'));
+  const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', onclick: () => {
+    if (!menu.hidden) closeMenu();
+    else { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
+  } }, h('span', { class: 'home-glass-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
+  const options = h('div', { class: 'home-glass-anchor' }, trigger, menu);
+  function closeMenu() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
+  const outside = e => { if (!options.contains(e.target)) closeMenu(); };
+  const escape = e => { if (e.key === 'Escape') closeMenu(); };
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('keydown', escape);
+  ctx.onLeave(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
+  ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
   const photoInput = h('input', {
