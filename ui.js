@@ -127,7 +127,7 @@ export function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = dark ? '#1a1c1b' : '#ffffff';
+  if (m) m.content = (!location.hash || /^#\/home(?:\/|$)/.test(location.hash)) ? '#080609' : (dark ? '#1a1c1b' : '#ffffff');
 }
 
 export function setTheme(t) {
@@ -135,3 +135,5 @@ export function setTheme(t) {
   applyTheme();
 }
 
+
+window.addEventListener('hashchange', applyTheme);
