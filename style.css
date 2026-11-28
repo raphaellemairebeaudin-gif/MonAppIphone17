@@ -1669,3 +1669,16 @@ html:has(.home-dashboard),body:has(.home-dashboard){background:#080609;}
 .home-gallery-empty{margin-top:30px;text-align:center;color:rgba(255,255,255,.65);font-size:14px;}
 @keyframes home-gallery-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.home-gallery-panel{animation:none;}}
+
+/* Une grille vide tient dans l'écran, sans défilement ni rebond. */
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))){
+ overflow:hidden;overscroll-behavior:none;
+ display:flex;flex-direction:column;
+}
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) > .topbar{flex:none;}
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) > main{
+ flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;
+}
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-dashboard{flex:1;min-height:0;}
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-profile-line{flex:none;}
+#app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-icon-grid{flex:1 1 0;height:auto;min-height:0;}
