@@ -22,6 +22,16 @@ export function render(ctx) {
         h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter une information'),close),
         h('p',{class:'home-gallery-empty'},'Les informations à ajouter à ton accueil apparaîtront ici.')));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
+    const panel = gallery.querySelector('.home-gallery-panel');
+    let startY = null;
+    const expand = () => panel.classList.add('expanded');
+    panel.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
+    panel.addEventListener('touchmove',e=>{
+      if(startY!==null && startY-e.touches[0].clientY>18) expand();
+    },{passive:true});
+    panel.addEventListener('touchend',()=>{startY=null;},{passive:true});
+    panel.addEventListener('touchcancel',()=>{startY=null;},{passive:true});
+    panel.addEventListener('wheel',e=>{if(e.deltaY>0)expand();},{passive:true});
     document.body.append(gallery);
     close.focus();
   }
