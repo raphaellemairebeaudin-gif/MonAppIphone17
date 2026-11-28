@@ -254,8 +254,8 @@ function buildShell() {
       sub.textContent = s || '';
       head.hidden = !t && !s;
       backHref = opts.back || null;
-      menuBtn.replaceChildren(icon(backHref ? 'chevron-left' : 'menu-2'));
-      menuBtn.setAttribute('aria-label', backHref ? 'Retour' : 'Ouvrir le menu');
+      menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'menu-2'));
+      menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Ouvrir le menu');
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },
