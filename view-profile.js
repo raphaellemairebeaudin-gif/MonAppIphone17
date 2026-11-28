@@ -6,7 +6,27 @@ export const meta = { label: 'Accueil', icon: 'home' };
 
 export function render(ctx) {
   ctx.setHead('', '');
+  let gallery = null;
+  function closeGallery() {
+    if (!gallery) return;
+    gallery.remove();
+    gallery = null;
+    trigger.focus();
+  }
+  function openGallery() {
+    if (gallery) return;
+    const close = h('button',{type:'button',class:'home-gallery-close','aria-label':'Fermer',onclick:closeGallery},'×');
+    gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter une information'},
+      h('div',{class:'home-gallery-panel'},
+        h('div',{class:'home-gallery-handle','aria-hidden':'true'}),
+        h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter une information'),close),
+        h('p',{class:'home-gallery-empty'},'Les informations à ajouter à ton accueil apparaîtront ici.')));
+    gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
+    document.body.append(gallery);
+    close.focus();
+  }
   const menu = h('div', { class: 'home-glass-menu', hidden: true },
+    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery();}},'Ajouter une information'),
     h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, 'Réglages'));
   const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', onclick: () => {
     if (!menu.hidden) closeMenu();
@@ -15,10 +35,10 @@ export function render(ctx) {
   const options = h('div', { class: 'home-glass-anchor' }, trigger, menu);
   function closeMenu() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
   const outside = e => { if (!options.contains(e.target)) closeMenu(); };
-  const escape = e => { if (e.key === 'Escape') closeMenu(); };
+  const escape = e => { if (e.key === 'Escape') { if(gallery) closeGallery(); else closeMenu(); } };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
-  ctx.onLeave(() => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
+  ctx.onLeave(() => { closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
