@@ -48,7 +48,7 @@ export function render(ctx) {
   const escape = e => { if (e.key === 'Escape') { if(gallery) closeGallery(); else closeMenu(); } };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
-  ctx.onLeave(() => { closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
+  ctx.onLeave(() => { app.removeEventListener('touchmove',stopEmptyScroll); closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
@@ -76,6 +76,12 @@ export function render(ctx) {
     });
     root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:editName},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
   };
+  const app = document.getElementById('app');
+  const stopEmptyScroll = e => {
+    if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap') && e.cancelable) e.preventDefault();
+  };
+  app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
+
   ctx.main.replaceChildren(root);
   ctx.onData(draw);
   draw();
