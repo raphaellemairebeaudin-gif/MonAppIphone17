@@ -22,6 +22,7 @@ export function render(ctx) {
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
+  const grid = h('div', {class:'home-icon-grid','aria-hidden':'true'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
   const draw = () => {
     const profile = db.getProfile().data;
     const parts = String(profile.name || '').trim().split(/\s+/).filter(Boolean);
@@ -43,7 +44,7 @@ export function render(ctx) {
           }
         }, 'Enregistrer')));
     });
-    root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:editName},h('span',{class:'home-name'},'Bonjour, '+firstName)))));
+    root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:editName},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
   };
   ctx.main.replaceChildren(root);
   ctx.onData(draw);
