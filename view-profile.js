@@ -9,9 +9,11 @@ export function render(ctx) {
   let gallery = null;
   function closeGallery() {
     if (!gallery) return;
-    gallery.remove();
+    const closing = gallery;
     gallery = null;
-    trigger.focus();
+    closing.classList.add('closing');
+    setTimeout(()=>closing.remove(),260);
+    trigger.focus({preventScroll:true});
   }
   function openGallery() {
     if (gallery) return;
@@ -25,31 +27,42 @@ export function render(ctx) {
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
     const panel = gallery.querySelector('.home-gallery-panel');
     let lastY = null;
+    let moved = false;
+    let offset = 0;
     const maxHeight = () => gallery.clientHeight - (parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);
-    const grow = delta => {
-      const current = panel.getBoundingClientRect().height;
-      const next = Math.min(maxHeight(), current + Math.max(0,delta));
-      panel.style.height = next + 'px';
-      return Math.max(0,delta - (next-current));
+    const move = delta => {
+      if(!gallery)return;
+      const current=panel.getBoundingClientRect().height;
+      if(delta>0){
+        const undo=Math.min(offset,delta);offset-=undo;delta-=undo;
+        const next=Math.min(maxHeight(),current+delta);
+        panel.style.height=next+'px';
+        panel.scrollTop+=Math.max(0,delta-(next-current));
+      }else{
+        let down=-delta;
+        const consumed=Math.min(panel.scrollTop,down);
+        panel.scrollTop-=consumed;down-=consumed;
+        const min=gallery.clientHeight*.58;
+        const shrink=Math.min(Math.max(0,current-min),down);
+        panel.style.height=(current-shrink)+'px';
+        offset+=down-shrink;
+      }
+      panel.style.transform='translateY('+offset+'px)';
+      if(offset>Math.min(140,gallery.clientHeight*.18))closeGallery();
     };
-    panel.addEventListener('touchstart',e=>{lastY=e.touches[0].clientY;},{passive:true});
+    panel.addEventListener('touchstart',e=>{lastY=e.touches[0].clientY;moved=false;},{passive:true});
     panel.addEventListener('touchmove',e=>{
-      if(lastY===null)return;
-      const y=e.touches[0].clientY, delta=lastY-y;
-      lastY=y;
-      if(delta>0 && panel.getBoundingClientRect().height < maxHeight()-1){
-        if(e.cancelable)e.preventDefault();
-        const rest=grow(delta);
-        if(rest>0)panel.scrollTop+=rest;
-      }
+      if(lastY===null||!gallery)return;
+      const y=e.touches[0].clientY,delta=lastY-y;
+      if(!moved&&Math.abs(delta)<4)return;
+      moved=true;lastY=y;
+      if(e.cancelable)e.preventDefault();
+      move(delta);
     },{passive:false});
-    panel.addEventListener('touchend',()=>{lastY=null;},{passive:true});
-    panel.addEventListener('touchcancel',()=>{lastY=null;},{passive:true});
-    panel.addEventListener('wheel',e=>{
-      if(e.deltaY>0 && panel.getBoundingClientRect().height<maxHeight()-1){
-        e.preventDefault();panel.scrollTop+=grow(e.deltaY);
-      }
-    },{passive:false});
+    const finish=()=>{lastY=null;if(gallery&&offset){offset=0;panel.style.transition='transform .2s ease-out';panel.style.transform='translateY(0)';setTimeout(()=>panel.style.transition='',210);}};
+    panel.addEventListener('touchend',finish,{passive:true});
+    panel.addEventListener('touchcancel',finish,{passive:true});
+    panel.addEventListener('wheel',e=>{e.preventDefault();move(e.deltaY);},{passive:false});
     document.body.append(gallery);
     close.focus();
   }
