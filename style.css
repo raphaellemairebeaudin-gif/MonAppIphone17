@@ -1542,3 +1542,25 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 .glass-swatch::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--swatch);border:1px solid #999;}
 .glass-color-picker{display:flex;align-items:center;justify-content:space-between;padding:12px 0;}
 .glass-color-picker input{width:48px;height:36px;padding:2px;border-radius:10px;}
+
+/* Fond d'accueil monochrome, lumineux et profond sous le verre */
+#app:has(.home-dashboard){
+ background:
+ radial-gradient(ellipse at 12% 16%,rgba(255,255,255,.42),transparent 38%),
+ radial-gradient(ellipse at 88% 43%,rgba(255,255,255,.24),transparent 34%),
+ linear-gradient(132deg,transparent 24%,rgba(255,255,255,.24) 39%,rgba(255,255,255,.04) 53%,transparent 64%),
+ linear-gradient(155deg,#34383d 0%,#15171a 45%,#555a60 76%,#111316 100%);
+ background-attachment:local;
+ color:#fff;
+ --text:#fff;--sec:#d3d5d8;--line:rgba(255,255,255,.24);
+}
+#app:has(.home-dashboard) .home-feature,#app:has(.home-dashboard) .home-module{
+ background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.045) 48%,rgba(255,255,255,.12)),rgba(255,255,255,.075);
+ border:1px solid rgba(255,255,255,.38);
+ box-shadow:inset 1px 1px 2px rgba(255,255,255,.6),inset -1px -1px 2px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.16);
+}
+#app:has(.home-dashboard) .home-glass-menu{background:rgba(40,43,47,.82);color:#fff;}
+#app:has(.home-dashboard) .home-avatar{background:rgba(255,255,255,.13);color:#fff;}
+/* Le menu latéral conserve ses couleurs habituelles. */
+#app:has(.home-dashboard) .drawer{--text:#161716;--sec:#76787a;--line:#e4e5e6;color:var(--text);}
+[data-theme="dark"] #app:has(.home-dashboard) .drawer{--text:#e9eae8;--sec:#8e918f;--line:#303332;}
