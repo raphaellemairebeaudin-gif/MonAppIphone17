@@ -1658,3 +1658,14 @@ html:has(.home-dashboard),body:has(.home-dashboard){background:#080609;}
  height:clamp(300px,calc(100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 190px),650px);
 }
 .home-icon-slot{min-width:0;min-height:0;background:transparent;border:0;}
+
+/* Galerie d'informations inspirée du sélecteur de widgets iOS. */
+.home-gallery-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%);color:#fff;}
+.home-gallery-panel{width:100%;max-width:680px;height:calc(100% - env(safe-area-inset-top,0px) - 12px);border-radius:30px 30px 0 0;background:rgba(32,30,34,.65);border:1px solid rgba(255,255,255,.08);padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;animation:home-gallery-enter .28s cubic-bezier(.2,.8,.2,1);}
+.home-gallery-handle{width:34px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);margin:0 auto 18px;}
+.home-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.home-gallery-head h2{font-size:23px;line-height:1.2;letter-spacing:-.5px;}
+.home-gallery-close{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:white;font-size:25px;line-height:1;}
+.home-gallery-empty{margin-top:30px;text-align:center;color:rgba(255,255,255,.65);font-size:14px;}
+@keyframes home-gallery-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.home-gallery-panel{animation:none;}}
