@@ -1699,3 +1699,6 @@ body:has(.home-icon-grid:not(:has(.home-icon-slot > *))){
 body:has(.home-gallery-overlay){touch-action:pan-y;}
 html:has(.home-gallery-overlay){touch-action:pan-y;}
 .home-gallery-overlay,.home-gallery-panel{touch-action:pan-y;}
+
+.home-gallery-safe-probe{position:absolute;visibility:hidden;pointer-events:none;width:0;height:calc(env(safe-area-inset-top,0px) + 12px);}
+.home-gallery-panel{transition:none;touch-action:pan-y;overflow-y:auto;}
