@@ -1613,3 +1613,27 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 
 /* Le fond occupe exactement le cadre du téléphone, indépendamment du scroll. */
 #app:has(.home-dashboard){background-size:100% 100%;background-position:center top;background-origin:border-box;}
+
+/* Menu d'accueil : verre fumé doux, inspiré du widget de référence. */
+#app:has(.home-dashboard) .home-glass-trigger.icon-btn,
+#app:has(.home-dashboard) .home-glass-menu{
+ background:rgba(32,30,34,.48);
+ border:1px solid rgba(255,255,255,.035);
+ box-shadow:none;
+ -webkit-backdrop-filter:blur(16px) saturate(135%);
+ backdrop-filter:blur(16px) saturate(135%);
+ color:#fff;
+}
+#app:has(.home-dashboard) .home-glass-trigger.icon-btn{
+ width:48px;height:36px;border-radius:12px;
+}
+#app:has(.home-dashboard) .home-glass-dots{gap:4px;}
+#app:has(.home-dashboard) .home-glass-dots i{width:4px;height:4px;background:#fff;}
+#app:has(.home-dashboard) .home-glass-menu{
+ min-width:180px;border-radius:18px;padding:6px;
+}
+#app:has(.home-dashboard) .home-glass-option{
+ background:transparent;border:0;border-radius:12px;color:#fff;
+ text-shadow:none;font-weight:500;padding:13px 15px;
+}
+#app:has(.home-dashboard) .home-glass-option:active{background:rgba(255,255,255,.09);}
