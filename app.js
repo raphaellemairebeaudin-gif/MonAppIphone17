@@ -107,7 +107,7 @@ function noteSwipePreview() {
 }
 document.addEventListener('touchstart', e => {
   if (!ui || e.touches.length !== 1 || gesture || gestureFinishTimer) return;
-  if (document.querySelector('#app .home-dashboard')) return;
+  if (current === 'settings' || document.querySelector('#app .home-dashboard')) return;
   if (document.querySelector('.sheet-wrap.open') ||
       e.target.closest('.toolbar, .budget-cards-scroll, .notes-folder-strip, input[type=range]')) return;
   const t = e.touches[0];
@@ -283,6 +283,7 @@ function renderRoute() {
   dataHandler = null;
   const [, name, param] = location.hash.split('/');
   current = views[name] ? name : 'home';
+  root.dataset.route = current;
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);
   ui.ctx.main.replaceChildren();
