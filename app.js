@@ -269,9 +269,7 @@ function drawDrawer() {
   const link = (k) => h('a', { href: '#/' + k, class: 'nav' + (k === current ? ' on' : ''), onclick: () => setMenu(false) },
     icon(views[k].meta.icon), views[k].meta.label);
   ui.drawer.replaceChildren(
-    ...NAV.map(link),
-    h('div', { class: 'spacer' }),
-    h('div', { class: 'bottom' }, link('settings'))
+    ...NAV.map(link)
   );
 }
 
