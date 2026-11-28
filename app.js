@@ -107,6 +107,7 @@ function noteSwipePreview() {
 }
 document.addEventListener('touchstart', e => {
   if (!ui || e.touches.length !== 1 || gesture || gestureFinishTimer) return;
+  if (document.querySelector('#app .home-dashboard')) return;
   if (document.querySelector('.sheet-wrap.open') ||
       e.target.closest('.toolbar, .budget-cards-scroll, .notes-folder-strip, input[type=range]')) return;
   const t = e.touches[0];
