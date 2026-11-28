@@ -1831,3 +1831,12 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-widget-choice[aria-pressed="true"] .home-widget-add{background:rgba(255,255,255,.16);}
 .home-widget-choice:focus-visible,.home-widget-live:focus-visible{outline:2px solid white;outline-offset:2px;}
 .home-widget-choice:active,.home-widget-live:active{opacity:.75;}
+
+/* Widgets de synthèse : largeur double, métriques hiérarchisées. */
+.home-widget-wide{grid-column:1/-1;}
+.home-widget-wide .home-widget-face{min-height:152px;gap:14px;}
+.home-widget-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;}
+.home-widget-metric{display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:8px;border-top:1px solid rgba(255,255,255,.10);}
+.home-widget-metric strong{font-size:18px;line-height:1.2;font-weight:650;overflow-wrap:anywhere;}
+.home-widget-metric span{font-size:12px;line-height:1.35;color:rgba(255,255,255,.68);overflow-wrap:anywhere;}
+.home-widget-metric:last-child:nth-child(odd){grid-column:1/-1;}
