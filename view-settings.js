@@ -25,7 +25,7 @@ async function clearLocal() {
 }
 
 export function render(ctx) {
-  ctx.setHead(meta.label, 'Apparence');
+  ctx.setHead(meta.label, 'Apparence', { back: '#/home' });
   ctx.main.append(
     h('h3', { class: 'sec' }, 'Thème'),
     seg([['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']], getTheme(), setTheme),
