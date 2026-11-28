@@ -1,5 +1,5 @@
 import * as db from './db.js';
-import { h, toast, errMsg, sheet, field } from './ui.js';
+import { h, icon, toast, errMsg, sheet, field } from './ui.js';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
@@ -66,10 +66,11 @@ export function render(ctx) {
     document.body.append(gallery);
     close.focus();
   }
-  const menu = h('div', { class: 'home-glass-menu', hidden: true },
-    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery();}},'Ajouter une information'),
-    h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, 'Réglages'));
-  const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', onclick: () => {
+  const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
+    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery();}},h('span',{},'Ajouter une information'),icon('plus')),
+    h('div',{class:'home-menu-divider','aria-hidden':'true'}),
+    h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, h('span',{},'Réglages'),icon('settings')));
+  const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', 'aria-controls': 'home-options', onclick: () => {
     if (!menu.hidden) closeMenu();
     else { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
   } }, h('span', { class: 'home-glass-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
