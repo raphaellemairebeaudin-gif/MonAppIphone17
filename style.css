@@ -1726,3 +1726,8 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 #app[data-route="settings"] > main{background:transparent;}
 #app[data-route="settings"] > .head{background:transparent;color:#fff;}
 #app[data-route="settings"] > .drawer,#app[data-route="settings"] > .overlay{display:none!important;}
+
+/* Réglages : retour au même emplacement que le menu de l’accueil. */
+#app[data-route="settings"] > .topbar > .bar{justify-content:flex-end;}
+#app[data-route="settings"] > .topbar > .bar > .actions:empty{display:none;}
+#app[data-route="settings"] > .topbar > .bar > .icon-btn{margin-left:auto;flex:none;}
