@@ -1768,3 +1768,46 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-gallery-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);font-size:25px;margin-bottom:5px;}
 .home-gallery-empty h3{margin:0;color:#fff;font-size:16px;font-weight:600;}
 .home-gallery-empty p{margin:0;color:rgba(255,255,255,.65);font-size:14px;line-height:1.45;}
+
+/* Design system — repères communs des pages principales et surfaces modales. */
+:root{
+ --ds-page-inset:20px;
+ --ds-page-top:22px;
+ --ds-control-size:44px;
+ --ds-title-gap:24px;
+ --ds-title-size:clamp(24px,6vw,32px);
+ --ds-title-weight:750;
+ --ds-title-leading:1.15;
+ --ds-title-tracking:-1px;
+ --ds-sheet-inset:22px;
+}
+#app:is([data-route="home"],[data-route="settings"]) > .topbar{
+ padding-top:calc(env(safe-area-inset-top,0px) + var(--ds-page-top));
+}
+#app:is([data-route="home"],[data-route="settings"]) > .topbar > .bar{
+ height:var(--ds-control-size);padding:0 var(--ds-page-inset);
+ justify-content:flex-end;align-items:center;
+}
+#app[data-route="home"] .home-glass-anchor{margin:0;}
+#app[data-route="settings"] > .topbar > .bar > .actions{display:none;}
+#app[data-route="home"] .home-glass-trigger.icon-btn,
+#app[data-route="settings"] > .topbar > .bar > .icon-btn,
+.home-gallery-close{width:var(--ds-control-size);height:var(--ds-control-size);}
+#app:is([data-route="home"],[data-route="settings"]) > main{
+ box-sizing:border-box;width:100%;max-width:640px;padding-inline:var(--ds-page-inset);
+}
+#app[data-route="home"] .home-dashboard,
+#app:has(.home-dashboard) .home-dashboard{padding-top:var(--ds-title-gap);}
+#app[data-route="home"] .home-profile-line{padding:0;}
+#app[data-route="home"] .home-name-button{display:block;padding:0;margin:0;border:0;line-height:var(--ds-title-leading);}
+#app[data-route="home"] .home-name,
+#app[data-route="settings"] > .head h1{
+ display:block;margin:0;font-size:var(--ds-title-size);font-weight:var(--ds-title-weight);
+ line-height:var(--ds-title-leading);letter-spacing:var(--ds-title-tracking);color:#fff;
+}
+#app[data-route="settings"] > .head{
+ box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;
+ padding:var(--ds-title-gap) var(--ds-page-inset) 0;
+}
+#app[data-route="settings"] > .head .sub:empty{display:none;}
+.home-gallery-panel{padding-inline:var(--ds-sheet-inset);}
