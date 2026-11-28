@@ -17,21 +17,39 @@ export function render(ctx) {
     if (gallery) return;
     const close = h('button',{type:'button',class:'home-gallery-close','aria-label':'Fermer',onclick:closeGallery},'×');
     gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter une information'},
+      h('div',{class:'home-gallery-safe-probe','aria-hidden':'true'}),
       h('div',{class:'home-gallery-panel'},
         h('div',{class:'home-gallery-handle','aria-hidden':'true'}),
         h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter une information'),close),
         h('p',{class:'home-gallery-empty'},'Les informations à ajouter à ton accueil apparaîtront ici.')));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
     const panel = gallery.querySelector('.home-gallery-panel');
-    let startY = null;
-    const expand = () => panel.classList.add('expanded');
-    panel.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
+    let lastY = null;
+    const maxHeight = () => gallery.clientHeight - (parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);
+    const grow = delta => {
+      const current = panel.getBoundingClientRect().height;
+      const next = Math.min(maxHeight(), current + Math.max(0,delta));
+      panel.style.height = next + 'px';
+      return Math.max(0,delta - (next-current));
+    };
+    panel.addEventListener('touchstart',e=>{lastY=e.touches[0].clientY;},{passive:true});
     panel.addEventListener('touchmove',e=>{
-      if(startY!==null && startY-e.touches[0].clientY>18) expand();
-    },{passive:true});
-    panel.addEventListener('touchend',()=>{startY=null;},{passive:true});
-    panel.addEventListener('touchcancel',()=>{startY=null;},{passive:true});
-    panel.addEventListener('wheel',e=>{if(e.deltaY>0)expand();},{passive:true});
+      if(lastY===null)return;
+      const y=e.touches[0].clientY, delta=lastY-y;
+      lastY=y;
+      if(delta>0 && panel.getBoundingClientRect().height < maxHeight()-1){
+        if(e.cancelable)e.preventDefault();
+        const rest=grow(delta);
+        if(rest>0)panel.scrollTop+=rest;
+      }
+    },{passive:false});
+    panel.addEventListener('touchend',()=>{lastY=null;},{passive:true});
+    panel.addEventListener('touchcancel',()=>{lastY=null;},{passive:true});
+    panel.addEventListener('wheel',e=>{
+      if(e.deltaY>0 && panel.getBoundingClientRect().height<maxHeight()-1){
+        e.preventDefault();panel.scrollTop+=grow(e.deltaY);
+      }
+    },{passive:false});
     document.body.append(gallery);
     close.focus();
   }
