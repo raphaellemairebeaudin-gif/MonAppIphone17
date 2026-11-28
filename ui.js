@@ -122,6 +122,7 @@ export const getTheme = () => {
 };
 
 export function applyTheme() {
+  document.documentElement.style.setProperty('--glass-tint', getGlassColor());
   const t = getTheme();
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -132,4 +133,13 @@ export function applyTheme() {
 export function setTheme(t) {
   try { localStorage.setItem('theme', t); } catch (e) { /* stockage indisponible */ }
   applyTheme();
+}
+
+export function getGlassColor() {
+  try { const c=localStorage.getItem('glass-color'); return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#ffffff'; } catch (_) { return '#ffffff'; }
+}
+export function setGlassColor(c) {
+  if (!/^#[0-9a-f]{6}$/i.test(c)) return;
+  try { localStorage.setItem('glass-color',c); } catch (_) {}
+  document.documentElement.style.setProperty('--glass-tint',c);
 }
