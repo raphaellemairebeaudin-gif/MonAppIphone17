@@ -1,11 +1,11 @@
 import * as db from './db.js';
-import { h, initials, toast, errMsg, sheet, field } from './ui.js';
+import { h, icon, initials, toast, errMsg, sheet, field } from './ui.js';
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
 export function render(ctx) {
   ctx.setHead('', '');
-  ctx.setActions([]);
+  ctx.setActions([h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Réglages', onclick: () => { location.hash = '#/settings'; } }, icon('settings'))]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-welcome' });
   const photoInput = h('input', {
