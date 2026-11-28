@@ -1641,3 +1641,6 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 /* Accueil : fond uniforme jusque derrière la barre d'état iOS. */
 html:has(.home-dashboard),body:has(.home-dashboard){background:#080609;}
 #app:has(.home-dashboard) > .topbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+
+/* Accueil minimal : garder la navigation et espacer la salutation du menu. */
+#app:has(.home-dashboard) .home-dashboard{padding-top:24px;}
