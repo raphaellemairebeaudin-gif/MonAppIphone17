@@ -1590,3 +1590,13 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
  scrollbar-width:none;
 }
 #app:has(.home-dashboard) main{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));}
+
+/* iOS: désactiver le scroller composité qui dessine son propre indicateur. */
+#app:has(.home-dashboard){
+ width:100%;
+ padding-right:0;
+ overflow-y:auto;
+ -webkit-overflow-scrolling:auto;
+ scrollbar-width:none!important;
+}
+#app:has(.home-dashboard)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
