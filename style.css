@@ -1644,3 +1644,8 @@ html:has(.home-dashboard),body:has(.home-dashboard){background:#080609;}
 
 /* Accueil minimal : garder la navigation et espacer la salutation du menu. */
 #app:has(.home-dashboard) .home-dashboard{padding-top:24px;}
+
+/* Accueil sans menu latéral ni déplacement horizontal. */
+#app:has(.home-dashboard){overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;}
+#app:has(.home-dashboard) > .topbar > .bar > .icon-btn{display:none;}
+#app:has(.home-dashboard) > .topbar > .bar{justify-content:flex-end;}
