@@ -1682,3 +1682,8 @@ html:has(.home-dashboard),body:has(.home-dashboard){background:#080609;}
 #app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-dashboard{flex:1;min-height:0;}
 #app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-profile-line{flex:none;}
 #app:has(.home-icon-grid:not(:has(.home-icon-slot > *))) .home-icon-grid{flex:1 1 0;height:auto;min-height:0;}
+
+/* Galerie à deux hauteurs, comme le sélecteur de widgets iOS. */
+.home-gallery-panel{height:58%;max-height:calc(100% - env(safe-area-inset-top,0px) - 12px);transition:height .28s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;}
+.home-gallery-panel.expanded{height:calc(100% - env(safe-area-inset-top,0px) - 12px);}
+@media(prefers-reduced-motion:reduce){.home-gallery-panel{transition:none;}}
