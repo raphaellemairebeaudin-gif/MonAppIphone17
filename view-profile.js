@@ -1,10 +1,43 @@
 import * as db from './db.js';
-import { h, icon, toast, errMsg, sheet, field } from './ui.js';
+import { h, icon, toast, errMsg, sheet, field, today, fmtDate, num } from './ui.js';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
+const completed = () => db.all('workout').filter(w => w.data.date && w.data.date <= today() && (w.data.status === 'completed' || !w.data.status)).sort((a,b)=>b.data.date.localeCompare(a.data.date));
+const upcoming = () => db.all('workout').filter(w=>w.data.date >= today() && (w.data.status==='planned' || (!w.data.status && w.data.date>today()))).sort((a,b)=>a.data.date.localeCompare(b.data.date));
+const recentNotes = () => db.all('note').sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''));
+const lowSupp = () => db.all('supp').filter(s=>num(s.data.remaining)<=num(s.data.low));
+const weekStart = () => { const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const widgets = [
+ {id:'train-week',group:'Entraînement',title:'Séances cette semaine',icon:'barbell',route:'train',read:()=>[String(completed().filter(w=>w.data.date>=weekStart()).length),'Séances terminées']},
+ {id:'train-next',group:'Entraînement',title:'Prochaine séance',icon:'calendar',route:'train',read:()=>{const w=upcoming()[0];return w?[w.data.name||'Séance',fmtDate(w.data.date)]:['Aucune','Séance planifiée'];}},
+ {id:'train-last',group:'Entraînement',title:'Dernière séance',icon:'history',route:'train',read:()=>{const w=completed()[0];return w?[w.data.name||'Séance',fmtDate(w.data.date)]:['Aucune','Séance terminée'];}},
+ {id:'notes-recent',group:'Notes',title:'Dernière note',icon:'note',route:'notes',read:()=>{const n=recentNotes()[0];return n?[n.data.title||'Sans titre','Dernière modification'] : ['Aucune','Note enregistrée'];}},
+ {id:'notes-count',group:'Notes',title:'Mes notes',icon:'notes',route:'notes',read:()=>[String(db.all('note').length),'Notes enregistrées']},
+ {id:'supp-stock',group:'Suppléments',title:'Inventaire',icon:'pill',route:'supp',read:()=>[String(db.all('supp').length),'Produits suivis']},
+ {id:'supp-low',group:'Suppléments',title:'À racheter',icon:'shopping-cart',route:'supp',read:()=>[String(lowSupp().length),lowSupp().length?'Produits en stock faible':'Aucun stock faible']},
+ {id:'budget-accounts',group:'Budget',title:'Mes comptes',icon:'wallet',route:'budget',read:()=>[String(db.all('bank_account').length),'Comptes bancaires']},
+ {id:'budget-invest',group:'Budget',title:'Placements',icon:'chart-line',route:'budget',read:()=>[String(db.all('investment_account').length),'Comptes de placement']}
+];
 export function render(ctx) {
+  const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
+  let saving=false;
+  async function toggleWidget(id){
+    if(saving)return;
+    saving=true;
+    try{const ids=selected();await db.saveProfile({homeWidgets:ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]});refreshGallery();}
+    catch(e){toast(errMsg(e));}finally{saving=false;}
+  }
+  function widgetFace(w){
+    const [value,detail]=w.read();
+    return [h('div',{class:'home-widget-label'},icon(w.icon),h('span',{},w.title)),h('strong',{class:'home-widget-value'},value),h('span',{class:'home-widget-detail'},detail)];
+  }
+  function refreshGallery(){
+    const list=gallery?.querySelector('.home-widget-catalog');if(!list)return;
+    const ids=selected();
+    list.replaceChildren(...[...new Set(widgets.map(w=>w.group))].map(group=>h('section',{class:'home-widget-group'},h('h3',{},group),h('div',{class:'home-widget-choices'},...widgets.filter(w=>w.group===group).map(w=>h('button',{type:'button',class:'home-widget-choice','aria-pressed':String(ids.includes(w.id)),onclick:()=>toggleWidget(w.id)},h('div',{class:'home-widget-face'},...widgetFace(w)),h('span',{class:'home-widget-add'},icon(ids.includes(w.id)?'check':'plus'),ids.includes(w.id)?'Ajouté':'Ajouter')))))));
+  }
   ctx.setHead('', '');
   let gallery = null;
   function closeGallery() {
@@ -24,7 +57,7 @@ export function render(ctx) {
         h('div',{class:'home-gallery-handle','aria-hidden':'true'}),
         h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter une information'),close),
         h('p',{class:'home-gallery-description'},'Personnalise ton écran d’accueil.'),
-        h('div',{class:'home-gallery-empty'},h('span',{class:'home-gallery-empty-icon'},icon('layout-grid')),h('h3',{},'Aucune information disponible'),h('p',{},'Les informations que tu pourras ajouter apparaîtront ici.'))));
+        h('div',{class:'home-widget-catalog'})));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
     const panel = gallery.querySelector('.home-gallery-panel');
     let lastY = null;
@@ -65,6 +98,7 @@ export function render(ctx) {
     panel.addEventListener('touchcancel',finish,{passive:true});
     panel.addEventListener('wheel',e=>{e.preventDefault();move(e.deltaY);},{passive:false});
     document.body.append(gallery);
+    refreshGallery();
     close.focus();
   }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
@@ -85,7 +119,7 @@ export function render(ctx) {
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
-  const grid = h('div', {class:'home-icon-grid','aria-hidden':'true'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
+  const grid = h('div', {class:'home-icon-grid'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
   const draw = () => {
     const profile = db.getProfile().data;
     const parts = String(profile.name || '').trim().split(/\s+/).filter(Boolean);
@@ -107,6 +141,10 @@ export function render(ctx) {
           }
         }, 'Enregistrer')));
     });
+    const ids=selected();
+    grid.classList.toggle('has-widgets',ids.length>0);
+    grid.replaceChildren(...(ids.length?ids.map(id=>{const w=widgets.find(v=>v.id===id);return h('div',{class:'home-icon-slot'},h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w)));}):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
+    refreshGallery();
     root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:editName},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
   };
   const app = document.getElementById('app');
