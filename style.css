@@ -1604,7 +1604,7 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 /* Fond noir OLED et ruban lumineux inspiré du fond de référence. */
 #app:has(.home-dashboard){
  background-color:#080609;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 920' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='1' x2='.7' y2='0'%3E%3Cstop stop-color='%23240030'/%3E%3Cstop offset='.38' stop-color='%23ff783d'/%3E%3Cstop offset='.48' stop-color='%23fff1ba'/%3E%3Cstop offset='.65' stop-color='%23ff24b7'/%3E%3Cstop offset='1' stop-color='%23490083' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='24'/%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='420' height='920' fill='%23080609'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='46' opacity='.28' filter='url(%23b)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='10' opacity='.7' filter='url(%23g)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='4'/%3E%3C/svg%3E");
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 920' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='1' x2='.7' y2='0'%3E%3Cstop stop-color='%23240030'/%3E%3Cstop offset='.38' stop-color='%23ff783d'/%3E%3Cstop offset='.48' stop-color='%23fff1ba'/%3E%3Cstop offset='.65' stop-color='%23ff24b7'/%3E%3Cstop offset='1' stop-color='%23490083' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b' filterUnits='userSpaceOnUse' x='-150' y='-150' width='720' height='1220'%3E%3CfeGaussianBlur stdDeviation='24'/%3E%3C/filter%3E%3Cfilter id='g' filterUnits='userSpaceOnUse' x='-150' y='-150' width='720' height='1220'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='420' height='920' fill='%23080609'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='46' opacity='.28' filter='url(%23b)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='10' opacity='.7' filter='url(%23g)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='4'/%3E%3C/svg%3E");
  background-size:cover;
  background-position:center;
  background-attachment:scroll;
@@ -1702,3 +1702,8 @@ html:has(.home-gallery-overlay){touch-action:pan-y;}
 
 .home-gallery-safe-probe{position:absolute;visibility:hidden;pointer-events:none;width:0;height:calc(env(safe-area-inset-top,0px) + 12px);}
 .home-gallery-panel{transition:none;touch-action:pan-y;overflow-y:auto;}
+
+.home-gallery-panel{box-sizing:border-box;touch-action:none;}
+.home-gallery-overlay.closing{pointer-events:none;animation:gallery-fade .25s forwards;}
+.home-gallery-overlay.closing .home-gallery-panel{transition:transform .25s ease-in!important;transform:translateY(110%)!important;}
+@keyframes gallery-fade{to{opacity:0}}
