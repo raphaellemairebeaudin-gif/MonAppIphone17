@@ -1747,3 +1747,24 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-menu-divider{height:1px;margin:2px 10px;background:rgba(255,255,255,.12);}
 #app:has(.home-dashboard) .home-glass-trigger[aria-expanded="true"]{background:rgba(255,255,255,.13);}
 .home-glass-option:focus-visible,.home-glass-trigger:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+
+/* Système de fermeture commun et hiérarchie de la galerie. */
+#app[data-route="settings"] > .topbar > .bar > .icon-btn,
+.home-gallery-close,
+#app:has(.home-dashboard) .home-glass-trigger.icon-btn{
+ width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(42,39,45,.78);border:1px solid rgba(255,255,255,.12);
+ color:#fff;box-shadow:none;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ padding:0;flex:none;
+}
+#app[data-route="settings"] > .topbar > .bar > .icon-btn .ti,.home-gallery-close .ti{font-size:22px;line-height:1;}
+.home-gallery-close:active,#app[data-route="settings"] > .topbar > .bar > .icon-btn:active{background:rgba(255,255,255,.18);}
+.home-gallery-close:focus-visible{outline:2px solid white;outline-offset:2px;}
+.home-gallery-panel{background:rgba(29,27,32,.94);padding:10px 22px calc(24px + env(safe-area-inset-bottom,0px));}
+.home-gallery-handle{margin-bottom:16px;background:rgba(255,255,255,.30);}
+.home-gallery-head h2{margin:0;font-size:24px;font-weight:650;letter-spacing:-.6px;}
+.home-gallery-description{margin:5px 0 0;color:rgba(255,255,255,.68);font-size:14px;line-height:1.45;}
+.home-gallery-empty{display:flex;flex-direction:column;align-items:center;gap:9px;margin:32px auto 0;max-width:280px;text-align:center;padding:12px 8px;}
+.home-gallery-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);font-size:25px;margin-bottom:5px;}
+.home-gallery-empty h3{margin:0;color:#fff;font-size:16px;font-weight:600;}
+.home-gallery-empty p{margin:0;color:rgba(255,255,255,.65);font-size:14px;line-height:1.45;}
