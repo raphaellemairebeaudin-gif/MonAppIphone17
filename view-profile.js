@@ -48,7 +48,7 @@ export function render(ctx) {
         offset+=down-shrink;
       }
       panel.style.transform='translateY('+offset+'px)';
-      if(offset>Math.min(140,gallery.clientHeight*.18))closeGallery();
+
     };
     panel.addEventListener('touchstart',e=>{lastY=e.touches[0].clientY;moved=false;},{passive:true});
     panel.addEventListener('touchmove',e=>{
@@ -59,7 +59,7 @@ export function render(ctx) {
       if(e.cancelable)e.preventDefault();
       move(delta);
     },{passive:false});
-    const finish=()=>{lastY=null;if(gallery&&offset){offset=0;panel.style.transition='transform .2s ease-out';panel.style.transform='translateY(0)';setTimeout(()=>panel.style.transition='',210);}};
+    const finish=(e)=>{lastY=null;if(gallery&&e.type==='touchend'&&offset>Math.min(140,gallery.clientHeight*.18)){closeGallery();return;}if(gallery&&offset){offset=0;panel.style.transition='transform .2s ease-out';panel.style.transform='translateY(0)';setTimeout(()=>panel.style.transition='',210);}};
     panel.addEventListener('touchend',finish,{passive:true});
     panel.addEventListener('touchcancel',finish,{passive:true});
     panel.addEventListener('wheel',e=>{e.preventDefault();move(e.deltaY);},{passive:false});
