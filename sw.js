@@ -1,7 +1,7 @@
 
-const CACHE = 'mon-app-safearea-v190';
+const CACHE = 'mon-app-safearea-v191';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=190', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=190',
+  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=191', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=191',
   'view-train.js', 'view-notes.js', 'view-budget.js', 'view-budget-extra.js', 'view-budget-banks.js', 'view-supp.js', 'view-profile.js', 'view-settings.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
       if (cached) return cached;
     }
     try {
-      const res = await fetch(req);
+      const res = await fetch(req, sameOrigin ? {cache:'no-cache'} : undefined);
       if (res.ok && (sameOrigin || cdn)) {
         e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       }
