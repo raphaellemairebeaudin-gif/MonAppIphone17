@@ -1,7 +1,7 @@
 
-const CACHE = 'mon-app-safearea-v199';
+const CACHE = 'mon-app-safearea-v200';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=199', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=199',
+  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=200', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=200',
   'view-train.js', 'view-notes.js', 'view-budget.js', 'view-budget-extra.js', 'view-budget-banks.js', 'view-supp.js', 'view-profile.js', 'view-settings.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
@@ -34,6 +34,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
+  // Explicit refresh requests bypass the service worker and its cache.
+  if (sameOrigin && url.searchParams.has('_refresh')) return;
   const cdn = url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'esm.sh';
   if (!sameOrigin && !cdn) return;
 
@@ -44,7 +46,7 @@ self.addEventListener('fetch', (e) => {
       if (cached) return cached;
     }
     try {
-      const res = await fetch(req, sameOrigin ? {cache:'no-cache'} : undefined);
+      const res = await fetch(req, sameOrigin ? {cache:'no-store'} : undefined);
       if (res.ok && (sameOrigin || cdn)) {
         e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       }
