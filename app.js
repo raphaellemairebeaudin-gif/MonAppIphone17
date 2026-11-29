@@ -109,7 +109,7 @@ document.addEventListener('touchstart', e => {
   if (!ui || e.touches.length !== 1 || gesture || gestureFinishTimer) return;
   if (current === 'settings' || document.querySelector('#app .home-dashboard')) return;
   if (document.querySelector('.sheet-wrap.open') ||
-      e.target.closest('.toolbar, .budget-cards-scroll, .notes-folder-strip, input[type=range]')) return;
+      e.target.closest('.toolbar, .budget-cards-scroll, .budget-tabs, .notes-folder-strip, input[type=range]')) return;
   const t = e.touches[0];
   const menuOpen = document.body.classList.contains('menu-open');
   const note = isNoteEditor() && !menuOpen;
@@ -287,6 +287,7 @@ function renderRoute() {
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);
   ui.ctx.main.replaceChildren();
+  root.scrollTop = 0;
   window.scrollTo(0, 0);
   try {
     views[current].render(ui.ctx, param);
