@@ -1925,3 +1925,7 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 .home-widget-choice .home-widget-face{flex:1;}
 .home-widget-add{min-height:44px;font-size:14px;}
 .home-widget-choice[aria-pressed="true"] .home-widget-add{background:rgba(255,255,255,.14);}
+
+/* Galerie : éviter le flou plein écran pendant les gestes. */
+.home-gallery-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.58);}
+.home-gallery-panel{background:#211f24;will-change:transform;contain:layout paint;}
