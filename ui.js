@@ -1,3 +1,9 @@
+// Retour haptique facultatif : aucun effet si le navigateur ne le permet pas.
+export function haptic(kind = 'selection') {
+  if (typeof navigator.vibrate !== 'function' || document.visibilityState !== 'visible') return;
+  try { navigator.vibrate(kind === 'success' ? [12, 45, 18] : 10); } catch (_) {}
+}
+
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   let value;
@@ -82,7 +88,7 @@ export function seg(options, value, onChange) {
         h('button', {
           type: 'button',
           class: v === value ? 'on' : '',
-          onclick: () => { value = v; draw(); onChange(v); },
+          onclick: () => { if (value !== v) haptic(); value = v; draw(); onChange(v); },
         }, l)
       )
     );
