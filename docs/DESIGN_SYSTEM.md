@@ -78,3 +78,6 @@ Photos libres superposables dans la note, gestes pointer à un et deux doigts, p
 
 ## v239
 Neutralisation du focus texte lors des interactions avec les photos, sans bloquer les événements pointer multitouch. Validation syntaxique.
+
+## v241
+Commandes photo superposées, non sérialisées; suppression confirmée, lien HTTP(S) facultatif enregistré sur l'image, ouverture externe via target=_blank (comportement dépendant d'iOS). Validation syntaxique.
