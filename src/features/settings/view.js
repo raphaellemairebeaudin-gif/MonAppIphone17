@@ -55,6 +55,6 @@ export function render(ctx) {
   ctx.setHead(meta.label, '', { back: '#/home', close: true });
   ctx.setFab(null);
   ctx.main.replaceChildren(h('section', { class: 'settings-empty' },
-    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 212'),
+    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 213'),
     h('button',{type:'button',class:'btn',style:{marginTop:'24px'},onclick:e=>refreshApp(e.currentTarget)},'Actualiser l’application'),h('button',{type:'button',class:'btn',style:{marginTop:'12px'},onclick:()=>showRecovery(panel)},'Données supprimées'),panel));
 }

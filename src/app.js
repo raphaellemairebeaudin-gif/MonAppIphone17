@@ -336,7 +336,6 @@ function route() {
 
 db.onChange(() => {
   if (!ui) return;
-  drawDrawer();
   if (dataHandler) dataHandler();
 });
 

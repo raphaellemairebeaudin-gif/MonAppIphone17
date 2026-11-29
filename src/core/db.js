@@ -78,16 +78,21 @@ async function refreshNow(s) {
       if (data.length < 1000) break;
     }
     if (!valid(s)) return false;
-    rows = overlay(all,pending);
-    syncedUser = uid;
-    saveCache();
-    emit();
+    const next=overlay(all,pending);
+    syncedUser=uid;
+    if(canonical(rows)!==canonical(next)){rows=next;saveCache();emit();}
     return true;
   } catch (e) { return false; }
 }
 
-export const all = (kind) => rows.filter((r) => r.kind === kind);
-export const get = (id) => rows.find((r) => r.id === id);
+let indexedRows=null, byKind=new Map(), byId=new Map();
+function indexRows(){
+ if(indexedRows===rows)return;
+ indexedRows=rows;byKind=new Map();byId=new Map();
+ for(const row of rows){byId.set(row.id,row);if(!byKind.has(row.kind))byKind.set(row.kind,[]);byKind.get(row.kind).push(row);}
+}
+export const all=kind=>{indexRows();return [...(byKind.get(kind)||[])];};
+export const get=id=>{indexRows();return byId.get(id);};
 
 export function add(kind, data) {
   const s=scope();

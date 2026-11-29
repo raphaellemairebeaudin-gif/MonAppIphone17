@@ -62,9 +62,9 @@ export function render(ctx) {
     const p=layout()[id],width=p.width===2?4:2;
     saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:width===4?0:Math.min(2,p.col)}}));
   }
-  function widgetSlot(id,p){
+  function widgetSlot(id,p,values){
     const w=widgets.find(v=>v.id===id);
-    const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w));
+    const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w,values)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w,values));
     const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':' home-widget-compact'),style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
@@ -83,6 +83,7 @@ export function render(ctx) {
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
   const grid = h('div', {class:'home-icon-grid'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
+  let gridSignature=null, nameSignature=null;
   const draw = () => {
     const profile = db.getProfile().data;
     const parts = String(profile.name || '').trim().split(/\s+/).filter(Boolean);
@@ -104,12 +105,23 @@ export function render(ctx) {
           }
         }, 'Enregistrer')));
     });
-    drag.cancel();
-    const ids=selected(), positions=layout(ids);
-    grid.classList.toggle('has-widgets',ids.length>0);
-    grid.replaceChildren(...(ids.length?ids.map(id=>widgetSlot(id,positions[id])):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
+    const ids=selected(),positions=layout(ids);
+    const values=ids.map(id=>widgets.find(w=>w.id===id).read());
+    const signature=JSON.stringify([editing,ids,positions,values]);
+    if(signature!==gridSignature){
+      drag.cancel();
+      gridSignature=signature;
+      grid.classList.toggle('has-widgets',ids.length>0);
+      grid.replaceChildren(...(ids.length?ids.map((id,i)=>widgetSlot(id,positions[id],values[i])):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
+    }
     gallery.refresh();
-    root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:()=>{if(!editing)editName();}},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
+    const nameKey=JSON.stringify([firstName,lastName]);
+    if(nameKey!==nameSignature){
+      nameSignature=nameKey;
+      const line=h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:()=>{if(!editing)editName();}},h('span',{class:'home-name'},'Bonjour, '+firstName))));
+      if(root.firstChild&&root.firstChild!==grid)root.firstChild.replaceWith(line);else root.prepend(line);
+    }
+    if(grid.parentNode!==root)root.append(grid);
   };
   const app = document.getElementById('app');
   const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger});
