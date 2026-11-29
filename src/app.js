@@ -395,7 +395,9 @@ function showLogin() {
   window.finishLaunch?.();
 }
 
-db.sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') showLogin(); });
+window.addEventListener('online',()=>{if(session) db.refresh().catch(()=>{});});
+
+db.sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { db.clearUser(); session=null; showLogin(); } });
 
 document.addEventListener('visibilitychange', () => {
   // Ne pas appeler onLeave ici : il détruit la barre d'outils alors que
