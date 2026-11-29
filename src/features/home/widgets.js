@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=222';
-import { today, fmtDate, num } from '../../core/ui.js?v=222';
+import * as db from '../../core/db.js?v=223';
+import { today, fmtDate, num } from '../../core/ui.js?v=223';
 
 const completed = () => db.all('workout').filter(w => w.data.date && w.data.date <= today() && (w.data.status === 'completed' || !w.data.status)).sort((a,b)=>b.data.date.localeCompare(a.data.date));
 const upcoming = () => db.all('workout').filter(w=>w.data.date >= today() && (w.data.status==='planned' || (!w.data.status && w.data.date>today()))).sort((a,b)=>a.data.date.localeCompare(b.data.date));

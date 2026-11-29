@@ -33,3 +33,6 @@ Police système native, sans téléchargement. Accueil : titre 32 px; autres tit
 
 ## Formulaires — v222
 Champs étiquetés : hauteur minimale 46 px, rayon 12 px, police 16 px pour éviter le zoom automatique iOS, focus 2 px. Clavier numérique pour répétitions, décimal pour poids, montants et quantités de suppléments. Désactivation des suggestions textuelles sur les champs numériques. Style aria-invalid disponible pour les futures validations; aucune règle métier ni stratégie de sauvegarde modifiée. Les champs compacts des séries et l'éditeur de notes conservent leur disposition.
+
+## Validation de la fondation — v223
+Les marges principales utilisent le même token que l'accueil. Les styles sont chargés dans l'ordre tokens, base, home. Les modules internes et le cache PWA portent la même version. Les variantes spécialisées sont conservées jusqu'à la refonte de chaque page. Checklist appareil : démarrage, navigation, thème clair/sombre, clavier, galerie, glisser-déposer, sauvegarde et actualisation. Cette validation sur appareil reste nécessaire.
