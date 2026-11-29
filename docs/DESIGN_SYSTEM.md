@@ -60,3 +60,6 @@ Fond existant partagé par les quatre sections, palette sombre fumée, cartes et
 
 ## v232 — nouvelle direction
 Interface claire/sombre système, surfaces neutres, navigation à cinq onglets, page Aujourd’hui en listes. Les anciennes préférences de widgets restent stockées mais ne sont plus utilisées. Les données métier et le schéma restent inchangés. Validation iPhone requise.
+
+## v234
+Actions principales explicites, historique gym extensible, listes de notes et suppléments groupées, comptes en liste verticale. Validation des quantités et verrouillage de sauvegarde des suppléments. Aucun changement de schéma.

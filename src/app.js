@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=233';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=233';
-import * as home from './features/home/view.js?v=233';
+import * as db from './core/db.js?v=234';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=234';
+import * as home from './features/home/view.js?v=234';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=233'),notes:()=>import('./features/notes/view.js?v=233'),budget:()=>import('./features/budget/view.js?v=233'),supp:()=>import('./features/supplements/view.js?v=233'),settings:()=>import('./features/settings/view.js?v=233')};
+const loaders={train:()=>import('./features/training/view.js?v=234'),notes:()=>import('./features/notes/view.js?v=234'),budget:()=>import('./features/budget/view.js?v=234'),supp:()=>import('./features/supplements/view.js?v=234'),settings:()=>import('./features/settings/view.js?v=234')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 

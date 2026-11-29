@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=233';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=233';
+import * as db from '../../core/db.js?v=234';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=234';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -49,7 +49,9 @@ export function render(ctx) {
   ctx.setHead(meta.label, longDate());
 
   ctx.setActions([]);
-  ctx.setFab(addMenu);
+  ctx.setFab(null);
+  let showHistory=false;
+  ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Modifier le plan',onclick:weekPlanSheet},icon('calendar-repeat'))]);
 
   const body = h('div',{class:'dedicated-content training-content'});
   ctx.main.append(body);
@@ -65,10 +67,10 @@ export function render(ctx) {
       const allWorkouts = db.all('workout');
 
       const upcoming = allWorkouts.filter(w => isPending(w))
-        .sort((a,b) => a.data.date.localeCompare(b.data.date));
+        .sort((a,b) => String(a.data.date||'').localeCompare(String(b.data.date||'')));
       const historyList = allWorkouts.filter(isCompleted)
         .sort((a,b) => (b.data.date || '').localeCompare(a.data.date || ''));
-      const sections = [h('section',{class:'dedicated-summary feature-hero'},h('div',{class:'feature-hero-label'},icon('barbell'),h('h2',{},'Mon entraînement')),h('div',{class:'dedicated-metrics'},...[[upcoming.length,'À faire'],[historyList.length,'Terminés'],[todayRoutine?.exercises?.length||0,'Exercices aujourd’hui']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))) )];
+      const sections = [h('button',{class:'btn primary page-create',type:'button',onclick:()=>workoutSheet()},icon('plus'),'Nouvelle séance'),h('section',{class:'dedicated-summary feature-hero'},h('div',{class:'feature-hero-label'},icon('barbell'),h('h2',{},'Mon entraînement')),h('div',{class:'dedicated-metrics'},...[[upcoming.length,'À faire'],[historyList.length,'Terminés'],[todayRoutine?.exercises?.length||0,'Exercices aujourd’hui']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))) )];
 
       if (activePlan) {
         sections.push(h('div', { class: 'card row tap', onclick: weekPlanSheet },
@@ -124,7 +126,7 @@ export function render(ctx) {
       }
 
       if (upcoming.length) {
-        sections.splice(1,0,h('div', {},
+        sections.splice(2,0,h('div', {},
           h('h3', { class: 'sec' }, 'Entraînements à faire'),
           upcoming.map(w => row(
             w.data.name || 'Sans titre',
@@ -140,8 +142,8 @@ export function render(ctx) {
       if (historyList.length) {
         sections.push(
           h('div', {},
-            h('h3', { class: 'sec' }, 'Historique'),
-            historyList.map((w) => {
+            h('div',{class:'dedicated-section-heading'},h('h2',{},'Historique'),historyList.length>5?h('button',{class:'link',type:'button',onclick:()=>{showHistory=!showHistory;draw();}},showHistory?'Réduire':'Tout afficher'):null),
+            (showHistory?historyList:historyList.slice(0,5)).map((w) => {
               const exs = w.data.exercises || [];
               const sets = exs.reduce(
                 (n, e) => n + (e.sets || []).length,

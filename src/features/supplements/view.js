@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=233';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=233';
+import * as db from '../../core/db.js?v=234';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=234';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -13,8 +13,8 @@ export function render(ctx) {
   const summary=h('section',{class:'dedicated-summary feature-hero'});
   const search=h('input',{type:'search',class:'search',placeholder:'Rechercher un supplément','aria-label':'Rechercher un supplément',oninput:()=>draw()});
   const tabs = seg([['all', 'Tous'], ['like', 'Aimés'], ['dislike', 'Moins aimés'], ['low', 'À racheter']], filter, (v) => { filter = v; draw(); });
-  ctx.main.append(summary,search,tabs,body);
-  ctx.setFab(() => suppSheet());
+  ctx.main.append(summary,h('button',{class:'btn primary page-create',type:'button',onclick:()=>suppSheet()},icon('plus'),'Nouveau supplément'),search,tabs,body);
+  ctx.setFab(null);
 
   function draw() {
     const all = db.all('supp');
@@ -28,7 +28,7 @@ export function render(ctx) {
         : empty('Ajoute ton premier supplément', 'Note ce que tu prends, ce que tu aimes et ce qu’il en reste.'));
       return;
     }
-    body.replaceChildren(...list.map((s) => {
+    body.replaceChildren(h('div',{class:'native-list'},...list.map((s) => {
       const d = s.data;
       const low = isLow(d);
       const rating = d.rating === 'like' ? h('span', { class: 'pos' }, icon('thumb-up'))
@@ -44,7 +44,7 @@ export function render(ctx) {
         h('span', { class: low ? 'warn' : '' }, `Il en reste ${num(d.remaining)} ${d.unit || ''}`.trim()),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', fontSize: '20px' } }, rating, minus),
         () => suppSheet(s));
-    }));
+    })));
   }
   ctx.onData(draw);
   draw();
@@ -74,15 +74,19 @@ function suppSheet(existing) {
           if (!confirm('Supprimer ce supplément ?')) return;
           try { await db.remove(existing.id); close(); } catch (e) { toast(errMsg(e)); }
         } }, 'Supprimer'),
-        h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+        h('button', { class: 'btn primary', type: 'button', onclick: async e => {
+          const button=e.currentTarget;if(button.disabled)return;
           const n = name.value.trim();
           if (!n) { err.textContent = 'Donne un nom au produit.'; return; }
-          const data = { name: n, rating: d.rating || 'neutral', remaining: num(remaining.value), unit: unit.value.trim(), low: num(low.value), notes: notes.value.trim() };
+          const valid=v=>/^\d+(?:[.,]\d+)?$/.test(v.trim())&&Number.isFinite(Number(v.replace(',','.')));
+          if(!valid(remaining.value)||!valid(low.value)){err.textContent='Entre des quantités positives ou nulles.';return;}
+          button.disabled=true;
+          const data = { ...d, name: n, rating: d.rating || 'neutral', remaining: num(remaining.value), unit: unit.value.trim(), low: num(low.value), notes: notes.value.trim() };
           try {
             if (existing) await db.update(existing.id, data); else await db.add('supp', data);
             haptic('success');
             close();
-          } catch (e) { err.textContent = errMsg(e); }
+          } catch (e) { err.textContent = errMsg(e); } finally {button.disabled=false;}
         } }, 'Enregistrer')));
   });
 }

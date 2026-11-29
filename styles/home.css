@@ -57,3 +57,34 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 /* Keep tabs in the viewport and reserve room for the home indicator. */
 #app.has-tabs > .app-tabs:not([hidden]){display:flex;position:fixed;bottom:0;left:0;right:0;z-index:25;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right));}
 #app.has-tabs > main{padding-bottom:calc(155px + env(safe-area-inset-bottom,0px));}
+
+/* v234 — explicit actions and grouped lists */
+#app .page-create{width:100%;min-height:48px;margin:8px 0 16px;font-weight:600;gap:8px;border-radius:12px;}
+#app .native-list{background:var(--card);border-radius:16px;overflow:hidden;}
+#app .native-list .row{border-radius:0;margin:0;padding:14px;min-height:64px;}
+#app .native-list .row:last-child{border-bottom:0;}
+#app .budget-cards-scroll{display:flex;flex-direction:column;overflow:visible;gap:10px;padding:0;scroll-snap-type:none;}
+#app .budget-cards-scroll .budget-bank-card{width:100%;min-width:0;max-width:none;min-height:0;height:auto;flex:none;padding:16px;border:0;border-radius:16px;display:flex;flex-direction:column;gap:8px;color:var(--text);}
+#app .budget-bank-card :is(.budget-bank-card-type,.budget-bank-card-bottom,.budget-bank-card-limit){color:var(--sec);}
+#app .budget-bank-card .budget-bank-card-finances{position:static;margin:0;}
+#app .budget-bank-card .budget-bank-card-amount{font-size:25px;color:var(--text);font-variant-numeric:tabular-nums;}
+#app .budget-bank-card .budget-bank-card-name{color:var(--text);}
+#app .dedicated-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px;}
+#app .dedicated-section-heading h2{font-size:20px;letter-spacing:-.3px;}
+#app .dedicated-text-action{color:var(--accent);background:none;border:0;min-height:44px;}
+#app .training-content .row .pill,#app .supplement-content .row .pill{min-height:44px;min-width:44px;}
+#app .notes-folder-strip{display:flex;overflow-x:auto;gap:10px;padding:4px;scrollbar-width:none;}
+#app .notes-folder-tile{flex:0 0 auto;min-width:90px;max-width:160px;display:flex;align-items:center;border-radius:12px;padding:4px;}
+#app .notes-folder-tile button{background:none;border:0;min-height:44px;color:inherit;}
+#app .notes-folder-open{display:flex;align-items:center;gap:6px;min-width:0;}
+#app .notes-folder-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#app .notes-folder-edit{width:36px;flex:none;}
+#app .dedicated-settings-action{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;padding:12px 16px;background:transparent;border:0;text-align:left;}
+#app .dedicated-settings-action span{flex:1;}
+#app .dedicated-settings-action .ti:first-child{color:var(--accent);font-size:21px;}
+#app .dedicated-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+#app .dedicated-metrics>div{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere;}
+#app .dedicated-metrics span{color:var(--sec);}
+#app .dedicated-summary{padding:16px;margin-bottom:12px;}
+#app .dedicated-summary h2{font-size:17px;}
+#app .supplement-content .seg button,#app[data-route=supp] .seg button{white-space:normal;height:auto;min-height:44px;font-size:12px;}

@@ -1,7 +1,7 @@
-import * as db from '../../core/db.js?v=233';
-import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=233';
-import { balance } from './banks.js?v=233';
-import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=233';
+import * as db from '../../core/db.js?v=234';
+import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=234';
+import { balance } from './banks.js?v=234';
+import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=234';
 
 export const meta = { label: 'Budget', icon: 'wallet' };
 
@@ -17,7 +17,7 @@ export function render(ctx, param) {
   }
   ctx.setHead('Budget', '');
   ctx.setActions([]);
-  ctx.setFab(openAddMenu);
+  ctx.setFab(null);
   const overview = h('section', { class: 'budget-overview' });
   const section = h('section', { class: 'budget-cards-section' });
   const investmentsSection = h('section', { class: 'budget-cards-section' });
@@ -113,7 +113,7 @@ export function render(ctx, param) {
     );
   };
   draw();
-  ctx.main.replaceChildren(overview, section, investmentsSection);
+  ctx.main.replaceChildren(overview,h('button',{class:'btn primary page-create',type:'button',onclick:openAddMenu},'+ Nouvelle opération'),section,investmentsSection);
   ctx.onData(draw);
 }
 
