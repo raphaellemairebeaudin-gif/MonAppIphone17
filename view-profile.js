@@ -37,7 +37,7 @@ export function render(ctx) {
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
-    try{const ids=selected();const next=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];await db.saveProfile({homeWidgets:next,homeWidgetLayout:layout(next)});haptic('success');refreshGallery();}
+    try{const ids=selected();const next=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];await db.saveProfile({homeWidgets:next,homeWidgetLayout:layout(next),homeGridVersion:4});haptic('success');refreshGallery();}
     catch(e){toast(errMsg(e));}finally{saving=false;}
   }
   function widgetFace(w){
@@ -106,16 +106,16 @@ export function render(ctx) {
   // Positions en cellules, indépendantes de la largeur de l'écran.
   function layout(ids=selected(), override={}){
     const stored=db.getProfile().data.homeWidgetLayout||{}, result={}, occupied=new Set();
-    const fits=(row,col,width)=>col>=0&&col+width<=2&&row>=0&&Array.from({length:width},(_,i)=>!occupied.has(row*2+col+i)).every(Boolean);
+    const fits=(row,col,width)=>col>=0&&col+width<=4&&row>=0&&Array.from({length:width},(_,i)=>!occupied.has(row*4+col+i)).every(Boolean);
     const place=(id,p)=>{
-      const w=widgets.find(v=>v.id===id), width=p?.width===1||p?.width===2?p.width:(w.wide?2:1);
+      const w=widgets.find(v=>v.id===id), width=p?.width===2||p?.width===4?p.width:(w.wide?4:2);
       let row=Number.isInteger(p?.row)?Math.max(0,Math.min(100,p.row)):0, col=Number.isInteger(p?.col)?p.col:0;
-      if(!fits(row,col,width)){row=0;col=0;while(!fits(row,col,width)){if(++col>=2){col=0;row++;}}}
-      result[id]={row,col,width};for(let i=0;i<width;i++)occupied.add(row*2+col+i);
+      if(!fits(row,col,width)){row=0;col=0;while(!fits(row,col,width)){if(++col>=4){col=0;row++;}}}
+      result[id]={row,col,width};for(let i=0;i<width;i++)occupied.add(row*4+col+i);
     };
     // Le widget déplacé a priorité; les autres conservent leur place si possible.
     for(const id of Object.keys(override))if(ids.includes(id))place(id,override[id]);
-    for(const id of ids)if(!result[id]&&stored[id])place(id,stored[id]);
+    for(const id of ids)if(!result[id]&&stored[id]){const p=stored[id];place(id,db.getProfile().data.homeGridVersion===4?p:{...p,col:p.col*2,width:p.width*2});}
     for(const id of ids)if(!result[id])place(id,null);
     return result;
   }
@@ -124,24 +124,24 @@ export function render(ctx) {
     saving=true;
     try{
       const ordered=[...ids].sort((a,b)=>positions[a].row-positions[b].row||positions[a].col-positions[b].col);
-      await db.saveProfile({homeWidgets:ordered,homeWidgetLayout:positions});
+      await db.saveProfile({homeWidgets:ordered,homeWidgetLayout:positions,homeGridVersion:4});
     }catch(e){toast(errMsg(e));}finally{saving=false;}
   }
   function resizeWidget(id){
-    const p=layout()[id],width=p.width===1?2:1;
-    saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:width===2?0:p.col}}));
+    const p=layout()[id],width=p.width===2?4:2;
+    saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:width===4?0:Math.min(2,p.col)}}));
   }
   let cancelDrag=null;
   function beginDrag(e,id,slot){
     if(!editing||saving||cancelDrag||e.button!==0||e.target.closest('button'))return;
     const pointer=e.pointerId, startX=e.clientX,startY=e.clientY, initial=slot.getBoundingClientRect(), positions=layout(), p=positions[id];
-    const gap=12, cell=(grid.clientWidth-gap)/2, rowStep=172;
+    const gap=12, cell=(grid.clientWidth-3*gap)/4, rowStep=172;
     let moved=false, target=p, ghost=null, marker=null;
     slot.setPointerCapture(pointer);
     const locate=ev=>{
       const rect=grid.getBoundingClientRect();
       const x=ev.clientX-(startX-initial.left)-rect.left, y=ev.clientY-(startY-initial.top)-rect.top;
-      return {width:p.width,col:p.width===2?0:Math.max(0,Math.min(1,Math.round(x/(cell+gap)))),row:Math.max(0,Math.min(100,Math.round(y/rowStep)))};
+      return {width:p.width,col:Math.max(0,Math.min(4-p.width,Math.round(x/(cell+gap)))),row:Math.max(0,Math.min(100,Math.round(y/rowStep)))};
     };
     const move=ev=>{
       if(ev.pointerId!==pointer)return;
@@ -172,10 +172,10 @@ export function render(ctx) {
   function widgetSlot(id,p){
     const w=widgets.find(v=>v.id===id);
     const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w));
-    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===2?' home-widget-wide':' home-widget-compact'),style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
+    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':' home-widget-compact'),style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
-        h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===1?'Agrandir '+w.title:'Rétrécir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===1?'arrows-maximize':'arrows-minimize')));
+        h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===2?'Agrandir '+w.title:'Rétrécir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===2?'arrows-maximize':'arrows-minimize')));
       slot.addEventListener('pointerdown',e=>beginDrag(e,id,slot));
     }
     return slot;
