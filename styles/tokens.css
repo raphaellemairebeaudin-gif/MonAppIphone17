@@ -50,3 +50,17 @@
  --ds-sheet-radius:22px;
  --ds-gallery-radius:30px;
 }
+
+/* Typography roles — interface only, not user-authored rich text. */
+:root{
+ --ds-font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+ --ds-text-page:28px;
+ --ds-text-subsection:17px;
+ --ds-text-secondary:13px;
+ --ds-weight-body:400;
+ --ds-weight-label:500;
+ --ds-weight-heading:650;
+ --ds-leading-body:1.4;
+ --ds-leading-heading:1.2;
+ --ds-tracking-heading:-.5px;
+}

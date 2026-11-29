@@ -27,3 +27,6 @@ Bouton standard : hauteur minimale 46 px, rayon 12 px, texte centré. Primaire :
 
 ## Cartes et conteneurs — v220
 Rayon commun 20 px, padding compact 14 px, standard 16 px, détail 18 px, espacement 12 px. Bordure 1 px lorsque nécessaire; surfaces adaptées au thème, sans ombre ajoutée. Les widgets conservent leurs dimensions, leur grille et leurs gestes. Les fenêtres gardent un rayon supérieur de 22 px, la galerie 30 px. Les composants spécialisés restent à migrer lors de la refonte de leur page.
+
+## Typographie — v221
+Police système native, sans téléchargement. Accueil : titre 32 px; autres titres de page : 28 px pour conserver de la place; titres de fenêtre 20 px; sous-sections 17 px; corps 16 px; secondaire 13 px; légende 12 px. Chiffres tabulaires pour les métriques. Les styles du texte rédigé dans Notes et les dimensions compactes des widgets restent inchangés.

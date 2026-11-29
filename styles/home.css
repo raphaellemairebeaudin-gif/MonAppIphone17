@@ -496,3 +496,6 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 /* v215 — aperçu de déplacement sans recalcul de grille pour chaque pixel */
 .home-drag-peer{transition:transform 180ms cubic-bezier(.2,.75,.25,1);will-change:transform;pointer-events:none;}
 @media(prefers-reduced-motion:reduce){.home-drag-peer{transition:none;}}
+
+/* Stable digits for dashboard metrics; preserve compact widget sizing. */
+.home-widget-value,.home-widget-metric strong{font-variant-numeric:tabular-nums;}

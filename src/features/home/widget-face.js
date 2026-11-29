@@ -1,4 +1,4 @@
-import { h, icon } from '../../core/ui.js?v=220';
+import { h, icon } from '../../core/ui.js?v=221';
 
 export function widgetFace(w,values=w.read()){
     if(w.wide)return [h('div',{class:'home-widget-label'},icon(w.icon),h('span',{},w.title)),h('div',{class:'home-widget-metrics'},...values.map(([value,detail])=>h('div',{class:'home-widget-metric'},h('strong',{},value),h('span',{},detail))))];
