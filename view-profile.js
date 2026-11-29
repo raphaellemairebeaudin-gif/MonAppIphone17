@@ -64,11 +64,11 @@ export function render(ctx) {
     if (gallery) return;
     galleryOpener=opener||trigger;
     const close = h('button',{type:'button',class:'home-gallery-close','aria-label':'Fermer la galerie',onclick:closeGallery},icon('x'));
-    gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter une information'},
+    gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter un widget'},
       h('div',{class:'home-gallery-safe-probe','aria-hidden':'true'}),
       h('div',{class:'home-gallery-panel'},
         h('div',{class:'home-gallery-handle','aria-hidden':'true'}),
-        h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter une information'),close),
+        h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter un widget'),close),
         h('p',{class:'home-gallery-description'},'Personnalise ton écran d’accueil.'),
         h('div',{class:'home-widget-catalog'})));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
@@ -81,7 +81,7 @@ export function render(ctx) {
     close.focus({preventScroll:true});
   }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
-    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery(trigger);}},h('span',{},'Ajouter une information'),icon('plus')),
+    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery(trigger);}},h('span',{},'Ajouter un widget'),icon('plus')),
     h('div',{class:'home-menu-divider','aria-hidden':'true'}),
     h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, h('span',{},'Réglages'),icon('settings')));
   const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', 'aria-controls': 'home-options', onclick: () => {
