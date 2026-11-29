@@ -1,5 +1,5 @@
 import * as db from './db.js';
-import { h, icon, toast, errMsg, sheet, field, today, fmtDate, num } from './ui.js';
+import { h, icon, toast, errMsg, sheet, field, today, fmtDate, num, haptic } from './ui.js';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
@@ -37,7 +37,7 @@ export function render(ctx) {
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
-    try{const ids=selected();await db.saveProfile({homeWidgets:ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]});refreshGallery();}
+    try{const ids=selected();await db.saveProfile({homeWidgets:ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]});haptic('success');refreshGallery();}
     catch(e){toast(errMsg(e));}finally{saving=false;}
   }
   function widgetFace(w){
