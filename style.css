@@ -1840,3 +1840,21 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-widget-metric strong{font-size:18px;line-height:1.2;font-weight:650;overflow-wrap:anywhere;}
 .home-widget-metric span{font-size:12px;line-height:1.35;color:rgba(255,255,255,.68);overflow-wrap:anywhere;}
 .home-widget-metric:last-child:nth-child(odd){grid-column:1/-1;}
+
+/* Défilement natif : inertie iOS, rebond local et gestes horizontaux indépendants. */
+#app{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;}
+#app:has(.home-dashboard){-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
+#app[data-route="settings"]{overflow-y:auto;overscroll-behavior-y:contain;}
+.sheet,.drawer,.note-editing-host,.notes-icon-picker,.note-size-menu,.home-gallery-panel{
+ -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+}
+.budget-tabs,.budget-cards-scroll,.notes-folder-strip{
+ -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+}
+.home-gallery-panel{touch-action:pan-y;overflow-y:auto;}
+.home-gallery-handle,.home-gallery-head{touch-action:none;}
+.home-gallery-handle{position:relative;}
+.home-gallery-handle::after{content:"";position:absolute;inset:-12px -28px;}
+.home-gallery-overlay{overscroll-behavior:contain;}
+body:has(.home-gallery-overlay) #app{overflow:hidden!important;}
+@media(prefers-reduced-motion:reduce){#app,.sheet,.home-gallery-panel{scroll-behavior:auto;}}
