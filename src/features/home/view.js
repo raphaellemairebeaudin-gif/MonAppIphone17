@@ -1,14 +1,14 @@
-import * as db from '../../core/db.js?v=228';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=228';
+import * as db from '../../core/db.js?v=229';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=229';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=228';
-import { computeLayout } from './layout.js?v=228';
-import { widgetFace } from './widget-face.js?v=228';
-import { createWidgetDrag } from './drag.js?v=228';
-import { createWidgetGallery } from './gallery.js?v=228';
+import { widgets } from './widgets.js?v=229';
+import { computeLayout } from './layout.js?v=229';
+import { widgetFace } from './widget-face.js?v=229';
+import { createWidgetDrag } from './drag.js?v=229';
+import { createWidgetGallery } from './gallery.js?v=229';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
@@ -79,14 +79,14 @@ export function render(ctx) {
     sheet('Dimension du widget',close=>h('div',{class:'home-size-picker'},...[1,2,4].map((width,i)=>h('button',{type:'button',class:'home-size-option','aria-pressed':String(p.width===width),onclick:()=>{close();resizeWidget(id,width);}},h('span',{},['Petit · 1 case','Moyen · 2 cases','Grand · 4 cases'][i]),h('div',{class:'home-size-preview',style:{width:(width*25)+'%'}},h('div',{class:'home-widget-face'+(width===1?' home-widget-small-face':'')},...widgetFace(w,w.read(),width)))))));
   }
   const quickActions={
-    'budget-summary':['Nouvelle transaction',()=>import('../budget/view.js?v=228').then(m=>m.openAddMenu)],
-    'budget-accounts':['Nouvelle transaction',()=>import('../budget/view.js?v=228').then(m=>m.openAddMenu)],
-    'train-summary':['Nouvel entraînement',()=>import('../training/view.js?v=228').then(m=>m.quickWorkout)],
-    'train-week':['Nouvel entraînement',()=>import('../training/view.js?v=228').then(m=>m.quickWorkout)],
+    'budget-summary':['Nouvelle transaction',()=>import('../budget/view.js?v=229').then(m=>m.openAddMenu)],
+    'budget-accounts':['Nouvelle transaction',()=>import('../budget/view.js?v=229').then(m=>m.openAddMenu)],
+    'train-summary':['Nouvel entraînement',()=>import('../training/view.js?v=229').then(m=>m.quickWorkout)],
+    'train-week':['Nouvel entraînement',()=>import('../training/view.js?v=229').then(m=>m.quickWorkout)],
     'notes-summary':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
     'notes-count':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
-    'supp-summary':['Nouveau supplément',()=>import('../supplements/view.js?v=228').then(m=>m.quickSupplement)],
-    'supp-stock':['Nouveau supplément',()=>import('../supplements/view.js?v=228').then(m=>m.quickSupplement)]
+    'supp-summary':['Nouveau supplément',()=>import('../supplements/view.js?v=229').then(m=>m.quickSupplement)],
+    'supp-stock':['Nouveau supplément',()=>import('../supplements/view.js?v=229').then(m=>m.quickSupplement)]
   };
   async function runQuickAction(action,button){
     if(actionBusy||editing||leaving)return;
@@ -148,8 +148,8 @@ export function render(ctx) {
     const values=ids.map(id=>widgets.find(w=>w.id===id).read());
     const signature=JSON.stringify([editing,ids,positions,values]);
     if(signature!==gridSignature){
-      drag.cancel();
       gridSignature=signature;
+      drag.cancel();
       grid.classList.toggle('has-widgets',ids.length>0);
       grid.replaceChildren(...(ids.length?ids.map((id,i)=>widgetSlot(id,positions[id],values[i])):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
     }
@@ -164,9 +164,9 @@ export function render(ctx) {
   };
   const app = document.getElementById('app');
   const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger,getLayout:()=>layout()});
-  const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving,onFinish:()=>{if(root.isConnected)draw();}});
+  const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving,onFinish:()=>{if(!leaving&&root.isConnected)draw();}});
   const stopEmptyScroll = e => {
-    if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap') && e.cancelable) e.preventDefault();
+    if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap,.home-gallery-overlay') && e.cancelable) e.preventDefault();
   };
   app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
 

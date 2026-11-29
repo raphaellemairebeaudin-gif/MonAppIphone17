@@ -1,8 +1,8 @@
 
-const CACHE = 'mon-app-safearea-v228';
+const CACHE = 'mon-app-safearea-v229';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=228', 'styles/base.css', 'styles/base.css?v=228', 'src/core/config.js?v=228', 'src/core/db.js?v=228', 'src/core/ui.js?v=228', 'src/app.js?v=228',
-  'src/features/training/view.js?v=228', 'src/features/notes/view.js?v=228', 'src/features/budget/view.js?v=228', 'src/features/budget/investments-salary.js?v=228', 'src/features/budget/banks.js?v=228', 'src/features/supplements/view.js?v=228', 'src/features/home/view.js?v=228', 'src/features/home/widgets.js?v=228', 'src/features/home/layout.js?v=228', 'src/features/home/widget-face.js?v=228', 'src/features/home/drag.js?v=228', 'src/features/home/gallery.js?v=228', 'styles/home.css', 'styles/home.css?v=228', 'src/features/settings/view.js?v=228',
+  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=229', 'styles/base.css', 'styles/base.css?v=229', 'src/core/config.js?v=229', 'src/core/db.js?v=229', 'src/core/ui.js?v=229', 'src/app.js?v=229',
+  'src/features/training/view.js?v=229', 'src/features/notes/view.js?v=229', 'src/features/budget/view.js?v=229', 'src/features/budget/investments-salary.js?v=229', 'src/features/budget/banks.js?v=229', 'src/features/supplements/view.js?v=229', 'src/features/home/view.js?v=229', 'src/features/home/widgets.js?v=229', 'src/features/home/layout.js?v=229', 'src/features/home/widget-face.js?v=229', 'src/features/home/drag.js?v=229', 'src/features/home/gallery.js?v=229', 'styles/home.css', 'styles/home.css?v=229', 'src/features/settings/view.js?v=229',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
@@ -12,7 +12,8 @@ self.addEventListener('install', (e) => {
       await Promise.all(
         SHELL.map(async (url) => {
           const res = await fetch(url, { cache: 'no-store' });
-          if (res && res.status === 200) await cache.put(url, res);
+          if (!res || !res.ok) throw new Error('Ressource manquante : '+url);
+          await cache.put(url, res);
         })
       );
     }).then(() => self.skipWaiting())
@@ -50,6 +51,7 @@ self.addEventListener('fetch', (e) => {
       if (res.ok && (sameOrigin || cdn)) {
         e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       }
+      if(!res.ok && sameOrigin){const cached=await cache.match(req);if(cached)return cached;}
       return res;
     } catch (_) {
       const cached = await cache.match(req);

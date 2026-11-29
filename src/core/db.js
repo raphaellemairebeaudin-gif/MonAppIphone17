@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=228';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=229';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -26,7 +26,7 @@ export function clearUser() {
 }
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
-const emit = () => listeners.forEach((f) => f());
+const emit = () => listeners.forEach(f=>{try{f();}catch(error){console.error('Erreur de rendu après sauvegarde',error);}});
 const cacheKey = () => 'cache:' + userId;
 const saveCache = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(rows)); } catch (e) { /* plein ou bloqué */ } };
 

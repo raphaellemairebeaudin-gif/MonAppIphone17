@@ -1,6 +1,6 @@
-import { h, icon } from '../../core/ui.js?v=228';
-import { widgets } from './widgets.js?v=228';
-import { widgetFace } from './widget-face.js?v=228';
+import { h, icon } from '../../core/ui.js?v=229';
+import { widgets } from './widgets.js?v=229';
+import { widgetFace } from './widget-face.js?v=229';
 
 export function createWidgetGallery({selected,toggleWidget,getTrigger,getLayout}) {
   let size=2, category='all', query='', signature='';
@@ -11,7 +11,7 @@ export function createWidgetGallery({selected,toggleWidget,getTrigger,getLayout}
     const matches=widgets.filter(w=>(category==='all'||w.group===category)&&normalize(w.title+' '+w.group).includes(normalize(query.trim())));
     const data=matches.map(w=>[w,w.read()]);
     const key=JSON.stringify([size,category,query,ids,positions,data.map(([w,v])=>[w.id,v])]);
-    if(key===signature)return;signature=key;
+    if(key===signature)return;
     list.replaceChildren(...[...new Set(matches.map(w=>w.group))].map(group=>h('section',{class:'home-widget-group'},h('h3',{},group),h('div',{class:'home-widget-choices home-gallery-size-'+size},...data.filter(([w])=>w.group===group).map(([w,values])=>{
       const added=ids.includes(w.id),same=added&&positions[w.id]?.width===size;
       return h('button',{type:'button',class:'home-widget-choice home-gallery-preview-'+size,disabled:same,'aria-label':(same?'Déjà ajouté : ':added?'Redimensionner : ':'Ajouter : ')+w.title,onclick:async e=>{
@@ -19,6 +19,7 @@ export function createWidgetGallery({selected,toggleWidget,getTrigger,getLayout}
         try{await toggleWidget(w.id,size);}finally{if(button.isConnected)button.disabled=same;}
       }},h('div',{class:'home-widget-face'+(size===1?' home-widget-small-face':'')},...widgetFace(w,values,size)),h('span',{class:'home-widget-add'},icon(same?'check':added?'arrows-maximize':'plus'),same?'Ajouté':added?'Modifier':'Ajouter'));
     })))));
+    signature=key;
     if(!matches.length)list.append(h('p',{class:'home-gallery-empty'},'Aucun widget trouvé.'));
   }
   let gallery = null, galleryOpener = null;

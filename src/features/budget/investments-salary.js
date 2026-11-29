@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=228';
-import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, toast, errMsg } from '../../core/ui.js?v=228';
+import * as db from '../../core/db.js?v=229';
+import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, toast, errMsg } from '../../core/ui.js?v=229';
 
 const FIRST_PAYDAY = '2026-12-01';
 
@@ -157,7 +157,7 @@ export function investmentSection(){
     wrap.replaceChildren(section('Placements',
       h('div',{class:'card'},h('div',{class:'lbl'},'Valeur totale déclarée'),h('div',{class:'big'},fmtMoney(total))),
       note('Soldes saisis manuellement, sans connexion bancaire. Chaque modification est enregistrée dans Supabase.'),
-      ...acc.map(a=>row(a.data.name,a.data.type||'Placement',h('strong',{},fmtMoney(balance(a))),()=>investmentAccountSheet(a,draw))),
+      ...acc.map(a=>row(a.data.name,a.data.type||'Placement',h('strong',{},fmtMoney(investmentBalance(a))),()=>investmentAccountSheet(a,draw))),
       h('div',{class:'btnrow'},btn('Ajouter un placement',()=>investmentAccountSheet(null,draw),'primary'))));
   };draw();return wrap;
 }
@@ -188,7 +188,7 @@ export function investmentAccountSheet(existing,redraw){
         },err)),
         btn('Enregistrer le compte',()=>safe(async()=>{
           if(!name.value.trim())throw Error('Entre un nom.');
-          const data={name:name.value.trim(),type:type.value.trim(),openingBalance:existing?.data.openingBalance||num(opening.value)};
+          const data={name:name.value.trim(),type:type.value.trim(),openingBalance:existing?.data.openingBalance??num(opening.value)};
           if(existing)await db.update(existing.id,data);else await db.add('investment_account',data);
           close();redraw();
         },err),'primary')));

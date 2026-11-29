@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=228';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=228';
+import * as db from '../../core/db.js?v=229';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=229';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -64,7 +64,7 @@ export function render(ctx) {
 
       const allWorkouts = db.all('workout');
 
-      const upcoming = allWorkouts.filter(w => isPending(w) && w.data.date >= now)
+      const upcoming = allWorkouts.filter(w => isPending(w))
         .sort((a,b) => a.data.date.localeCompare(b.data.date));
       const historyList = allWorkouts.filter(isCompleted)
         .sort((a,b) => (b.data.date || '').localeCompare(a.data.date || ''));
@@ -124,7 +124,7 @@ export function render(ctx) {
       }
 
       if (upcoming.length) {
-        sections.unshift(h('div', {},
+        sections.splice(1,0,h('div', {},
           h('h3', { class: 'sec' }, 'Entraînements à faire'),
           upcoming.map(w => row(
             w.data.name || 'Sans titre',
@@ -180,7 +180,7 @@ export function render(ctx) {
 
   ctx.onData(draw);
   draw();
-  cleanupExpired();
+  // Conserver les séances passées : aucune suppression automatique.
 }
 
 function startFromTemplate(routine) {
