@@ -1947,14 +1947,3 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 .home-gallery-overlay .home-gallery-handle,.home-gallery-overlay .home-gallery-head{touch-action:pan-y;}
 .home-gallery-overlay.closing{overflow:hidden;}
 
-/* Accueil : raccourci principal accessible au pouce, sans nouvelle navigation. */
-#app[data-route="home"] .home-quick-add{
- position:fixed;right:var(--ds-page-inset);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
- z-index:35;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
- padding:0;background:#302b35;color:#fff;border:1px solid rgba(255,255,255,.20);
- box-shadow:0 4px 18px rgba(0,0,0,.28);cursor:pointer;
-}
-#app[data-route="home"] .home-quick-add .ti{font-size:26px;line-height:1;}
-#app[data-route="home"] .home-quick-add:focus-visible{outline:2px solid #fff;outline-offset:3px;}
-#app[data-route="home"] .home-icon-grid.has-widgets{margin-bottom:88px;}
-body:has(.home-gallery-overlay) .home-quick-add{visibility:hidden;}
