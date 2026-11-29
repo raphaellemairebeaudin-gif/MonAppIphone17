@@ -1596,7 +1596,7 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
  width:100%;
  padding-right:0;
  overflow-y:auto;
- -webkit-overflow-scrolling:auto;
+ -webkit-overflow-scrolling:touch;
  scrollbar-width:none!important;
 }
 #app:has(.home-dashboard)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
@@ -1895,3 +1895,8 @@ button.icon-btn.ios-pressed,button.home-gallery-close.ios-pressed,button.fab.ios
 button.home-widget-live.ios-pressed,button.home-widget-choice.ios-pressed{scale:.975;}
 button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity:.65;}
 @media(prefers-reduced-motion:reduce){button.ios-pressed,.row.tap.ios-pressed{scale:1!important;transition:none!important;}}
+
+/* Le navigateur gère le défilement vertical; les gestes de bord restent séparés. */
+#app:not(:has(.home-icon-grid:not(:has(.home-icon-slot > *)))){overscroll-behavior-y:contain;}
+.home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(42,39,45,.94);}
+.home-gallery-panel .home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;}
