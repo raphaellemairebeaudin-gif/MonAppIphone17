@@ -72,115 +72,12 @@ export function render(ctx) {
         h('div',{class:'home-widget-catalog'})));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
     const panel = gallery.querySelector('.home-gallery-panel');
-    let touch = null, offset = 0, height = 0, frame = 0, wheelTimer, momentum = 0;
-    const stopMomentum=()=>{if(momentum)cancelAnimationFrame(momentum);momentum=0;};
-    let min=0,max=0,viewport=0,paintedHeight=-1,paintedOffset=-1,pendingDelta=0;
-    const measure=()=>{viewport=gallery.clientHeight;max=viewport-(parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);min=Math.min(max,viewport*.58);};
-    const minHeight=()=>min;
-    const maxHeight=()=>max;
-    const paint = () => {
-      frame=0;
-      if(!gallery||!panel.isConnected)return;
-      if(height!==paintedHeight){panel.style.height=height+'px';paintedHeight=height;}
-      if(offset!==paintedOffset){panel.style.transform='translate3d(0,'+offset+'px,0)';paintedOffset=offset;}
-    };
-    const schedule = () => {if(!frame)frame=requestAnimationFrame(()=>{frame=0;const delta=pendingDelta;pendingDelta=0;if(delta)move(delta);paint();});};
-    const enqueue=delta=>{pendingDelta+=delta;schedule();};
-    const move = delta => {
-      if(!gallery)return;
-      if(delta>0){
-        const undo=Math.min(offset,delta);offset-=undo;delta-=undo;
-        const grow=Math.min(Math.max(0,maxHeight()-height),delta);
-        height+=grow;delta-=grow;
-        if(delta>0){paint();panel.scrollTop+=delta;}
-      }else{
-        let down=-delta;
-        const consumed=Math.min(Math.max(0,panel.scrollTop),down);
-        panel.scrollTop-=consumed;down-=consumed;
-        const shrink=Math.min(Math.max(0,height-minHeight()),down);
-        height-=shrink;offset+=down-shrink;
-      }
-    };
-    const settle = (velocity=0,cancelled=false) => {
-      if(!gallery||!panel.isConnected)return;
-      if(frame){cancelAnimationFrame(frame);frame=0;}
-      if(pendingDelta){const d=pendingDelta;pendingDelta=0;move(d);}
-      paint();
-      const min=minHeight(),max=maxHeight();
-      if(!cancelled&&(offset>Math.min(140,viewport*.18)||(offset>35&&velocity<-.55))){closeGallery();return;}
-      const projected=height+velocity*140;
-      height=projected>(min+max)/2?max:min;
-      if(panel.scrollTop>1)height=max;
-      offset=0;
-      panel.style.transition=matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'height .28s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.22,1,.36,1)';
-      paint();
-    };
-    const coast = velocity => {
-      stopMomentum();
-      let speed=Math.max(-3.5,Math.min(3.5,velocity)),last=performance.now();
-      const tick=now=>{
-        momentum=0;
-        if(!gallery||!panel.isConnected||touch)return;
-        const dt=Math.min(32,now-last);last=now;
-        const before=panel.scrollTop;
-        // Inertie du contenu uniquement : la feuille se stabilise à ses deux hauteurs.
-        panel.scrollTop+=speed*dt;
-        speed*=Math.exp(-dt/325);
-        if(Math.abs(speed)>.025&&Math.abs(panel.scrollTop-before)>.01)momentum=requestAnimationFrame(tick);
-      };
-      if(Math.abs(speed)>.08)momentum=requestAnimationFrame(tick);
-    };
-    panel.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1)return;
-      stopMomentum();
-      clearTimeout(wheelTimer);wheelTimer=null;
-      measure();
-      height=panel.getBoundingClientRect().height;
-      const matrix=getComputedStyle(panel).transform;
-      offset=matrix==='none'?0:Math.max(0,new DOMMatrixReadOnly(matrix).m42);
-      panel.style.transition='none';paint();
-      const t=e.touches[0];
-      touch={id:t.identifier,x:t.clientX,y:t.clientY,lastY:t.clientY,at:performance.now(),velocity:0,active:false};
-    },{passive:true});
-    panel.addEventListener('touchmove',e=>{
-      if(!touch||!gallery)return;
-      const t=Array.from(e.touches).find(t=>t.identifier===touch.id);if(!t)return;
-      if(!touch.active){
-        if(Math.abs(t.clientX-touch.x)>Math.abs(t.clientY-touch.y)&&Math.abs(t.clientX-touch.x)>7){touch=null;return;}
-        if(Math.abs(t.clientY-touch.y)<5)return;
-        touch.active=true;
-      }
-      if(e.cancelable)e.preventDefault();
-      const now=performance.now(),delta=touch.lastY-t.clientY;
-      touch.velocity=.30*touch.velocity+.70*delta/Math.max(1,now-touch.at);
-      touch.lastY=t.clientY;touch.at=now;
-      enqueue(delta);
-    },{passive:false});
-    const finish=e=>{
-      if(!touch)return;
-      const g=touch;touch=null;
-      if(g.active){
-        const cancelled=e.type==='touchcancel';
-        const velocity=cancelled||performance.now()-g.at>85?0:g.velocity;
-        const expanded=height>=maxHeight()-1&&offset===0;
-        settle(velocity,cancelled);
-        if(!cancelled&&expanded&&height>=maxHeight()-1&&(velocity>0||panel.scrollTop>0))coast(velocity);
-      }
-    };
-    panel.addEventListener('touchend',finish,{passive:true});
-    panel.addEventListener('touchcancel',finish,{passive:true});
-    panel.addEventListener('wheel',e=>{
-      if(!gallery)return;
-      stopMomentum();
-      e.preventDefault();
-      if(!wheelTimer){measure();height=panel.getBoundingClientRect().height;panel.style.transition='none';}
-      enqueue(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1));
-      clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelTimer=null;settle();},120);
-    },{passive:false});
+    // Un seul scroller natif : le premier déplacement révèle la feuille,
+    // puis le même geste défile dans le catalogue, avec inertie WebKit.
     document.body.append(gallery);
-    measure();height=min;
+    gallery.scrollTop=0;
     refreshGallery();
-    close.focus();
+    close.focus({preventScroll:true});
   }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
     h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery();}},h('span',{},'Ajouter une information'),icon('plus')),
