@@ -1947,3 +1947,18 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 .home-gallery-overlay .home-gallery-handle,.home-gallery-overlay .home-gallery-head{touch-action:pan-y;}
 .home-gallery-overlay.closing{overflow:hidden;}
 
+
+/* Mode personnalisation de l’accueil */
+#app[data-route="home"] .home-glass-trigger[hidden],#app[data-route="home"] .home-edit-done[hidden],#app[data-route="home"] .home-edit-add[hidden]{display:none!important;}
+.home-edit-done{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ds-border);background:#e5e0e9;color:#211d26;font-size:15px;font-weight:650;}
+#app[data-route="home"] .home-edit-add{position:fixed;right:var(--ds-page-inset);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:35;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#e5e0e9;color:#211d26;border:0;box-shadow:0 4px 18px #0005;padding:0;}
+.home-edit-add .ti{font-size:26px;}
+body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
+#app[data-route="home"] .is-editing .home-icon-grid.has-widgets{margin-bottom:88px;}
+#app[data-route="home"] .is-editing .home-icon-slot{display:flex;flex-direction:column;gap:6px;min-width:0;}
+#app[data-route="home"] .is-editing .home-widget-face{height:auto;flex:1;}
+.home-edit-controls{display:flex;justify-content:space-between;gap:2px;}
+.home-edit-controls button{min-width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--ds-border);border-radius:14px;background:var(--ds-control-surface);color:#fff;}
+.home-edit-controls button:disabled{opacity:.3;}
+.home-edit-controls .ti{font-size:19px;}
+.home-edit-done:active,.home-edit-add:active,.home-edit-controls button:active{scale:.95;}
