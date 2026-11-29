@@ -16,6 +16,11 @@ export function h(tag, attrs, ...kids) {
     else if (k === 'checked' || k === 'disabled' || k === 'hidden') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
+  if (tag === 'input' && ['numeric','decimal'].includes(el.getAttribute('inputmode'))) {
+    if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete','off');
+    if (!el.hasAttribute('spellcheck')) el.setAttribute('spellcheck','false');
+    if (!el.hasAttribute('autocapitalize')) el.setAttribute('autocapitalize','off');
+  }
   const add = (c) => {
     if (c == null || c === false) return;
     if (Array.isArray(c)) c.forEach(add);

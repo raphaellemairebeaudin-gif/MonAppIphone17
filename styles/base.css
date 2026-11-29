@@ -363,19 +363,19 @@ main {
 input, select, textarea {
   width: 100%;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--ds-text-body);
   color: var(--text);
   background: var(--card);
   border: 0;
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-radius: var(--ds-field-radius);
+  padding: var(--ds-field-padding-y) var(--ds-field-padding-x);
   outline: none;
   appearance: none;
   -webkit-appearance: none;
 }
 
 input:focus, select:focus, textarea:focus {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 var(--ds-field-focus) var(--accent);
 }
 
 input::placeholder, textarea::placeholder {
@@ -1504,3 +1504,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 /* v221 — long headings wrap without truncating page names. */
 .head h1,.sheet-head h2{overflow-wrap:anywhere;}
 .sheet-head h2{min-width:0;line-height:var(--ds-leading-heading);}
+
+/* v222 — form roles, scoped to ordinary labelled fields. */
+label.f > :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]),select){min-height:var(--ds-field-height);}
+label.f > span{font-size:var(--ds-text-secondary);margin-bottom:var(--ds-field-label-gap);}
+input[inputmode=numeric],input[inputmode=decimal]{font-variant-numeric:tabular-nums;}
+label.f > :is(input,select,textarea)[aria-invalid=true]{box-shadow:0 0 0 var(--ds-field-focus) var(--danger);}
+label.f > :is(input,select,textarea):disabled{opacity:.65;cursor:default;}

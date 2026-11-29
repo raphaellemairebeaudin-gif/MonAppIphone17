@@ -64,3 +64,12 @@
  --ds-leading-heading:1.2;
  --ds-tracking-heading:-.5px;
 }
+
+:root{
+ --ds-field-height:46px;
+ --ds-field-radius:12px;
+ --ds-field-padding-y:12px;
+ --ds-field-padding-x:14px;
+ --ds-field-focus:2px;
+ --ds-field-label-gap:6px;
+}

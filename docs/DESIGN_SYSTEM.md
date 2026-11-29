@@ -30,3 +30,6 @@ Rayon commun 20 px, padding compact 14 px, standard 16 px, détail 18 px, espace
 
 ## Typographie — v221
 Police système native, sans téléchargement. Accueil : titre 32 px; autres titres de page : 28 px pour conserver de la place; titres de fenêtre 20 px; sous-sections 17 px; corps 16 px; secondaire 13 px; légende 12 px. Chiffres tabulaires pour les métriques. Les styles du texte rédigé dans Notes et les dimensions compactes des widgets restent inchangés.
+
+## Formulaires — v222
+Champs étiquetés : hauteur minimale 46 px, rayon 12 px, police 16 px pour éviter le zoom automatique iOS, focus 2 px. Clavier numérique pour répétitions, décimal pour poids, montants et quantités de suppléments. Désactivation des suggestions textuelles sur les champs numériques. Style aria-invalid disponible pour les futures validations; aucune règle métier ni stratégie de sauvegarde modifiée. Les champs compacts des séries et l'éditeur de notes conservent leur disposition.

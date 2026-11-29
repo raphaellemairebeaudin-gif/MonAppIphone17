@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=221';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=221';
+import * as db from '../../core/db.js?v=222';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=222';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -53,10 +53,10 @@ function suppSheet(existing) {
   sheet(existing ? 'Modifier le supplément' : 'Nouveau supplément', (close) => {
     const err = h('p', { class: 'err' });
     const name = h('input', { placeholder: 'Oméga 3', value: d.name });
-    const remaining = h('input', { inputmode: 'numeric', placeholder: '60', value: d.remaining });
+    const remaining = h('input', { inputmode: 'decimal', placeholder: '60', value: d.remaining });
     const unitId = 'units-' + Date.now();
     const unit = h('input', { list: unitId, value: d.unit });
-    const low = h('input', { inputmode: 'numeric', value: d.low });
+    const low = h('input', { inputmode: 'decimal', value: d.low });
     const notes = h('textarea', { rows: 3, placeholder: 'Goût, effets, marque, où l’acheter…' }, '');
     notes.value = d.notes || '';
     return h('div', {},
