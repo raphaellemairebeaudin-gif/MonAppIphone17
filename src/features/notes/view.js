@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=236';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=236';
+import * as db from '../../core/db.js?v=237';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=237';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -196,7 +196,7 @@ function editor(ctx, id) {
   // Leur contenu n'est remplacé par du HTML que lors d'une modification.
   if (data.body.startsWith(RICH)) {
     const parsed = new DOMParser().parseFromString(data.body.slice(RICH.length), 'text/html');
-    const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'H4', 'CODE', 'PRE', 'HR', 'SPAN', 'INPUT', 'LABEL']);
+    const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'P', 'DIV', 'BR', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'H4', 'CODE', 'PRE', 'HR', 'SPAN', 'INPUT', 'LABEL', 'IMG']);
     const clean = (node) => {
       for (const child of [...node.childNodes]) {
         if (child.nodeType === Node.COMMENT_NODE) { child.remove(); continue; }
@@ -205,6 +205,12 @@ function editor(ctx, id) {
           if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'SVG', 'MATH'].includes(child.tagName)) child.remove();
           else { clean(child); child.replaceWith(...child.childNodes); }
           continue;
+        }
+        if(child.tagName==='IMG'){
+          const src=child.getAttribute('src'),w=Number(child.dataset.photoWidth),x=Number(child.dataset.photoX);
+          if(!safePhoto(src)){child.remove();continue;}
+          for(const a of [...child.attributes])child.removeAttribute(a.name);
+          configurePhoto(child,src,w,x);continue;
         }
         if (child.tagName === 'INPUT') {
           if (child.getAttribute('type') !== 'checkbox') { child.remove(); continue; }
@@ -314,7 +320,7 @@ function editor(ctx, id) {
   }
   async function persist() {
     if (deleted) return;
-    if (!record && !data.title.trim() && !editable.textContent.trim() && !data.collage?.length) { status.textContent = ''; return; }
+    if (!record && !data.title.trim() && !editable.textContent.trim() && !data.collage?.length && !editable.querySelector('img')) { status.textContent = ''; return; }
     try {
       if (record) record = await db.update(record.id, { ...data });
       else {
@@ -849,7 +855,7 @@ function editor(ctx, id) {
   }
   function drawActions(){
     if(!titleIn.isConnected)return;
-    ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Collage photo',onclick:()=>{titleIn.blur();editable.blur();collage.hidden=!collage.hidden;if(!collage.hidden)collage.scrollIntoView({block:'nearest'});}},icon('photo')),h('button',{class:'icon-btn',type:'button','aria-label':'Options de la note',onclick:()=>{
+    ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Ajouter des photos',onclick:()=>photoInput.click()},icon('photo')),h('button',{class:'icon-btn',type:'button','aria-label':'Options de la note',onclick:()=>{
       sheet('Options de la note',close=>h('div',{class:'notes-options'},
         h('button',{class:'notes-option-row',onclick:()=>{close();if(noteFolders(data).length)openFolderMenu();else editFolder(null,async created=>{await addToFolder(created.id,()=>{});});}},
           icon('folder-plus'),'Ajouter au dossier'),
@@ -867,8 +873,8 @@ function editor(ctx, id) {
 
   document.body.classList.add('note-editor-layout');
   ctx.main.classList.add('note-editing-host');
-  const collage=buildCollage(data,changed);collage.hidden=!data.collage?.length;
-  ctx.main.append(titleIn, collage, editable, status);
+  const photoInput=attachPhotos(editable,data,sync,()=>savedRange);
+  ctx.main.append(titleIn, editable, status,photoInput);
   // Le clavier et la barre restent dans le repère écran : le glissement
   // interactif transforme #app, donc la barre ne doit pas être son enfant.
   document.body.append(toolbar);
@@ -921,42 +927,55 @@ async function compressPhoto(file){
   throw Error('Impossible de compresser cette photo.');
  }finally{URL.revokeObjectURL(url);}
 }
-function buildCollage(data,changed){
- const photos=Array.isArray(data.collage)?data.collage:[];let selected=null,busy=false;
- const board=h('div',{class:'collage-board','aria-label':'Tableau de collage'});
- const info=h('p',{class:'hint'});
- const file=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
- const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- const valid=p=>typeof p.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src);
- const height=p=>Math.min(.85,p.w/Math.max(.2,p.ratio)*.75);
- function constrain(p){p.w=clamp(Number(p.w)||.45,.15,.9);p.x=clamp(Number(p.x)||0,0,1-p.w);p.y=clamp(Number(p.y)||0,0,1-height(p));}
- function commit(){data.collage=photos;changed();}
- function draw(){
-  info.textContent=photos.length+' / 6 photos · Glisse une photo pour la déplacer.';
-  board.replaceChildren(...photos.filter(valid).map(p=>{
-   constrain(p);
-   const tile=h('div',{class:'collage-photo'+(selected===p.id?' selected':''),style:{left:p.x*100+'%',top:p.y*100+'%',width:p.w*100+'%',height:height(p)*100+'%'}},h('img',{src:p.src,alt:'Photo du collage',draggable:'false'}));
-   tile.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;e.preventDefault();selected=p.id;
-    for(const t of board.children)t.classList.toggle('selected',t===tile);
-    const rect=board.getBoundingClientRect(),x=p.x,y=p.y,sx=e.clientX,sy=e.clientY;
-    if(!rect.width||!rect.height)return;
-    tile.setPointerCapture(e.pointerId);
-    const move=ev=>{p.x=clamp(x+(ev.clientX-sx)/rect.width,0,1-p.w);p.y=clamp(y+(ev.clientY-sy)/rect.height,0,1-height(p));tile.style.left=p.x*100+'%';tile.style.top=p.y*100+'%';};
-    const end=()=>{tile.removeEventListener('pointermove',move);tile.removeEventListener('pointerup',end);tile.removeEventListener('pointercancel',end);tile.removeEventListener('lostpointercapture',end);commit();};
-    tile.addEventListener('pointermove',move);tile.addEventListener('pointerup',end);tile.addEventListener('pointercancel',end);tile.addEventListener('lostpointercapture',end);
-   });return tile;
-  }));
-  if(!photos.length)board.append(h('div',{class:'collage-empty'},icon('photo'),'Ajoute tes inspirations'));
+
+function safePhoto(src){return typeof src==='string'&&src.length<=110000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src);}
+function configurePhoto(img,src,w=48,x=0){
+ w=Math.max(20,Math.min(100,w||48));x=Math.max(0,Math.min(100-w,x||0));
+ img.src=src;img.alt='Photo de la note';img.draggable=false;img.contentEditable='false';
+ img.className='note-inline-photo';img.dataset.photoWidth=w;img.dataset.photoX=x;
+ img.style.width=w+'%';img.style.marginLeft=x+'%';
+}
+function attachPhotos(editor,data,sync,getRange){
+ const input=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+ const make=(src,w,x)=>{const img=document.createElement('img');configurePhoto(img,src,w,x);return img;};
+ // Importer les anciens collages sans supprimer les données originales avant sauvegarde.
+ if(Array.isArray(data.collage)&&data.collage.length&&data.collage.every(p=>safePhoto(p.src))){
+  for(const p of [...data.collage].sort((a,b)=>a.y-b.y))editor.append(make(p.src,p.w*100,p.x*100));
+  delete data.collage;sync();
  }
- const action=(ico,label,fn)=>h('button',{class:'icon-btn',type:'button','aria-label':label,title:label,onclick:fn},icon(ico));
- const modify=fn=>{const p=photos.find(p=>p.id===selected);if(!p){toast('Sélectionne une photo.');return;}fn(p);commit();draw();};
- const add=h('button',{class:'btn',type:'button',onclick:()=>{if(!busy)file.click();}},icon('photo-plus'),'Photos');
- file.addEventListener('change',async()=>{
-  if(busy)return;busy=true;add.disabled=true;
-  try{for(const f of Array.from(file.files||[])){if(photos.length>=6){toast('Maximum de 6 photos par note.');break;}const photo=await compressPhoto(f);if(!board.isConnected)break;const p={...photo,id:crypto.randomUUID(),x:.06+(photos.length%3)*.12,y:.05+(photos.length%3)*.12,w:.48};photos.push(p);selected=p.id;commit();draw();}}
-  catch(e){toast(errMsg(e));}finally{busy=false;add.disabled=false;file.value='';}
+ let busy=false;
+ input.addEventListener('change',async()=>{
+  if(busy)return;busy=true;
+  let range=getRange()?.cloneRange();
+  try{for(const f of Array.from(input.files||[])){
+   if(editor.querySelectorAll('img').length>=6){toast('Maximum de 6 photos par note.');break;}
+   const p=await compressPhoto(f);if(!editor.isConnected)break;
+   const img=make(p.src,48,0);
+   if(range&&editor.contains(range.commonAncestorContainer)){
+    range.collapse(false);range.insertNode(img);range.setStartAfter(img);range.collapse(true);
+   }else editor.append(img);
+   sync();
+  }}catch(e){toast(errMsg(e));}finally{busy=false;input.value='';}
  });
- draw();
- return h('section',{class:'note-collage'},h('div',{class:'collage-heading'},h('strong',{},'Collage'),add,file),board,h('div',{class:'collage-controls'},action('minus','Réduire',()=>modify(p=>{p.w-=.08;constrain(p);})),action('plus','Agrandir',()=>modify(p=>{p.w+=.08;constrain(p);})),action('layers-intersect','Mettre au premier plan',()=>modify(p=>{photos.splice(photos.indexOf(p),1);photos.push(p);})),action('trash','Retirer la photo',()=>modify(p=>{if(confirm('Retirer cette photo du collage ?')){photos.splice(photos.indexOf(p),1);selected=null;}}))),info);
+ editor.addEventListener('pointerdown',e=>{
+  const img=e.target.closest('img.note-inline-photo');if(!img||e.button!==0)return;
+  e.preventDefault();const sx=e.clientX,sy=e.clientY,w=Number(img.dataset.photoWidth),x=Number(img.dataset.photoX);
+  let moved=false;img.setPointerCapture(e.pointerId);
+  const move=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)moved=true;if(!moved)return;img.style.opacity='.55';img.style.transform='translateY('+(ev.clientY-sy)+'px)';};
+  const end=ev=>{
+   img.removeEventListener('pointermove',move);img.removeEventListener('pointerup',end);img.removeEventListener('pointercancel',cancel);img.removeEventListener('lostpointercapture',cancel);
+   img.style.opacity='';img.style.transform='';
+   if(!moved){sheet('Photo',close=>h('div',{class:'notes-options'},...[[30,'Petite'],[55,'Moyenne'],[100,'Grande']].map(([size,label])=>h('button',{class:'notes-option-row',onclick:()=>{configurePhoto(img,img.src,size,x);sync();close();}},label)),h('button',{class:'notes-option-row danger',onclick:()=>{if(confirm('Retirer cette photo ?')){img.remove();sync();close();}}},'Supprimer')));return;}
+   const rect=editor.getBoundingClientRect();
+   const nextX=Math.max(0,Math.min(100-w,x+(ev.clientX-sx)/Math.max(1,rect.width)*100));
+   const range=document.caretRangeFromPoint?.(ev.clientX,ev.clientY);
+   if(range&&editor.contains(range.startContainer)&&range.startContainer!==img&&!img.contains(range.startContainer)){
+    try{range.collapse(true);range.insertNode(img);}catch{}
+   }else if(ev.clientY>rect.bottom)editor.append(img);
+   configurePhoto(img,img.src,w,nextX);sync();
+  };
+  const cancel=()=>{img.removeEventListener('pointermove',move);img.removeEventListener('pointerup',end);img.removeEventListener('pointercancel',cancel);img.removeEventListener('lostpointercapture',cancel);img.style.opacity='';img.style.transform='';};
+  img.addEventListener('pointermove',move);img.addEventListener('pointerup',end);img.addEventListener('pointercancel',cancel);img.addEventListener('lostpointercapture',cancel);
+ });
+ return input;
 }

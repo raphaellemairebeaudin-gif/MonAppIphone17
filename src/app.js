@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=236';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=236';
-import * as home from './features/home/view.js?v=236';
+import * as db from './core/db.js?v=237';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=237';
+import * as home from './features/home/view.js?v=237';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=236'),notes:()=>import('./features/notes/view.js?v=236'),budget:()=>import('./features/budget/view.js?v=236'),supp:()=>import('./features/supplements/view.js?v=236'),settings:()=>import('./features/settings/view.js?v=236')};
+const loaders={train:()=>import('./features/training/view.js?v=237'),notes:()=>import('./features/notes/view.js?v=237'),budget:()=>import('./features/budget/view.js?v=237'),supp:()=>import('./features/supplements/view.js?v=237'),settings:()=>import('./features/settings/view.js?v=237')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -118,7 +118,7 @@ document.addEventListener('touchstart', e => {
   // Dans l'éditeur, la surface de saisie couvre presque tout l'écran :
   // elle doit donc permettre le retour par glissement horizontal.
   // Le clavier et la barre d'outils restent indépendants de ce geste.
-  if (e.target.closest('.notes-icon-picker, .notes-color-picker, .notes-folder-tabs, .toolbar, .note-collage')) return;
+  if (e.target.closest('.notes-icon-picker, .notes-color-picker, .notes-folder-tabs, .toolbar, .note-inline-photo')) return;
   gesture = { id: t.identifier, startX: t.clientX, startY: t.clientY,
     x: t.clientX, lastX: t.clientX, lastAt: performance.now(), velocity: 0,
     mode: 'note',

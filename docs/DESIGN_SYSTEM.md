@@ -69,3 +69,6 @@ Réglages globaux avec retour, création flottante unique, carte musculaire SVG 
 
 ## v236
 Collage dans les notes : champ JSON facultatif, six photos JPEG compressées (110 000 caractères chacune), déplacement tactile, taille et ordre des calques. Aucun changement de schéma. Photos synchronisées avec la note, pas de stockage externe. Limites choisies pour réduire le poids du cache local.
+
+## v237
+Photos directement dans le texte enrichi, déplacement par glissement entre positions du texte et alignement horizontal, taille par menu tactile. Conversion des anciens collages à l'ouverture. Pas de superposition libre.
