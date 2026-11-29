@@ -33,7 +33,7 @@ const widgets = [
 ];
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
-  let saving=false;
+  let saving=false, editing=false;
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
@@ -81,17 +81,47 @@ export function render(ctx) {
     close.focus({preventScroll:true});
   }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
-    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery(trigger);}},h('span',{},'Ajouter un widget'),icon('plus')),
+    h('button',{class:'home-glass-option',type:'button',onclick:()=>setEditing(true)},h('span',{},'Modifier l’accueil'),icon('edit')),
     h('div',{class:'home-menu-divider','aria-hidden':'true'}),
     h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, h('span',{},'Réglages'),icon('settings')));
   const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', 'aria-controls': 'home-options', onclick: () => {
     if (!menu.hidden) closeMenu();
     else { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
   } }, h('span', { class: 'home-glass-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
-  const options = h('div', { class: 'home-glass-anchor' }, trigger, menu);
+  const done=h('button',{type:'button',class:'home-edit-done',hidden:true,onclick:()=>setEditing(false)},'Terminé');
+  const quickAdd=h('button',{type:'button',class:'home-edit-add',hidden:true,'aria-label':'Ajouter un widget',onclick:e=>openGallery(e.currentTarget)},icon('plus'));
+  const options = h('div', { class: 'home-glass-anchor' }, trigger, menu, done);
+  function setEditing(value){
+    if(saving)return;
+    closeMenu();
+    editing=value;
+    trigger.hidden=value;
+    done.hidden=!value;
+    quickAdd.hidden=!value;
+    root.classList.toggle('is-editing',value);
+    draw();
+    (value?done:trigger).focus({preventScroll:true});
+  }
+  async function moveWidget(id,delta){
+    if(saving)return;
+    const ids=selected(), from=ids.indexOf(id), to=from+delta;
+    if(from<0||to<0||to>=ids.length)return;
+    saving=true;
+    try{[ids[from],ids[to]]=[ids[to],ids[from]];await db.saveProfile({homeWidgets:ids});}
+    catch(e){toast(errMsg(e));}finally{saving=false;}
+  }
+  function widgetSlot(id,index,ids){
+    const w=widgets.find(v=>v.id===id);
+    const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w));
+    const controls=editing?h('div',{class:'home-edit-controls'},
+      h('button',{type:'button','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
+      h('button',{type:'button','aria-label':'Déplacer avant',disabled:index===0,onclick:()=>moveWidget(id,-1)},icon('arrow-up')),
+      h('button',{type:'button','aria-label':'Déplacer après',disabled:index===ids.length-1,onclick:()=>moveWidget(id,1)},icon('arrow-down'))):null;
+    return h('div',{class:'home-icon-slot'+(w.wide?' home-widget-wide':'')},face,controls);
+  }
   function closeMenu() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
   const outside = e => { if (!options.contains(e.target)) closeMenu(); };
-  const escape = e => { if (e.key === 'Escape') { if(gallery) closeGallery(); else closeMenu(); } };
+  const escape = e => { if (e.key === 'Escape') { if(gallery) closeGallery(); else if(editing)setEditing(false); else closeMenu(); } };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
   ctx.onLeave(() => { app.removeEventListener('touchmove',stopEmptyScroll); closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
@@ -122,9 +152,9 @@ export function render(ctx) {
     });
     const ids=selected();
     grid.classList.toggle('has-widgets',ids.length>0);
-    grid.replaceChildren(...(ids.length?ids.map(id=>{const w=widgets.find(v=>v.id===id);return h('div',{class:'home-icon-slot'+(w.wide?' home-widget-wide':'')},w.route?h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w)):h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w)));}):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
+    grid.replaceChildren(...(ids.length?ids.map((id,index)=>widgetSlot(id,index,ids)):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
     refreshGallery();
-    root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:editName},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
+    root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:()=>{if(!editing)editName();}},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
   };
   const app = document.getElementById('app');
   const stopEmptyScroll = e => {
@@ -132,7 +162,7 @@ export function render(ctx) {
   };
   app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
 
-  ctx.main.replaceChildren(root);
+  ctx.main.replaceChildren(root,quickAdd);
   ctx.onData(draw);
   draw();
 }
