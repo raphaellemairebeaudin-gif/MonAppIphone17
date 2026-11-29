@@ -96,7 +96,7 @@ export function render(ctx) {
       panel.style.transform='translateY('+offset+'px)';
 
     };
-    panel.addEventListener('touchstart',e=>{lastY=e.touches[0].clientY;moved=false;},{passive:true});
+    panel.addEventListener('touchstart',e=>{lastY=e.target.closest('.home-gallery-handle,.home-gallery-head')&&!e.target.closest('button')?e.touches[0].clientY:null;moved=false;},{passive:true});
     panel.addEventListener('touchmove',e=>{
       if(lastY===null||!gallery)return;
       const y=e.touches[0].clientY,delta=lastY-y;
@@ -108,7 +108,7 @@ export function render(ctx) {
     const finish=(e)=>{lastY=null;if(gallery&&e.type==='touchend'&&offset>Math.min(140,gallery.clientHeight*.18)){closeGallery();return;}if(gallery&&offset){offset=0;panel.style.transition='transform .2s ease-out';panel.style.transform='translateY(0)';setTimeout(()=>panel.style.transition='',210);}};
     panel.addEventListener('touchend',finish,{passive:true});
     panel.addEventListener('touchcancel',finish,{passive:true});
-    panel.addEventListener('wheel',e=>{e.preventDefault();move(e.deltaY);},{passive:false});
+    panel.addEventListener('wheel',e=>{if(e.target.closest('.home-gallery-handle,.home-gallery-head')){e.preventDefault();move(e.deltaY);}},{passive:false});
     document.body.append(gallery);
     refreshGallery();
     close.focus();
