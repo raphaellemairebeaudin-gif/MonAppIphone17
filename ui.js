@@ -143,3 +143,28 @@ export function setTheme(t) {
 
 
 window.addEventListener('hashchange', applyTheme);
+
+// Retour visuel explicite sur écran tactile, annulé dès un défilement.
+let pressed = null;
+let releaseTimer;
+function releasePress(immediate=false){
+  if(!pressed)return;
+  const el=pressed.el;
+  pressed=null;
+  if(immediate)el.classList.remove('ios-pressed');
+  else releaseTimer=setTimeout(()=>el.classList.remove('ios-pressed'),75);
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  releasePress(true);
+  const el=e.target.closest('button:not(:disabled),.row.tap');
+  if(!el)return;
+  el.classList.add('ios-pressed');
+  pressed={el,id:e.pointerId,x:e.clientX,y:e.clientY};
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+  if(pressed&&pressed.id===e.pointerId&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>9)releasePress(true);
+},{passive:true});
+document.addEventListener('pointerup',e=>{if(pressed?.id===e.pointerId)releasePress();},{passive:true});
+document.addEventListener('pointercancel',()=>releasePress(true),{passive:true});
+window.addEventListener('blur',()=>releasePress(true));
