@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=238';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=238';
+import * as db from '../../core/db.js?v=239';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=239';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -959,9 +959,19 @@ function attachPhotos(editor,data,sync,getRange){
   }}catch(e){toast(errMsg(e));}finally{busy=false;input.value='';}
  });
  function baseline(){if(!selected||!points.size)return;const a=[...points.values()],r=editor.getBoundingClientRect();gesture={x:Number(selected.dataset.photoX)*r.width/100,y:Number(selected.dataset.photoY)||0,w:Number(selected.dataset.photoWidth)*r.width/100,cx:a.reduce((s,p)=>s+p.x,0)/a.length,cy:a.reduce((s,p)=>s+p.y,0)/a.length,d:a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
+ // Safari can synthesize a focus-producing click after a touch gesture.
+ for(const type of ['touchstart','mousedown','click']){
+  editor.addEventListener(type,e=>{
+   if(!e.target.closest('img.note-inline-photo'))return;
+   if(type!=='touchstart')e.preventDefault();
+   if(document.activeElement===editor)editor.blur();
+  },{capture:true,passive:false});
+ }
  editor.addEventListener('pointerdown',e=>{
   const im=e.target.closest('img.note-inline-photo');if(!im||e.button!==0||points.size>=2)return;
   if(points.size&&im!==selected)return;e.preventDefault();e.stopPropagation();
+  if(document.activeElement===editor)editor.blur();
+  window.getSelection()?.removeAllRanges();
   if(!points.size){select(im);editor.append(im);}
   points.set(e.pointerId,{x:e.clientX,y:e.clientY});editor.setPointerCapture(e.pointerId);baseline();
  });

@@ -75,3 +75,6 @@ Photos directement dans le texte enrichi, déplacement par glissement entre posi
 
 ## v238
 Photos libres superposables dans la note, gestes pointer à un et deux doigts, position et largeur persistantes. Suppression par menu contextuel. Validation syntaxique uniquement.
+
+## v239
+Neutralisation du focus texte lors des interactions avec les photos, sans bloquer les événements pointer multitouch. Validation syntaxique.
