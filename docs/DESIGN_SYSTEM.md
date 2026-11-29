@@ -36,3 +36,6 @@ Champs étiquetés : hauteur minimale 46 px, rayon 12 px, police 16 px pour évi
 
 ## Validation de la fondation — v223
 Les marges principales utilisent le même token que l'accueil. Les styles sont chargés dans l'ordre tokens, base, home. Les modules internes et le cache PWA portent la même version. Les variantes spécialisées sont conservées jusqu'à la refonte de chaque page. Checklist appareil : démarrage, navigation, thème clair/sombre, clavier, galerie, glisser-déposer, sauvegarde et actualisation. Cette validation sur appareil reste nécessaire.
+
+## Widgets — v224
+Grille de quatre colonnes, largeurs 1, 2 et 4. Hauteur de rangée inchangée (160 px). Redimensionnement cyclique 1 → 2 → 4 → 1. Le petit format affiche la première métrique des résumés. Les positions existantes restent compatibles avec la version de grille 4.

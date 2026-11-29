@@ -499,3 +499,11 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 
 /* Stable digits for dashboard metrics; preserve compact widget sizing. */
 .home-widget-value,.home-widget-metric strong{font-variant-numeric:tabular-nums;}
+
+/* v224 — one-column widget, same row height and drag geometry. */
+.home-widget-small-face{padding:8px;gap:5px;min-width:0;}
+.home-widget-small-face .home-widget-label{flex-direction:column;align-items:flex-start;gap:4px;min-width:0;font-size:10px;}
+.home-widget-small-face .home-widget-label span,.home-widget-small-face .home-widget-detail{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;}
+.home-widget-small-face .home-widget-value{font-size:clamp(14px,4vw,19px);line-height:1.15;}
+.home-widget-small-face .home-widget-detail{font-size:10px;line-height:1.2;}
+#app[data-route="home"] .is-editing .home-widget-small .home-widget-face{padding:22px 8px;}

@@ -1,14 +1,14 @@
-import * as db from '../../core/db.js?v=223';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=223';
+import * as db from '../../core/db.js?v=224';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=224';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=223';
-import { computeLayout } from './layout.js?v=223';
-import { widgetFace } from './widget-face.js?v=223';
-import { createWidgetDrag } from './drag.js?v=223';
-import { createWidgetGallery } from './gallery.js?v=223';
+import { widgets } from './widgets.js?v=224';
+import { computeLayout } from './layout.js?v=224';
+import { widgetFace } from './widget-face.js?v=224';
+import { createWidgetDrag } from './drag.js?v=224';
+import { createWidgetGallery } from './gallery.js?v=224';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
@@ -59,16 +59,16 @@ export function render(ctx) {
     }catch(e){toast('Position non enregistrée. '+errMsg(e));}finally{pendingLayout=null;saving=false;if(root.isConnected)draw();}
   }
   function resizeWidget(id){
-    const p=layout()[id],width=p.width===2?4:2;
-    saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:width===4?0:Math.min(2,p.col)}}));
+    const p=layout()[id],width=p.width===1?2:p.width===2?4:1;
+    saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:Math.min(4-width,p.col)}}));
   }
   function widgetSlot(id,p,values){
     const w=widgets.find(v=>v.id===id);
-    const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w,values)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w,values));
-    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':' home-widget-compact'),'data-widget-id':id,style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
+    const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'+(p.width===1?' home-widget-small-face':''),'aria-label':w.title},...widgetFace(w,values,p.width)):h('button',{type:'button',class:'home-widget-face home-widget-live'+(p.width===1?' home-widget-small-face':''),'aria-label':w.title,onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w,values,p.width));
+    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':p.width===1?' home-widget-small':' home-widget-compact'),'data-widget-id':id,style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
-        h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===2?'Agrandir '+w.title:'Rétrécir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===2?'arrows-maximize':'arrows-minimize')));
+        h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===4?'Réduire '+w.title+' à une case':'Agrandir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===4?'arrows-minimize':'arrows-maximize')));
       slot.addEventListener('pointerdown',e=>drag.beginDrag(e,id,slot));
     }
     return slot;
