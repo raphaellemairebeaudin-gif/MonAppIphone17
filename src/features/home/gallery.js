@@ -1,6 +1,6 @@
-import { h, icon } from '../../core/ui.js';
-import { widgets } from './widgets.js';
-import { widgetFace } from './widget-face.js';
+import { h, icon } from '../../core/ui.js?v=214';
+import { widgets } from './widgets.js?v=214';
+import { widgetFace } from './widget-face.js?v=214';
 
 export function createWidgetGallery({selected,toggleWidget,getTrigger}) {
   function refreshGallery(){

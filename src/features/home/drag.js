@@ -1,4 +1,4 @@
-import { h } from '../../core/ui.js';
+import { h } from '../../core/ui.js?v=214';
 
 export function createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag}) {
   let cancelDrag=null;

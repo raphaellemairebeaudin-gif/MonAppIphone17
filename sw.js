@@ -1,8 +1,8 @@
 
-const CACHE = 'mon-app-safearea-v213';
+const CACHE = 'mon-app-safearea-v214';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'styles/base.css', 'styles/base.css?v=213', 'src/core/config.js', 'src/core/db.js', 'src/core/ui.js', 'src/app.js', 'src/app.js?v=213',
-  'src/features/training/view.js', 'src/features/notes/view.js', 'src/features/budget/view.js', 'src/features/budget/investments-salary.js', 'src/features/budget/banks.js', 'src/features/supplements/view.js', 'src/features/home/view.js', 'src/features/home/widgets.js', 'src/features/home/layout.js', 'src/features/home/widget-face.js', 'src/features/home/drag.js', 'src/features/home/gallery.js', 'styles/home.css', 'styles/home.css?v=213', 'src/features/settings/view.js',
+  './', 'index.html', 'manifest.json', 'styles/base.css', 'styles/base.css?v=214', 'src/core/config.js?v=214', 'src/core/db.js?v=214', 'src/core/ui.js?v=214', 'src/app.js?v=214',
+  'src/features/training/view.js?v=214', 'src/features/notes/view.js?v=214', 'src/features/budget/view.js?v=214', 'src/features/budget/investments-salary.js?v=214', 'src/features/budget/banks.js?v=214', 'src/features/supplements/view.js?v=214', 'src/features/home/view.js?v=214', 'src/features/home/widgets.js?v=214', 'src/features/home/layout.js?v=214', 'src/features/home/widget-face.js?v=214', 'src/features/home/drag.js?v=214', 'src/features/home/gallery.js?v=214', 'styles/home.css', 'styles/home.css?v=214', 'src/features/settings/view.js?v=214',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
@@ -22,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('mon-app-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

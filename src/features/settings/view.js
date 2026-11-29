@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js';
-import { h, toast } from '../../core/ui.js';
+import * as db from '../../core/db.js?v=214';
+import { h, toast } from '../../core/ui.js?v=214';
 
 export const meta = { label: 'Réglages', icon: 'settings' };
 
@@ -12,24 +12,20 @@ async function refreshApp(button) {
     const response = await fetch(url, {cache:'no-store'});
     if (!response.ok) throw new Error('Version distante indisponible');
     const html = await response.text();
-    if (!html.includes('src/app.js?v=')) throw new Error('Version distante non reconnue');
-    button.textContent = 'Nettoyage du cache…';
-    if ('serviceWorker' in navigator) {
-      const registration = await navigator.serviceWorker.getRegistration(location.href);
-      if (registration) await registration.unregister();
-    }
-    if ('caches' in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(key => key.startsWith('mon-app-')).map(key => caches.delete(key)));
-    }
-    button.textContent = 'Redémarrage…';
-    const next = new URL(location.href);
-    next.searchParams.set('_refresh', Date.now().toString());
+    const match=html.match(/src\/app\.js\?v=(\d+)/);
+    if(!match)throw new Error('Version distante non reconnue');
+    const version=Number(match[1]);
+    if(version<214)throw new Error('Publication en cours. Réessaie dans un instant.');
+    button.textContent='Redémarrage…';
+    const next=new URL('./index.html',location.href);
+    next.searchParams.set('_refresh',Date.now().toString());
+    next.searchParams.set('v',String(version));
+    next.hash='#/home';
     location.replace(next.href);
   } catch (error) {
     button.disabled = false;
     button.textContent = 'Actualiser l’application';
-    toast('Mise à jour impossible. Vérifie ta connexion et réessaie.');
+    toast(error.message||'Mise à jour impossible. Vérifie ta connexion et réessaie.');
   }
 }
 
@@ -55,6 +51,6 @@ export function render(ctx) {
   ctx.setHead(meta.label, '', { back: '#/home', close: true });
   ctx.setFab(null);
   ctx.main.replaceChildren(h('section', { class: 'settings-empty' },
-    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 213'),
+    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 214'),
     h('button',{type:'button',class:'btn',style:{marginTop:'24px'},onclick:e=>refreshApp(e.currentTarget)},'Actualiser l’application'),h('button',{type:'button',class:'btn',style:{marginTop:'12px'},onclick:()=>showRecovery(panel)},'Données supprimées'),panel));
 }

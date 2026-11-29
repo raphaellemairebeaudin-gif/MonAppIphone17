@@ -1,13 +1,11 @@
-import * as db from './core/db.js';
-import { h, icon, applyTheme } from './core/ui.js';
-import * as train from './features/training/view.js';
-import * as notes from './features/notes/view.js';
-import * as budget from './features/budget/view.js';
-import * as supp from './features/supplements/view.js';
-import * as home from './features/home/view.js';
-import * as settings from './features/settings/view.js';
+import * as db from './core/db.js?v=214';
+import { h, icon, applyTheme } from './core/ui.js?v=214';
+import * as home from './features/home/view.js?v=214';
 
-const views = { home, train, notes, budget, supp, settings };
+const views={home};
+const loaders={train:()=>import('./features/training/view.js?v=214'),notes:()=>import('./features/notes/view.js?v=214'),budget:()=>import('./features/budget/view.js?v=214'),supp:()=>import('./features/supplements/view.js?v=214'),settings:()=>import('./features/settings/view.js?v=214')};
+const metadata={home:home.meta,train:{label:'Entraînement',icon:'barbell'},notes:{label:'Notes',icon:'notes'},budget:{label:'Budget',icon:'wallet'},supp:{label:'Suppléments',icon:'pill'}};
+let routeGeneration=0;
 const NAV = ['home', 'train', 'notes', 'budget', 'supp'];
 const root = document.getElementById('app');
 
@@ -270,21 +268,23 @@ function buildShell() {
 
 function drawDrawer() {
   const link = (k) => h('a', { href: '#/' + k, class: 'nav' + (k === current ? ' on' : ''), onclick: () => setMenu(false) },
-    icon(views[k].meta.icon), views[k].meta.label);
+    icon((views[k]?.meta||metadata[k]).icon), (views[k]?.meta||metadata[k]).label);
   ui.drawer.replaceChildren(
     ...NAV.map(link)
   );
 }
 
-function renderRoute() {
+async function renderRoute() {
   if (!ui) return;
+  const token=++routeGeneration,shell=ui;
   if (gestureFinishTimer || document.body.classList.contains('gesture-dragging')) clearGesture();
   if (leaveHandler) { try { leaveHandler(); } catch (e) { /* ignore */ } }
   leaveHandler = null;
   suspendHandler = null;
   dataHandler = null;
   const [, name, param] = location.hash.split('/');
-  current = views[name] ? name : 'home';
+  current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
+  const target=current;
   root.dataset.route = current;
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);
@@ -292,9 +292,16 @@ function renderRoute() {
   root.scrollTop = 0;
   window.scrollTo(0, 0);
   try {
-    views[current].render(ui.ctx, param);
+    if(!views[target]){
+      ui.ctx.main.append(h('p',{class:'sub',style:{padding:'24px'}},'Chargement…'));
+      views[target]=await loaders[target]();
+      if(token!==routeGeneration||ui!==shell)return;
+      ui.ctx.main.replaceChildren();
+    }
+    views[target].render(ui.ctx, param);
     drawDrawer();
   } catch (err) {
+    if(token!==routeGeneration||ui!==shell)return;
     ui.ctx.main.replaceChildren(h('p', { class: 'err' }, 'Erreur : ' + (err && err.message ? err.message : String(err))));
   }
   setMenu(false);
@@ -359,6 +366,7 @@ function start(s) {
 }
 
 function showLogin() {
+  routeGeneration++;
   ui = null;
   leaveHandler = null;
   dataHandler = null;
