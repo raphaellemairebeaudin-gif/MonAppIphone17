@@ -6,7 +6,10 @@ PWA sans framework, hébergée sur GitHub Pages. Supabase est la source principa
 - app.js : navigation, cycle de vie et gestes globaux.
 - db.js : authentification, cache local, opérations Supabase et profil.
 - ui.js : composants et utilitaires partagés.
-- view-profile.js : accueil, galerie, édition et interactions.
+- view-profile.js : composition de l’accueil et état d’édition.
+- home-gallery.js : cycle de vie et catalogue de la galerie.
+- home-drag.js : gestes de déplacement et nettoyage des écouteurs.
+- home-widget-face.js : rendu partagé des widgets.
 - home-widgets.js : catalogue et calcul des informations des widgets.
 - home-layout.js : calcul pur des positions, collisions et migration de grille.
 - view-train.js, view-notes.js, view-supp.js : domaines métier.
