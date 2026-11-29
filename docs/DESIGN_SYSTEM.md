@@ -24,3 +24,6 @@ Les variables communes résident dans `styles/tokens.css`, chargé avant base.cs
 
 ## Contrôles — v219
 Bouton standard : hauteur minimale 46 px, rayon 12 px, texte centré. Primaire : contraste fort via les couleurs du thème. Secondaire : surface de carte. Destructif : couleur danger. Icônes de navigation et fermeture : cible 44 px. Bouton flottant : 56 px. Focus clavier visible. Les outils compacts de l'éditeur de notes restent inchangés pour préserver la disposition du clavier. Les commandes ne sont pas déplacées dans cette étape.
+
+## Cartes et conteneurs — v220
+Rayon commun 20 px, padding compact 14 px, standard 16 px, détail 18 px, espacement 12 px. Bordure 1 px lorsque nécessaire; surfaces adaptées au thème, sans ombre ajoutée. Les widgets conservent leurs dimensions, leur grille et leurs gestes. Les fenêtres gardent un rayon supérieur de 22 px, la galerie 30 px. Les composants spécialisés restent à migrer lors de la refonte de leur page.

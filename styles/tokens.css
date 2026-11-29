@@ -38,3 +38,15 @@
  --ds-button-weight:500;
  --ds-fab-size:56px;
 }
+
+/* Shared card geometry; semantic surfaces follow the active theme. */
+:root{
+ --ds-card-padding:16px;
+ --ds-card-padding-compact:14px;
+ --ds-card-padding-detail:18px;
+ --ds-card-spacing:12px;
+ --ds-card-border-width:1px;
+ --ds-card-shadow:none;
+ --ds-sheet-radius:22px;
+ --ds-gallery-radius:30px;
+}
