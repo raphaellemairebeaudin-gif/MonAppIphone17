@@ -72,7 +72,8 @@ export function render(ctx) {
         h('div',{class:'home-widget-catalog'})));
     gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
     const panel = gallery.querySelector('.home-gallery-panel');
-    let touch = null, offset = 0, height = 0, frame = 0, wheelTimer;
+    let touch = null, offset = 0, height = 0, frame = 0, wheelTimer, momentum = 0;
+    const stopMomentum=()=>{if(momentum)cancelAnimationFrame(momentum);momentum=0;};
     const minHeight = () => Math.min(maxHeight(),gallery.clientHeight*.58);
     const maxHeight = () => gallery.clientHeight - (parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);
     const paint = () => {
@@ -111,8 +112,24 @@ export function render(ctx) {
       panel.style.transition=matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'height .28s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.22,1,.36,1)';
       paint();
     };
+    const coast = velocity => {
+      stopMomentum();
+      let speed=Math.max(-3.5,Math.min(3.5,velocity)),last=performance.now();
+      const tick=now=>{
+        momentum=0;
+        if(!gallery||!panel.isConnected||touch)return;
+        const dt=Math.min(32,now-last);last=now;
+        const before=panel.scrollTop;
+        // Inertie du contenu uniquement : la feuille se stabilise à ses deux hauteurs.
+        panel.scrollTop+=speed*dt;
+        speed*=Math.exp(-dt/325);
+        if(Math.abs(speed)>.025&&Math.abs(panel.scrollTop-before)>.01)momentum=requestAnimationFrame(tick);
+      };
+      if(Math.abs(speed)>.08)momentum=requestAnimationFrame(tick);
+    };
     panel.addEventListener('touchstart',e=>{
       if(e.touches.length!==1)return;
+      stopMomentum();
       clearTimeout(wheelTimer);
       height=panel.getBoundingClientRect().height;
       const matrix=getComputedStyle(panel).transform;
@@ -131,19 +148,26 @@ export function render(ctx) {
       }
       if(e.cancelable)e.preventDefault();
       const now=performance.now(),delta=touch.lastY-t.clientY;
-      touch.velocity=.55*touch.velocity+.45*delta/Math.max(1,now-touch.at);
+      touch.velocity=.30*touch.velocity+.70*delta/Math.max(1,now-touch.at);
       touch.lastY=t.clientY;touch.at=now;
       move(delta);
     },{passive:false});
     const finish=e=>{
       if(!touch)return;
       const g=touch;touch=null;
-      if(g.active)settle(performance.now()-g.at>100?0:g.velocity,e.type==='touchcancel');
+      if(g.active){
+        const cancelled=e.type==='touchcancel';
+        const velocity=cancelled||performance.now()-g.at>85?0:g.velocity;
+        const expanded=height>=maxHeight()-1&&offset===0;
+        settle(velocity,cancelled);
+        if(!cancelled&&expanded&&height>=maxHeight()-1&&(velocity>0||panel.scrollTop>0))coast(velocity);
+      }
     };
     panel.addEventListener('touchend',finish,{passive:true});
     panel.addEventListener('touchcancel',finish,{passive:true});
     panel.addEventListener('wheel',e=>{
       if(!gallery)return;
+      stopMomentum();
       e.preventDefault();
       if(!wheelTimer){height=panel.getBoundingClientRect().height;panel.style.transition='none';}
       move(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1));
