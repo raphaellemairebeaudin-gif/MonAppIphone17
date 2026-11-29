@@ -7,6 +7,16 @@ let rows = [];
 let userId = null;
 let profileQueue = Promise.resolve();
 let syncedUser = null;
+let generation = 0;
+let queue = Promise.resolve();
+const enqueue = fn => { const task = queue.then(fn); queue = task.catch(()=>{}); return task; };
+const scope = () => ({uid:userId, generation});
+const valid = s => !!s.uid && s.uid===userId && s.generation===generation;
+const assertScope = s => { if(!valid(s)) throw new Error('Compte modifié.'); };
+export function clearUser() {
+  if(userId) { try { localStorage.removeItem(cacheKey()); } catch {} }
+  generation++; rows=[]; userId=null; syncedUser=null;
+}
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = () => listeners.forEach((f) => f());
@@ -27,33 +37,37 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
-  await sb.auth.signOut();
-  rows = [];
-  userId = null;
-  syncedUser = null;
+  const {error}=await sb.auth.signOut();
+  if(error) throw error;
+  clearUser();
   emit();
 }
 
 export function useUser(uid) {
+  generation++;
   userId = uid;
   syncedUser = null;
   try { rows = JSON.parse(localStorage.getItem(cacheKey()) || '[]'); } catch (e) { rows = []; }
   emit();
 }
 
-export async function refresh() {
-  const uid = userId;
-  if (!uid) return false;
+export function refresh() {
+  const s=scope();
+  return enqueue(()=>refreshNow(s));
+}
+async function refreshNow(s) {
+  if (!valid(s)) return false;
+  const uid=s.uid;
   try {
     const all = [];
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb.from('entries').select('*')
-        .order('created_at', { ascending: true }).range(from, from + 999);
+        .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
       if (error) throw error;
       all.push(...data);
       if (data.length < 1000) break;
     }
-    if (userId !== uid) return false;
+    if (!valid(s)) return false;
     rows = all;
     syncedUser = uid;
     saveCache();
@@ -65,26 +79,44 @@ export async function refresh() {
 export const all = (kind) => rows.filter((r) => r.kind === kind);
 export const get = (id) => rows.find((r) => r.id === id);
 
-export async function add(kind, data) {
+export function add(kind, data) {
+  const s=scope();
+  return enqueue(()=>addNow(s,kind, data));
+}
+async function addNow(s,kind, data) {
+  assertScope(s);
   const { data: row, error } = await sb.from('entries').insert({ kind, data }).select().single();
   if (error) throw error;
+  assertScope(s);
   rows = [...rows, row];
   saveCache(); emit();
   return row;
 }
 
-export async function update(id, data) {
+export function update(id, data) {
+  const s=scope();
+  return enqueue(()=>updateNow(s,id, data));
+}
+async function updateNow(s,id, data) {
+  assertScope(s);
   const { data: row, error } = await sb.from('entries')
     .update({ data, updated_at: new Date().toISOString() }).eq('id', id).select().single();
   if (error) throw error;
+  assertScope(s);
   rows = rows.map((r) => (r.id === id ? row : r));
   saveCache(); emit();
   return row;
 }
 
-export async function remove(id) {
+export function remove(id) {
+  const s=scope();
+  return enqueue(()=>removeNow(s,id));
+}
+async function removeNow(s,id) {
+  assertScope(s);
   const { error } = await sb.from('entries').delete().eq('id', id);
   if (error) throw error;
+  assertScope(s);
   rows = rows.filter((r) => r.id !== id);
   saveCache(); emit();
 }
@@ -95,11 +127,11 @@ export function getProfile() {
 }
 
 export function saveProfile(patch) {
-  const uid = userId;
+  const s=scope(), uid=s.uid;
   const task = profileQueue.then(async () => {
-    if (!uid || uid !== userId) throw new Error('Reconnecte-toi à ton compte.');
-    if (syncedUser !== uid && !(await refresh())) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
-    if (uid !== userId) throw new Error('Compte modifié.');
+    if (!valid(s)) throw new Error('Reconnecte-toi à ton compte.');
+    if (!(await refresh())) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
+    assertScope(s);
     const { row, data } = getProfile();
     const next = { ...data, ...patch };
     return row ? update(row.id, next) : add('profile', next);
