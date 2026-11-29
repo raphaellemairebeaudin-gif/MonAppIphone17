@@ -116,3 +116,7 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 
 /* v237 inline note photos */
 .rich-editor img.note-inline-photo{display:block;max-width:100%;height:auto;object-fit:contain;border-radius:8px;margin-top:10px;margin-bottom:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:grab;}
+
+.rich-editor{position:relative;isolation:isolate;}
+.rich-editor img.note-inline-photo{touch-action:none;z-index:2;}
+.rich-editor img.photo-selected{outline:2px solid var(--accent);outline-offset:3px;z-index:3;}

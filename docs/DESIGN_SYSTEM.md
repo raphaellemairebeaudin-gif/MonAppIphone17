@@ -72,3 +72,6 @@ Collage dans les notes : champ JSON facultatif, six photos JPEG compressées (11
 
 ## v237
 Photos directement dans le texte enrichi, déplacement par glissement entre positions du texte et alignement horizontal, taille par menu tactile. Conversion des anciens collages à l'ouverture. Pas de superposition libre.
+
+## v238
+Photos libres superposables dans la note, gestes pointer à un et deux doigts, position et largeur persistantes. Suppression par menu contextuel. Validation syntaxique uniquement.
