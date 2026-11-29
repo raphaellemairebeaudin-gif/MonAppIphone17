@@ -1775,11 +1775,18 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
  --ds-page-top:22px;
  --ds-control-size:44px;
  --ds-title-gap:24px;
- --ds-title-size:clamp(24px,6vw,32px);
- --ds-title-weight:750;
+ --ds-title-size:32px;
+ --ds-title-weight:700;
  --ds-title-leading:1.15;
  --ds-title-tracking:-1px;
- --ds-sheet-inset:22px;
+ --ds-sheet-inset:var(--ds-page-inset);
+ --ds-card-radius:20px;
+ --ds-grid-gap:12px;
+ --ds-section-gap:28px;
+ --ds-surface:rgba(42,39,45,.94);
+ --ds-control-surface:rgba(42,39,45,.78);
+ --ds-border:rgba(255,255,255,.12);
+ --ds-muted:rgba(255,255,255,.72);
 }
 #app:is([data-route="home"],[data-route="settings"]) > .topbar{
  padding-top:calc(env(safe-area-inset-top,0px) + var(--ds-page-top));
@@ -1815,11 +1822,11 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 /* Widgets : cartes compactes, aperçu réel et catalogue par catégorie. */
 #app:has(.home-dashboard) .home-icon-grid.has-widgets{
  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;
- grid-auto-rows:minmax(132px,auto);height:auto;gap:12px;
+ grid-auto-rows:minmax(132px,auto);height:auto;gap:var(--ds-grid-gap);
 }
-.home-widget-catalog{display:flex;flex-direction:column;gap:24px;margin-top:24px;}
-.home-widget-group h3{font-size:17px;font-weight:650;margin:0 0 12px;}
-.home-widget-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.home-widget-catalog{display:flex;flex-direction:column;gap:var(--ds-section-gap);margin-top:24px;}
+.home-widget-group h3{font-size:20px;font-weight:650;letter-spacing:-.35px;margin:0 0 12px;}
+.home-widget-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-grid-gap);align-items:stretch;}
 .home-widget-choice{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:#fff;text-align:left;min-width:0;font:inherit;}
 .home-widget-face{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:9px;width:100%;min-width:0;min-height:132px;padding:14px;border-radius:20px;background:rgba(42,39,45,.78);border:1px solid rgba(255,255,255,.12);color:#fff;text-align:left;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
 .home-widget-live{height:100%;font:inherit;cursor:pointer;}
@@ -1898,8 +1905,23 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 
 /* Le navigateur gère le défilement vertical; les gestes de bord restent séparés. */
 #app:not(:has(.home-icon-grid:not(:has(.home-icon-slot > *)))){overscroll-behavior-y:contain;}
-.home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(42,39,45,.94);}
+.home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ds-surface);border-color:var(--ds-border);border-radius:var(--ds-card-radius);}
 .home-gallery-panel .home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;}
 
 /* Galerie interactive : un seul geste pilote la feuille et son contenu. */
 .home-gallery-panel{touch-action:none;overscroll-behavior:none;overflow-anchor:none;}
+
+/* Fondations partagées : accueil, réglages et galerie uniquement. */
+#app[data-route="home"] .home-glass-trigger.icon-btn,
+#app[data-route="settings"] > .topbar > .bar > .icon-btn,
+.home-gallery-close{
+ background:var(--ds-control-surface);border-color:var(--ds-border);
+ width:var(--ds-control-size);height:var(--ds-control-size);
+}
+#app[data-route="home"] .home-name{overflow-wrap:anywhere;}
+#app[data-route="home"] .home-dashboard{gap:24px;}
+.home-gallery-head h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.6px;}
+.home-gallery-description,.home-widget-detail,.home-widget-metric span{color:var(--ds-muted);}
+.home-widget-choice .home-widget-face{flex:1;}
+.home-widget-add{min-height:44px;font-size:14px;}
+.home-widget-choice[aria-pressed="true"] .home-widget-add{background:rgba(255,255,255,.14);}
