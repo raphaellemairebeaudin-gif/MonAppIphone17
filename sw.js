@@ -1,7 +1,7 @@
 
-const CACHE = 'mon-app-safearea-v189';
+const CACHE = 'mon-app-safearea-v190';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=189', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=189',
+  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=190', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=190',
   'view-train.js', 'view-notes.js', 'view-budget.js', 'view-budget-extra.js', 'view-budget-banks.js', 'view-supp.js', 'view-profile.js', 'view-settings.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    if (sameOrigin && req.mode !== 'navigate') {
+    if (sameOrigin && req.mode !== 'navigate' && !/\.(?:js|css|html)$/.test(url.pathname)) {
       const cached = await cache.match(req);
       if (cached) return cached;
     }
