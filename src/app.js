@@ -356,7 +356,7 @@ function start(s) {
   if (!started) { window.addEventListener('hashchange', route); started = true; }
   // Afficher immédiatement l'interface depuis les données locales; synchroniser ensuite.
   window.finishLaunch?.();
-  db.refresh().catch(() => {});
+  db.refresh().catch(e=>{console.warn('Synchronisation',e);});
 }
 
 function showLogin() {
@@ -395,7 +395,7 @@ function showLogin() {
   window.finishLaunch?.();
 }
 
-window.addEventListener('online',()=>{if(session) db.refresh().catch(()=>{});});
+window.addEventListener('online',()=>{if(session) db.refresh().catch(e=>{console.warn('Synchronisation',e);});});
 
 db.sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { db.clearUser(); session=null; showLogin(); } });
 

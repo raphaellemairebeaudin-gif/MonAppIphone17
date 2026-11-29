@@ -4,6 +4,14 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let rows = [];
+let pending=[];
+const journalKey=()=> 'pending:'+userId;
+const offline=()=>navigator.onLine===false;
+const persistPending=next=>{localStorage.setItem(journalKey(),JSON.stringify(next));pending=next;};
+const overlay=(base,ops)=>{let result=[...base];for(const op of ops){if(op.type==='remove')result=result.filter(r=>r.id!==op.id);else result=[...result.filter(r=>r.id!==op.row.id),op.row];}return result;};
+function stage(op){persistPending([...pending,op]);rows=overlay(rows,[op]);saveCache();emit();return op.row;}
+export const pendingCount=()=>pending.length;
+
 let userId = null;
 let syncedUser = null;
 let generation = 0;
@@ -14,7 +22,7 @@ const valid = s => !!s.uid && s.uid===userId && s.generation===generation;
 const assertScope = s => { if(!valid(s)) throw new Error('Compte modifié.'); };
 export function clearUser() {
   if(userId) { try { localStorage.removeItem(cacheKey()); } catch {} }
-  generation++; rows=[]; userId=null; syncedUser=null;
+  generation++; rows=[]; pending=[]; userId=null; syncedUser=null;
 }
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -36,6 +44,7 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+  if(pending.length) throw new Error('Des sauvegardes locales attendent Internet. Synchronise avant de te déconnecter.');
   const {error}=await sb.auth.signOut();
   if(error) throw error;
   clearUser();
@@ -47,12 +56,14 @@ export function useUser(uid) {
   userId = uid;
   syncedUser = null;
   try { rows = JSON.parse(localStorage.getItem(cacheKey()) || '[]'); } catch (e) { rows = []; }
+  try { pending=JSON.parse(localStorage.getItem(journalKey())||'[]'); } catch { pending=[]; }
+  rows=overlay(rows,pending);
   emit();
 }
 
 export function refresh() {
   const s=scope();
-  return enqueue(()=>refreshNow(s));
+  return enqueue(async()=>{if(!valid(s)||offline())return false;await flush(s);return refreshNow(s);});
 }
 async function refreshNow(s) {
   if (!valid(s)) return false;
@@ -67,7 +78,7 @@ async function refreshNow(s) {
       if (data.length < 1000) break;
     }
     if (!valid(s)) return false;
-    rows = all;
+    rows = overlay(all,pending);
     syncedUser = uid;
     saveCache();
     emit();
@@ -84,6 +95,7 @@ export function add(kind, data) {
 }
 async function addNow(s,kind, data) {
   assertScope(s);
+  if(offline()||pending.length){const now=new Date().toISOString();return stage({type:'add',row:{id:crypto.randomUUID(),user_id:s.uid,kind,data,created_at:now,updated_at:now}});}
   const { data: row, error } = await sb.from('entries').insert({ kind, data, user_id:s.uid }).select().single();
   if (error) throw error;
   assertScope(s);
@@ -101,6 +113,7 @@ export function update(id, data) {
 async function updateNow(s,id,data,expected) {
   assertScope(s);
   if(!expected) throw conflict();
+  if(offline()||pending.length){const old=get(id);if(!old||old.updated_at!==expected)throw conflict();return stage({type:'update',expected,row:{...old,data,updated_at:new Date(Math.max(Date.now(),Date.parse(expected)+1)).toISOString()}});}
   const {data:row,error}=await sb.from('entries')
     .update({data,updated_at:new Date().toISOString()})
     .eq('id',id).eq('user_id',s.uid).eq('updated_at',expected).select().maybeSingle();
@@ -116,6 +129,7 @@ export function remove(id) {
   return enqueue(async()=>{
     assertScope(s);
     if(!expected) throw conflict();
+    if(offline()||pending.length){if(get(id)?.updated_at!==expected)throw conflict();stage({type:'remove',id,expected});return;}
     const {data:row,error}=await sb.from('entries').delete()
       .eq('id',id).eq('user_id',s.uid).eq('updated_at',expected).select('id').maybeSingle();
     if(error) throw error;
@@ -135,12 +149,37 @@ export function saveProfile(patch) {
   const s=scope();
   return enqueue(async()=>{
     assertScope(s);
-    if(!(await refreshNow(s))) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
+    if(!offline()&&!pending.length&&!(await refreshNow(s))) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
     assertScope(s);
     const {row,data}=getProfile();
     const next={...data,...patch};
     return row?updateNow(s,row.id,next,row.updated_at):addNow(s,'profile',next);
   });
+}
+
+// Replay exact IDs and timestamps; a lost acknowledgement must not duplicate an insert.
+const canonical=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+async function flush(s){
+  while(valid(s)&&pending.length&&!offline()){
+    const op=pending[0], id=op.row?.id||op.id;
+    const {data:remote,error:readError}=await sb.from('entries').select('*').eq('user_id',s.uid).eq('id',id).maybeSingle();
+    if(readError)throw readError;
+    assertScope(s);
+    const same=remote&&op.row&&Date.parse(remote.updated_at)===Date.parse(op.row.updated_at)&&canonical(remote.data)===canonical(op.row.data);
+    if(op.type==='add'&&!same){
+      if(remote)throw conflict();
+      const {error}=await sb.from('entries').insert(op.row);if(error)throw error;
+    }else if(op.type==='update'&&!same){
+      if(!remote||Date.parse(remote.updated_at)!==Date.parse(op.expected))throw conflict();
+      const {data,error}=await sb.from('entries').update({data:op.row.data,updated_at:op.row.updated_at}).eq('id',id).eq('user_id',s.uid).eq('updated_at',remote.updated_at).select('id').maybeSingle();
+      if(error)throw error;if(!data)throw conflict();
+    }else if(op.type==='remove'&&remote){
+      if(Date.parse(remote.updated_at)!==Date.parse(op.expected))throw conflict();
+      const {data,error}=await sb.from('entries').delete().eq('id',id).eq('user_id',s.uid).eq('updated_at',remote.updated_at).select('id').maybeSingle();
+      if(error)throw error;if(!data)throw conflict();
+    }
+    assertScope(s);persistPending(pending.slice(1));
+  }
 }
 
 export const exportAll = () => ({
