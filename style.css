@@ -1929,3 +1929,20 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 /* Galerie : éviter le flou plein écran pendant les gestes. */
 .home-gallery-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.58);}
 .home-gallery-panel{background:#211f24;will-change:transform;contain:layout paint;}
+
+/* Galerie : une seule surface de défilement native, sans interception tactile. */
+.home-gallery-overlay{
+ display:block;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+ scroll-snap-type:y proximity;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px);
+}
+.home-gallery-overlay::before{content:"";display:block;height:42%;scroll-snap-align:start;pointer-events:none;}
+.home-gallery-overlay .home-gallery-safe-probe{position:absolute;pointer-events:none;}
+.home-gallery-overlay .home-gallery-panel{
+ margin:0 auto;width:100%;height:auto;max-height:none;
+ min-height:calc(100% - env(safe-area-inset-top,0px) - 12px);
+ overflow:visible;touch-action:pan-y;contain:none;will-change:auto;
+ transform:none;transition:none;scroll-snap-align:start;
+}
+.home-gallery-overlay .home-gallery-handle,.home-gallery-overlay .home-gallery-head{touch-action:pan-y;}
+.home-gallery-overlay.closing{overflow:hidden;}
