@@ -1,6 +1,6 @@
 
 import * as db from './db.js';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg } from './ui.js';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from './ui.js';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -607,6 +607,7 @@ function workoutSheet(existing, opts = {}) {
         }
 
         await ensureExercisesInLibrary(d.exercises);
+        haptic('success');
         close();
       } catch (e) {
         err.textContent = errMsg(e);
