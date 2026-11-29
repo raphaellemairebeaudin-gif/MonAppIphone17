@@ -1,36 +1,12 @@
 import * as db from './db.js';
-import { h, icon, toast, errMsg, sheet, field, today, fmtDate, num, haptic } from './ui.js';
+import { h, icon, toast, errMsg, sheet, field, haptic } from './ui.js';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-const completed = () => db.all('workout').filter(w => w.data.date && w.data.date <= today() && (w.data.status === 'completed' || !w.data.status)).sort((a,b)=>b.data.date.localeCompare(a.data.date));
-const upcoming = () => db.all('workout').filter(w=>w.data.date >= today() && (w.data.status==='planned' || (!w.data.status && w.data.date>today()))).sort((a,b)=>a.data.date.localeCompare(b.data.date));
-const recentNotes = () => db.all('note').sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''));
-const lowSupp = () => db.all('supp').filter(s=>num(s.data.remaining)<=num(s.data.low));
-const weekStart = () => { const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-const weekly = () => completed().filter(w=>w.data.date>=weekStart());
-const workoutName = w => w ? (w.data.name||'Séance')+' · '+fmtDate(w.data.date) : 'Aucune';
-const widgets = [
- {id:'train-summary',group:'Entraînement',title:'Bilan entraînement',icon:'barbell',route:'train',wide:true,read:()=>[[String(weekly().length),'Séances cette semaine'],['Prochaine',workoutName(upcoming()[0])],['Dernière',workoutName(completed()[0])]]},
- {id:'train-volume',group:'Entraînement',title:'Activité de la semaine',icon:'activity',route:'train',wide:true,read:()=>{const ws=weekly();return [[String(ws.length),'Séances'],[String(ws.reduce((n,w)=>n+(w.data.exercises||[]).length,0)),'Exercices réalisés'],[String(completed().length),'Séances au total']];}},
- {id:'notes-summary',group:'Notes',title:'Aperçu des notes',icon:'notes',route:'notes',wide:true,read:()=>[[String(recentNotes().length),'Notes'],[String(db.all('note_folder').length),'Dossiers'],['Dernière note',recentNotes()[0]?.data.title||'Aucune']]},
- {id:'notes-list',group:'Notes',title:'Notes récentes',icon:'note',route:'notes',wide:true,read:()=>{const ns=recentNotes().slice(0,3);return ns.length?ns.map(n=>[n.data.title||'Sans titre',n.updated_at?fmtDate(n.updated_at.slice(0,10)):'']):[['Aucune note','Tes notes apparaîtront ici']];}},
- {id:'supp-summary',group:'Suppléments',title:'Bilan des suppléments',icon:'pill',route:'supp',wide:true,read:()=>[[String(db.all('supp').length),'Produits suivis'],[String(lowSupp().length),'À racheter'],[String(db.all('supp').filter(s=>s.data.rating==='like').length),'Produits aimés']]},
- {id:'supp-list',group:'Suppléments',title:'Stocks à surveiller',icon:'shopping-cart',route:'supp',wide:true,read:()=>{const ss=lowSupp().sort((a,b)=>num(a.data.remaining)-num(b.data.remaining));return ss.length?ss.slice(0,3).map(s=>[s.data.name||'Produit',num(s.data.remaining)+' '+(s.data.unit||'unités')+' restantes']):[['Aucun stock faible','Inventaire à jour']];}},
- {id:'budget-summary',group:'Budget',title:'Aperçu financier',icon:'wallet',route:'budget',wide:true,read:()=>[[String(db.all('bank_account').length),'Comptes bancaires'],[String(db.all('investment_account').length),'Placements'],[String(db.all('bank_event').filter(e=>String(e.data.date||'').startsWith(today().slice(0,7))).length),'Opérations ce mois-ci']]},
- {id:'daily-summary',group:'Vue d’ensemble',title:'Mon tableau de bord',icon:'layout-grid',wide:true,read:()=>[[String(weekly().length),'Séances cette semaine'],[String(recentNotes().length),'Notes'],[String(lowSupp().length),'Suppléments à racheter'],[String(db.all('bank_account').length),'Comptes bancaires']]},
+import { widgets } from './home-widgets.js';
+import { computeLayout } from './home-layout.js';
 
- {id:'train-week',group:'Entraînement',title:'Séances cette semaine',icon:'barbell',route:'train',read:()=>[String(completed().filter(w=>w.data.date>=weekStart()).length),'Séances terminées']},
- {id:'train-next',group:'Entraînement',title:'Prochaine séance',icon:'calendar',route:'train',read:()=>{const w=upcoming()[0];return w?[w.data.name||'Séance',fmtDate(w.data.date)]:['Aucune','Séance planifiée'];}},
- {id:'train-last',group:'Entraînement',title:'Dernière séance',icon:'history',route:'train',read:()=>{const w=completed()[0];return w?[w.data.name||'Séance',fmtDate(w.data.date)]:['Aucune','Séance terminée'];}},
- {id:'notes-recent',group:'Notes',title:'Dernière note',icon:'note',route:'notes',read:()=>{const n=recentNotes()[0];return n?[n.data.title||'Sans titre','Dernière modification'] : ['Aucune','Note enregistrée'];}},
- {id:'notes-count',group:'Notes',title:'Mes notes',icon:'notes',route:'notes',read:()=>[String(db.all('note').length),'Notes enregistrées']},
- {id:'supp-stock',group:'Suppléments',title:'Inventaire',icon:'pill',route:'supp',read:()=>[String(db.all('supp').length),'Produits suivis']},
- {id:'supp-low',group:'Suppléments',title:'À racheter',icon:'shopping-cart',route:'supp',read:()=>[String(lowSupp().length),lowSupp().length?'Produits en stock faible':'Aucun stock faible']},
- {id:'budget-accounts',group:'Budget',title:'Mes comptes',icon:'wallet',route:'budget',read:()=>[String(db.all('bank_account').length),'Comptes bancaires']},
- {id:'budget-invest',group:'Budget',title:'Placements',icon:'chart-line',route:'budget',read:()=>[String(db.all('investment_account').length),'Comptes de placement']}
-];
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
   let saving=false, editing=false, pendingLayout=null;
@@ -105,19 +81,8 @@ export function render(ctx) {
   }
   // Positions en cellules, indépendantes de la largeur de l'écran.
   function layout(ids=selected(), override={}){
-    const stored=pendingLayout||db.getProfile().data.homeWidgetLayout||{}, result={}, occupied=new Set();
-    const fits=(row,col,width)=>col>=0&&col+width<=4&&row>=0&&Array.from({length:width},(_,i)=>!occupied.has(row*4+col+i)).every(Boolean);
-    const place=(id,p)=>{
-      const w=widgets.find(v=>v.id===id), width=p?.width===2||p?.width===4?p.width:(w.wide?4:2);
-      let row=Number.isInteger(p?.row)?Math.max(0,Math.min(100,p.row)):0, col=Number.isInteger(p?.col)?p.col:0;
-      if(!fits(row,col,width)){row=0;col=0;while(!fits(row,col,width)){if(++col>=4){col=0;row++;}}}
-      result[id]={row,col,width};for(let i=0;i<width;i++)occupied.add(row*4+col+i);
-    };
-    // Le widget déplacé a priorité; les autres conservent leur place si possible.
-    for(const id of Object.keys(override))if(ids.includes(id))place(id,override[id]);
-    for(const id of ids)if(!result[id]&&stored[id]){const p=stored[id];place(id,(pendingLayout||db.getProfile().data.homeGridVersion===4)?p:{...p,col:p.col*2,width:p.width*2});}
-    for(const id of ids)if(!result[id])place(id,null);
-    return result;
+    const profile=db.getProfile().data;
+    return computeLayout(ids,widgets,pendingLayout||profile.homeWidgetLayout||{},pendingLayout?4:profile.homeGridVersion||2,override);
   }
   async function saveLayout(ids,positions){
     if(saving)return;
