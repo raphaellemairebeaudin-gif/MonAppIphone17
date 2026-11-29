@@ -1,0 +1,31 @@
+/* Design system — shared foundations, loaded before feature styles. */
+:root{
+--motion-quick:120ms;--motion-ease:cubic-bezier(.22,1,.36,1);
+--ds-page-inset:20px;
+ --ds-page-top:22px;
+ --ds-control-size:44px;
+ --ds-title-gap:24px;
+ --ds-title-size:32px;
+ --ds-title-weight:700;
+ --ds-title-leading:1.15;
+ --ds-title-tracking:-1px;
+ --ds-sheet-inset:var(--ds-page-inset);
+ --ds-card-radius:20px;
+ --ds-grid-gap:12px;
+ --ds-section-gap:28px;
+ --ds-surface:rgba(42,39,45,.94);
+ --ds-control-surface:rgba(42,39,45,.78);
+ --ds-border:rgba(255,255,255,.12);
+ --ds-muted:rgba(255,255,255,.72);
+--ds-press-in:85ms;
+ --ds-press-out:260ms;
+ --ds-press-ease:cubic-bezier(.2,.85,.25,1);
+ --ds-text-body:16px;
+ --ds-text-section:20px;
+ --ds-text-caption:12px;
+ --ds-space-xs:4px;
+ --ds-space-sm:8px;
+ --ds-space-md:12px;
+ --ds-space-lg:20px;
+ --ds-space-xl:28px;
+}

@@ -1473,7 +1473,7 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 
 
 /* v216 — feedback court, sans modifier les dimensions ni les gestes natifs */
-:root{--motion-quick:120ms;--motion-ease:cubic-bezier(.22,1,.36,1);}
+
 #app :is(.btn,.icon-btn,.fab,.pill,.row.tap,.home-edit-done,.home-edit-add){transition:opacity var(--motion-quick) var(--motion-ease),background-color var(--motion-quick) var(--motion-ease),scale var(--motion-quick) var(--motion-ease);}
 #app :is(.btn,.icon-btn,.pill):not(:disabled):active{scale:.97;transition-duration:45ms;}
 #app button.home-widget-live:active{opacity:.82;}

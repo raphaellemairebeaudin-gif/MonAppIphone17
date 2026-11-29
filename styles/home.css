@@ -297,24 +297,7 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-gallery-empty p{margin:0;color:rgba(255,255,255,.65);font-size:14px;line-height:1.45;}
 
 /* Design system — repères communs des pages principales et surfaces modales. */
-:root{
- --ds-page-inset:20px;
- --ds-page-top:22px;
- --ds-control-size:44px;
- --ds-title-gap:24px;
- --ds-title-size:32px;
- --ds-title-weight:700;
- --ds-title-leading:1.15;
- --ds-title-tracking:-1px;
- --ds-sheet-inset:var(--ds-page-inset);
- --ds-card-radius:20px;
- --ds-grid-gap:12px;
- --ds-section-gap:28px;
- --ds-surface:rgba(42,39,45,.94);
- --ds-control-surface:rgba(42,39,45,.78);
- --ds-border:rgba(255,255,255,.12);
- --ds-muted:rgba(255,255,255,.72);
-}
+
 #app:is([data-route="home"],[data-route="settings"]) > .topbar{
  padding-top:calc(env(safe-area-inset-top,0px) + var(--ds-page-top));
 }
@@ -394,11 +377,7 @@ body:has(.home-gallery-overlay) #app{overflow:hidden!important;}
 @media(prefers-reduced-motion:reduce){#app,.sheet,.home-gallery-panel{scroll-behavior:auto;}}
 
 /* Interaction tactile commune, inspirée des contrôles iOS. */
-:root{
- --ds-press-in:85ms;
- --ds-press-out:260ms;
- --ds-press-ease:cubic-bezier(.2,.85,.25,1);
-}
+
 :where(button:not(:disabled),a.nav,.row.tap){
  transition:scale var(--ds-press-out) var(--ds-press-ease),opacity var(--ds-press-out) ease-out,background-color 160ms ease-out;
 }

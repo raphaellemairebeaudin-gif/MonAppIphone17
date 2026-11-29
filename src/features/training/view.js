@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=217';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=217';
+import * as db from '../../core/db.js?v=218';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=218';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
