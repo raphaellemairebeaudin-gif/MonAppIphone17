@@ -1962,3 +1962,21 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 .home-edit-controls button:disabled{opacity:.3;}
 .home-edit-controls .ti{font-size:19px;}
 .home-edit-done:active,.home-edit-add:active,.home-edit-controls button:active{scale:.95;}
+
+/* Grille stable : deux colonnes, cellules de 160 px, espacement de 12 px. */
+#app[data-route="home"] .home-icon-grid.has-widgets{grid-auto-rows:160px;grid-template-rows:none;gap:12px;position:relative;}
+#app[data-route="home"] .home-positioned{position:relative;min-width:0;min-height:0;}
+#app[data-route="home"] .home-positioned .home-widget-face{height:100%;min-height:0;overflow:hidden;}
+#app[data-route="home"] .home-positioned .home-widget-metrics{gap:5px 8px;}
+#app[data-route="home"] .home-positioned .home-widget-metric strong{font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#app[data-route="home"] .home-positioned .home-widget-metric span{font-size:10px;line-height:1.1;}
+#app[data-route="home"] .home-widget-compact .home-widget-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}
+#app[data-route="home"] .is-editing .home-positioned{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;}
+#app[data-route="home"] .is-editing .home-positioned .home-widget-face{border-style:dashed;padding-top:22px;padding-bottom:22px;}
+.home-edit-remove,.home-edit-resize{position:absolute;z-index:2;width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:white;padding:0;}
+.home-edit-remove{top:-10px;left:-10px;}
+.home-edit-resize{bottom:-10px;right:-10px;}
+.home-edit-remove .ti,.home-edit-resize .ti{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#514957;border:1px solid #ffffff45;font-size:16px;box-shadow:0 2px 6px #0005;}
+.home-drag-source{opacity:.25;}
+.home-drag-ghost{position:fixed!important;z-index:180;pointer-events:none;opacity:.95;box-shadow:0 12px 30px #0007;will-change:transform;}
+.home-drop-marker{border:2px dashed #c7b6d9;border-radius:20px;background:#c7b6d91a;pointer-events:none;z-index:1;}
