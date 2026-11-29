@@ -6,6 +6,9 @@ export const meta = { label: 'Accueil', icon: 'home' };
 
 import { widgets } from './home-widgets.js';
 import { computeLayout } from './home-layout.js';
+import { widgetFace } from './home-widget-face.js';
+import { createWidgetDrag } from './home-drag.js';
+import { createWidgetGallery } from './home-gallery.js';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
@@ -13,49 +16,10 @@ export function render(ctx) {
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
-    try{const ids=selected();const next=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];await db.saveProfile({homeWidgets:next,homeWidgetLayout:layout(next),homeGridVersion:4});haptic('success');refreshGallery();}
+    try{const ids=selected();const next=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];await db.saveProfile({homeWidgets:next,homeWidgetLayout:layout(next),homeGridVersion:4});haptic('success');gallery.refresh();}
     catch(e){toast(errMsg(e));}finally{saving=false;}
   }
-  function widgetFace(w){
-    if(w.wide)return [h('div',{class:'home-widget-label'},icon(w.icon),h('span',{},w.title)),h('div',{class:'home-widget-metrics'},...w.read().map(([value,detail])=>h('div',{class:'home-widget-metric'},h('strong',{},value),h('span',{},detail))))];
-    const [value,detail]=w.read();
-    return [h('div',{class:'home-widget-label'},icon(w.icon),h('span',{},w.title)),h('strong',{class:'home-widget-value'},value),h('span',{class:'home-widget-detail'},detail)];
-  }
-  function refreshGallery(){
-    const list=gallery?.querySelector('.home-widget-catalog');if(!list)return;
-    const ids=selected();
-    list.replaceChildren(...[...new Set(widgets.map(w=>w.group))].map(group=>h('section',{class:'home-widget-group'},h('h3',{},group),h('div',{class:'home-widget-choices'},...widgets.filter(w=>w.group===group).map(w=>h('button',{type:'button',class:'home-widget-choice'+(w.wide?' home-widget-wide':''),'aria-pressed':String(ids.includes(w.id)),onclick:()=>toggleWidget(w.id)},h('div',{class:'home-widget-face'},...widgetFace(w)),h('span',{class:'home-widget-add'},icon(ids.includes(w.id)?'check':'plus'),ids.includes(w.id)?'Ajouté':'Ajouter')))))));
-  }
   ctx.setHead('', '');
-  let gallery = null, galleryOpener = null;
-  function closeGallery() {
-    if (!gallery) return;
-    const closing = gallery;
-    gallery = null;
-    closing.classList.add('closing');
-    setTimeout(()=>closing.remove(),260);
-    (galleryOpener?.isConnected?galleryOpener:trigger).focus({preventScroll:true});
-  }
-  function openGallery(opener) {
-    if (gallery) return;
-    galleryOpener=opener||trigger;
-    const close = h('button',{type:'button',class:'home-gallery-close','aria-label':'Fermer la galerie',onclick:closeGallery},icon('x'));
-    gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter un widget'},
-      h('div',{class:'home-gallery-safe-probe','aria-hidden':'true'}),
-      h('div',{class:'home-gallery-panel'},
-        h('div',{class:'home-gallery-handle','aria-hidden':'true'}),
-        h('header',{class:'home-gallery-head'},h('h2',{},'Ajouter un widget'),close),
-        h('p',{class:'home-gallery-description'},'Personnalise ton écran d’accueil.'),
-        h('div',{class:'home-widget-catalog'})));
-    gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
-    const panel = gallery.querySelector('.home-gallery-panel');
-    // Un seul scroller natif : le premier déplacement révèle la feuille,
-    // puis le même geste défile dans le catalogue, avec inertie WebKit.
-    document.body.append(gallery);
-    gallery.scrollTop=0;
-    refreshGallery();
-    close.focus({preventScroll:true});
-  }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
     h('button',{class:'home-glass-option',type:'button',onclick:()=>setEditing(true)},h('span',{},'Modifier l’accueil'),icon('edit')),
     h('div',{class:'home-menu-divider','aria-hidden':'true'}),
@@ -65,11 +29,11 @@ export function render(ctx) {
     else { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
   } }, h('span', { class: 'home-glass-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   const done=h('button',{type:'button',class:'home-edit-done',hidden:true,onclick:()=>setEditing(false)},'Terminé');
-  const quickAdd=h('button',{type:'button',class:'home-edit-add',hidden:true,'aria-label':'Ajouter un widget',onclick:e=>openGallery(e.currentTarget)},icon('plus'));
+  const quickAdd=h('button',{type:'button',class:'home-edit-add',hidden:true,'aria-label':'Ajouter un widget',onclick:e=>gallery.open(e.currentTarget)},icon('plus'));
   const options = h('div', { class: 'home-glass-anchor' }, trigger, menu, done);
   function setEditing(value){
     if(saving)return;
-    cancelDrag?.();
+    drag.cancel();
     closeMenu();
     editing=value;
     trigger.hidden=value;
@@ -98,44 +62,6 @@ export function render(ctx) {
     const p=layout()[id],width=p.width===2?4:2;
     saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:width===4?0:Math.min(2,p.col)}}));
   }
-  let cancelDrag=null;
-  function beginDrag(e,id,slot){
-    if(!editing||saving||cancelDrag||e.button!==0||e.target.closest('button'))return;
-    const pointer=e.pointerId, startX=e.clientX,startY=e.clientY, initial=slot.getBoundingClientRect(), positions=layout(), p=positions[id];
-    const gap=12, cell=(grid.clientWidth-3*gap)/4, rowStep=172;
-    let moved=false, target=p, ghost=null, marker=null;
-    slot.setPointerCapture(pointer);
-    const locate=ev=>{
-      const rect=grid.getBoundingClientRect();
-      const x=ev.clientX-(startX-initial.left)-rect.left, y=ev.clientY-(startY-initial.top)-rect.top;
-      return {width:p.width,col:Math.max(0,Math.min(4-p.width,Math.round(x/(cell+gap)))),row:Math.max(0,Math.min(100,Math.round(y/rowStep)))};
-    };
-    const move=ev=>{
-      if(ev.pointerId!==pointer)return;
-      if(!moved&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<7)return;
-      if(!moved){
-        moved=true;ghost=slot.querySelector('.home-widget-face').cloneNode(true);
-        ghost.classList.add('home-drag-ghost');Object.assign(ghost.style,{width:initial.width+'px',height:initial.height+'px',left:initial.left+'px',top:initial.top+'px'});
-        document.body.append(ghost);slot.classList.add('home-drag-source');
-        marker=h('div',{class:'home-drop-marker','aria-hidden':'true'});grid.append(marker);
-      }
-      if(ev.clientY>innerHeight-100)app.scrollTop+=14;
-      else if(ev.clientY<120)app.scrollTop-=14;
-      target=locate(ev);
-      ghost.style.transform='translate3d('+(ev.clientX-startX)+'px,'+(ev.clientY-startY)+'px,0)';
-      marker.style.gridColumn=(target.col+1)+' / span '+target.width;
-      marker.style.gridRow=String(target.row+1);
-    };
-    const cleanup=()=>{
-      slot.removeEventListener('pointermove',move);slot.removeEventListener('pointerup',end);slot.removeEventListener('pointercancel',cancel);slot.removeEventListener('lostpointercapture',cancel);
-      if(slot.hasPointerCapture(pointer))slot.releasePointerCapture(pointer);
-      ghost?.remove();marker?.remove();slot.classList.remove('home-drag-source');cancelDrag=null;
-    };
-    const end=ev=>{if(ev.pointerId!==pointer)return;const next=moved?layout(selected(),{[id]:locate(ev)}):null;cleanup();if(next)saveLayout(selected(),next);};
-    const cancel=()=>cleanup();
-    cancelDrag=cancel;
-    slot.addEventListener('pointermove',move);slot.addEventListener('pointerup',end);slot.addEventListener('pointercancel',cancel);slot.addEventListener('lostpointercapture',cancel);
-  }
   function widgetSlot(id,p){
     const w=widgets.find(v=>v.id===id);
     const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w));
@@ -143,16 +69,16 @@ export function render(ctx) {
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
         h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===2?'Agrandir '+w.title:'Rétrécir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===2?'arrows-maximize':'arrows-minimize')));
-      slot.addEventListener('pointerdown',e=>beginDrag(e,id,slot));
+      slot.addEventListener('pointerdown',e=>drag.beginDrag(e,id,slot));
     }
     return slot;
   }
   function closeMenu() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
   const outside = e => { if (!options.contains(e.target)) closeMenu(); };
-  const escape = e => { if (e.key === 'Escape') { if(gallery) closeGallery(); else if(editing)setEditing(false); else closeMenu(); } };
+  const escape = e => { if (e.key === 'Escape') { if(gallery.isOpen()) gallery.close(); else if(editing)setEditing(false); else closeMenu(); } };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
-  ctx.onLeave(() => { cancelDrag?.(); app.removeEventListener('touchmove',stopEmptyScroll); closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
+  ctx.onLeave(() => { drag.cancel(); app.removeEventListener('touchmove',stopEmptyScroll); gallery.close(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
@@ -178,14 +104,16 @@ export function render(ctx) {
           }
         }, 'Enregistrer')));
     });
-    cancelDrag?.();
+    drag.cancel();
     const ids=selected(), positions=layout(ids);
     grid.classList.toggle('has-widgets',ids.length>0);
     grid.replaceChildren(...(ids.length?ids.map(id=>widgetSlot(id,positions[id])):Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1}))));
-    refreshGallery();
+    gallery.refresh();
     root.replaceChildren(h('div',{class:'home-profile-line'},h('div',{class:'home-profile-copy'},h('button',{type:'button',class:'home-name-button','aria-label':'Modifier mon nom',onclick:()=>{if(!editing)editName();}},h('span',{class:'home-name'},'Bonjour, '+firstName)))), grid);
   };
   const app = document.getElementById('app');
+  const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger});
+  const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving});
   const stopEmptyScroll = e => {
     if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap') && e.cancelable) e.preventDefault();
   };
