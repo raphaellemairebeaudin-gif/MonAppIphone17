@@ -5,6 +5,8 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let rows = [];
 let userId = null;
+let profileQueue = Promise.resolve();
+let syncedUser = null;
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = () => listeners.forEach((f) => f());
@@ -28,16 +30,20 @@ export async function signOut() {
   await sb.auth.signOut();
   rows = [];
   userId = null;
+  syncedUser = null;
   emit();
 }
 
 export function useUser(uid) {
   userId = uid;
+  syncedUser = null;
   try { rows = JSON.parse(localStorage.getItem(cacheKey()) || '[]'); } catch (e) { rows = []; }
   emit();
 }
 
 export async function refresh() {
+  const uid = userId;
+  if (!uid) return false;
   try {
     const all = [];
     for (let from = 0; ; from += 1000) {
@@ -47,7 +53,9 @@ export async function refresh() {
       all.push(...data);
       if (data.length < 1000) break;
     }
+    if (userId !== uid) return false;
     rows = all;
+    syncedUser = uid;
     saveCache();
     emit();
     return true;
@@ -86,10 +94,18 @@ export function getProfile() {
   return { row, data: row ? row.data : {} };
 }
 
-export async function saveProfile(patch) {
-  const { row, data } = getProfile();
-  const next = { ...data, ...patch };
-  return row ? update(row.id, next) : add('profile', next);
+export function saveProfile(patch) {
+  const uid = userId;
+  const task = profileQueue.then(async () => {
+    if (!uid || uid !== userId) throw new Error('Reconnecte-toi à ton compte.');
+    if (syncedUser !== uid && !(await refresh())) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
+    if (uid !== userId) throw new Error('Compte modifié.');
+    const { row, data } = getProfile();
+    const next = { ...data, ...patch };
+    return row ? update(row.id, next) : add('profile', next);
+  });
+  profileQueue = task.catch(() => {});
+  return task;
 }
 
 export const exportAll = () => ({
