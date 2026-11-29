@@ -1,8 +1,8 @@
 
-const CACHE = 'mon-app-safearea-v207';
+const CACHE = 'mon-app-safearea-v208';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=207', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=207',
-  'view-train.js', 'view-notes.js', 'view-budget.js', 'view-budget-extra.js', 'view-budget-banks.js', 'view-supp.js', 'view-profile.js', 'home-widgets.js', 'home-layout.js', 'home-widget-face.js', 'home-drag.js', 'home-gallery.js', 'style-home.css', 'style-home.css?v=207', 'view-settings.js',
+  './', 'index.html', 'manifest.json', 'styles/base.css', 'styles/base.css?v=208', 'src/core/config.js', 'src/core/db.js', 'src/core/ui.js', 'src/app.js', 'src/app.js?v=208',
+  'src/features/training/view.js', 'src/features/notes/view.js', 'src/features/budget/view.js', 'src/features/budget/investments-salary.js', 'src/features/budget/banks.js', 'src/features/supplements/view.js', 'src/features/home/view.js', 'src/features/home/widgets.js', 'src/features/home/layout.js', 'src/features/home/widget-face.js', 'src/features/home/drag.js', 'src/features/home/gallery.js', 'styles/home.css', 'styles/home.css?v=208', 'src/features/settings/view.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 

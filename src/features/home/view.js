@@ -1,14 +1,14 @@
-import * as db from './db.js';
-import { h, icon, toast, errMsg, sheet, field, haptic } from './ui.js';
+import * as db from '../../core/db.js';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './home-widgets.js';
-import { computeLayout } from './home-layout.js';
-import { widgetFace } from './home-widget-face.js';
-import { createWidgetDrag } from './home-drag.js';
-import { createWidgetGallery } from './home-gallery.js';
+import { widgets } from './widgets.js';
+import { computeLayout } from './layout.js';
+import { widgetFace } from './widget-face.js';
+import { createWidgetDrag } from './drag.js';
+import { createWidgetGallery } from './gallery.js';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};

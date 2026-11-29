@@ -1,4 +1,4 @@
-import { h, toast } from './ui.js';
+import { h, toast } from '../../core/ui.js';
 
 export const meta = { label: 'Réglages', icon: 'settings' };
 
@@ -36,6 +36,6 @@ export function render(ctx) {
   ctx.setHead(meta.label, '', { back: '#/home', close: true });
   ctx.setFab(null);
   ctx.main.replaceChildren(h('section', { class: 'settings-empty' },
-    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 207'),
+    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 208'),
     h('button',{type:'button',class:'btn',style:{marginTop:'24px'},onclick:e=>refreshApp(e.currentTarget)},'Actualiser l’application')));
 }

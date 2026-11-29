@@ -1,11 +1,11 @@
-import * as db from './db.js';
-import { h, icon, applyTheme } from './ui.js';
-import * as train from './view-train.js';
-import * as notes from './view-notes.js';
-import * as budget from './view-budget.js';
-import * as supp from './view-supp.js';
-import * as home from './view-profile.js';
-import * as settings from './view-settings.js';
+import * as db from './core/db.js';
+import { h, icon, applyTheme } from './core/ui.js';
+import * as train from './features/training/view.js';
+import * as notes from './features/notes/view.js';
+import * as budget from './features/budget/view.js';
+import * as supp from './features/supplements/view.js';
+import * as home from './features/home/view.js';
+import * as settings from './features/settings/view.js';
 
 const views = { home, train, notes, budget, supp, settings };
 const NAV = ['home', 'train', 'notes', 'budget', 'supp'];
