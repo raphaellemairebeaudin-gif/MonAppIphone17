@@ -39,3 +39,6 @@ Les marges principales utilisent le même token que l'accueil. Les styles sont c
 
 ## Widgets — v224
 Grille de quatre colonnes, largeurs 1, 2 et 4. Hauteur de rangée inchangée (160 px). Redimensionnement cyclique 1 → 2 → 4 → 1. Le petit format affiche la première métrique des résumés. Les positions existantes restent compatibles avec la version de grille 4.
+
+## Contenu adaptatif — v225
+Petit : titre court et première métrique. Moyen : jusqu'à deux métriques. Grand : jusqu'à quatre métriques existantes; les widgets à valeur unique gardent cette valeur. Les résumés à trois métriques utilisent trois colonnes en grand format. La galerie conserve le format par défaut de chaque widget. Aucun changement aux données ou à la hauteur de grille.

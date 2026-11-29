@@ -507,3 +507,13 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 .home-widget-small-face .home-widget-value{font-size:clamp(14px,4vw,19px);line-height:1.15;}
 .home-widget-small-face .home-widget-detail{font-size:10px;line-height:1.2;}
 #app[data-route="home"] .is-editing .home-widget-small .home-widget-face{padding:22px 8px;}
+
+/* v225 — content density follows width, including the drag preview. */
+.home-widget-small-face .home-widget-label span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+.home-widget-small-face .home-widget-detail{-webkit-line-clamp:2;}
+.home-widget-face .home-widget-metrics-2 .home-widget-metric,.home-widget-face .home-widget-metrics-4 .home-widget-metric{grid-column:auto;}
+#app[data-route="home"] .home-widget-wide .home-widget-metrics-3,.home-drag-ghost .home-widget-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+#app[data-route="home"] .home-widget-wide .home-widget-metrics-3 .home-widget-metric,.home-drag-ghost .home-widget-metrics-3 .home-widget-metric{grid-column:auto;}
+#app[data-route="home"] .home-positioned .home-widget-metric,.home-drag-ghost .home-widget-metric{padding-top:5px;gap:3px;}
+#app[data-route="home"] .home-positioned .home-widget-metric span,.home-drag-ghost .home-widget-metric span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+#app[data-route="home"] .home-widget-wide .home-widget-metric strong{font-size:16px;}
