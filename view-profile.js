@@ -51,17 +51,18 @@ export function render(ctx) {
     list.replaceChildren(...[...new Set(widgets.map(w=>w.group))].map(group=>h('section',{class:'home-widget-group'},h('h3',{},group),h('div',{class:'home-widget-choices'},...widgets.filter(w=>w.group===group).map(w=>h('button',{type:'button',class:'home-widget-choice'+(w.wide?' home-widget-wide':''),'aria-pressed':String(ids.includes(w.id)),onclick:()=>toggleWidget(w.id)},h('div',{class:'home-widget-face'},...widgetFace(w)),h('span',{class:'home-widget-add'},icon(ids.includes(w.id)?'check':'plus'),ids.includes(w.id)?'Ajouté':'Ajouter')))))));
   }
   ctx.setHead('', '');
-  let gallery = null;
+  let gallery = null, galleryOpener = null;
   function closeGallery() {
     if (!gallery) return;
     const closing = gallery;
     gallery = null;
     closing.classList.add('closing');
     setTimeout(()=>closing.remove(),260);
-    trigger.focus({preventScroll:true});
+    (galleryOpener?.isConnected?galleryOpener:trigger).focus({preventScroll:true});
   }
-  function openGallery() {
+  function openGallery(opener) {
     if (gallery) return;
+    galleryOpener=opener||trigger;
     const close = h('button',{type:'button',class:'home-gallery-close','aria-label':'Fermer la galerie',onclick:closeGallery},icon('x'));
     gallery = h('div',{class:'home-gallery-overlay',role:'dialog','aria-modal':'true','aria-label':'Ajouter une information'},
       h('div',{class:'home-gallery-safe-probe','aria-hidden':'true'}),
@@ -80,7 +81,7 @@ export function render(ctx) {
     close.focus({preventScroll:true});
   }
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
-    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery();}},h('span',{},'Ajouter une information'),icon('plus')),
+    h('button',{class:'home-glass-option',type:'button',onclick:()=>{closeMenu();openGallery(trigger);}},h('span',{},'Ajouter une information'),icon('plus')),
     h('div',{class:'home-menu-divider','aria-hidden':'true'}),
     h('button', { class: 'home-glass-option', type: 'button', onclick: () => { closeMenu(); location.hash = '#/settings'; } }, h('span',{},'Réglages'),icon('settings')));
   const trigger = h('button', { class: 'icon-btn home-glass-trigger', type: 'button', 'aria-label': 'Plus d’options', 'aria-expanded': 'false', 'aria-controls': 'home-options', onclick: () => {
@@ -96,6 +97,7 @@ export function render(ctx) {
   ctx.onLeave(() => { app.removeEventListener('touchmove',stopEmptyScroll); closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
+  const quickAdd=h('button',{type:'button',class:'home-quick-add','aria-label':'Ajouter une information',onclick:e=>openGallery(e.currentTarget)},icon('plus'));
   const root = h('section', { class: 'home-dashboard' });
   const grid = h('div', {class:'home-icon-grid'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
   const draw = () => {
@@ -131,7 +133,7 @@ export function render(ctx) {
   };
   app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
 
-  ctx.main.replaceChildren(root);
+  ctx.main.replaceChildren(root,quickAdd);
   ctx.onData(draw);
   draw();
 }
