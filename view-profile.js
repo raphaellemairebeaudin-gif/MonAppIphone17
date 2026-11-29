@@ -33,7 +33,7 @@ const widgets = [
 ];
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
-  let saving=false, editing=false;
+  let saving=false, editing=false, pendingLayout=null;
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
@@ -105,7 +105,7 @@ export function render(ctx) {
   }
   // Positions en cellules, indépendantes de la largeur de l'écran.
   function layout(ids=selected(), override={}){
-    const stored=db.getProfile().data.homeWidgetLayout||{}, result={}, occupied=new Set();
+    const stored=pendingLayout||db.getProfile().data.homeWidgetLayout||{}, result={}, occupied=new Set();
     const fits=(row,col,width)=>col>=0&&col+width<=4&&row>=0&&Array.from({length:width},(_,i)=>!occupied.has(row*4+col+i)).every(Boolean);
     const place=(id,p)=>{
       const w=widgets.find(v=>v.id===id), width=p?.width===2||p?.width===4?p.width:(w.wide?4:2);
@@ -115,17 +115,19 @@ export function render(ctx) {
     };
     // Le widget déplacé a priorité; les autres conservent leur place si possible.
     for(const id of Object.keys(override))if(ids.includes(id))place(id,override[id]);
-    for(const id of ids)if(!result[id]&&stored[id]){const p=stored[id];place(id,db.getProfile().data.homeGridVersion===4?p:{...p,col:p.col*2,width:p.width*2});}
+    for(const id of ids)if(!result[id]&&stored[id]){const p=stored[id];place(id,(pendingLayout||db.getProfile().data.homeGridVersion===4)?p:{...p,col:p.col*2,width:p.width*2});}
     for(const id of ids)if(!result[id])place(id,null);
     return result;
   }
   async function saveLayout(ids,positions){
     if(saving)return;
     saving=true;
+    pendingLayout=positions;
+    draw();
     try{
       const ordered=[...ids].sort((a,b)=>positions[a].row-positions[b].row||positions[a].col-positions[b].col);
       await db.saveProfile({homeWidgets:ordered,homeWidgetLayout:positions,homeGridVersion:4});
-    }catch(e){toast(errMsg(e));}finally{saving=false;}
+    }catch(e){toast('Position non enregistrée. '+errMsg(e));}finally{pendingLayout=null;saving=false;if(root.isConnected)draw();}
   }
   function resizeWidget(id){
     const p=layout()[id],width=p.width===2?4:2;
@@ -164,7 +166,7 @@ export function render(ctx) {
       if(slot.hasPointerCapture(pointer))slot.releasePointerCapture(pointer);
       ghost?.remove();marker?.remove();slot.classList.remove('home-drag-source');cancelDrag=null;
     };
-    const end=ev=>{if(ev.pointerId!==pointer)return;cleanup();if(moved)saveLayout(selected(),layout(selected(),{[id]:target}));};
+    const end=ev=>{if(ev.pointerId!==pointer)return;const next=moved?layout(selected(),{[id]:locate(ev)}):null;cleanup();if(next)saveLayout(selected(),next);};
     const cancel=()=>cleanup();
     cancelDrag=cancel;
     slot.addEventListener('pointermove',move);slot.addEventListener('pointerup',end);slot.addEventListener('pointercancel',cancel);slot.addEventListener('lostpointercapture',cancel);
