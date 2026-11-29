@@ -53,3 +53,7 @@ body.note-editor-layout .app-tabs{display:none!important;}
 body.note-editor-layout #app{background:var(--card);}
 body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background:var(--card);}
 @media(max-width:350px){.app-tabs a{font-size:9px;}.app-tabs .ti{font-size:22px;}}
+
+/* Keep tabs in the viewport and reserve room for the home indicator. */
+#app.has-tabs > .app-tabs:not([hidden]){display:flex;position:fixed;bottom:0;left:0;right:0;z-index:25;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right));}
+#app.has-tabs > main{padding-bottom:calc(155px + env(safe-area-inset-bottom,0px));}

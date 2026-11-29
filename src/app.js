@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=232';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=232';
-import * as home from './features/home/view.js?v=232';
+import * as db from './core/db.js?v=233';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=233';
+import * as home from './features/home/view.js?v=233';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=232'),notes:()=>import('./features/notes/view.js?v=232'),budget:()=>import('./features/budget/view.js?v=232'),supp:()=>import('./features/supplements/view.js?v=232'),settings:()=>import('./features/settings/view.js?v=232')};
+const loaders={train:()=>import('./features/training/view.js?v=233'),notes:()=>import('./features/notes/view.js?v=233'),budget:()=>import('./features/budget/view.js?v=233'),supp:()=>import('./features/supplements/view.js?v=233'),settings:()=>import('./features/settings/view.js?v=233')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -222,7 +222,7 @@ function buildShell() {
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
  ['home','calendar','Aujourd’hui'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
  ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
-  root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab);
+  root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab, tabs);
 
   const ctx = {
     main,
