@@ -1,7 +1,7 @@
 
-const CACHE = 'mon-app-safearea-v187';
+const CACHE = 'mon-app-safearea-v188';
 const SHELL = [
-  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=187', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=187',
+  './', 'index.html', 'manifest.json', 'style.css', 'style.css?v=188', 'config.js', 'db.js', 'ui.js', 'app.js', 'app.js?v=188',
   'view-train.js', 'view-notes.js', 'view-budget.js', 'view-budget-extra.js', 'view-budget-banks.js', 'view-supp.js', 'view-profile.js', 'view-settings.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
