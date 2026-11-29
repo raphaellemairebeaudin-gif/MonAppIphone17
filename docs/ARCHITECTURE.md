@@ -38,3 +38,6 @@ manifest.json
 
 ## Standards
 Préserver le défilement natif iOS, les réactions immédiates et la synchronisation Supabase. Ne pas ajouter de navigation sans accord. Tester les imports, la grille, les gestes, le cache et la restauration des données. Mettre à jour ensemble index.html, sw.js et src/features/settings/view.js. Ne jamais effacer les données utilisateur lors d’une mise à jour.
+
+## Navigation v231
+Le tiroir latéral et son geste d'ouverture sont supprimés du shell. Les pages principales reviennent à l'accueil; les sous-pages conservent leur retour contextuel et un accès direct à l'accueil. Le geste de retour de l'éditeur Notes reste actif.

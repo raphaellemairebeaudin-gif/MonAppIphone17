@@ -1,12 +1,10 @@
-import * as db from './core/db.js?v=230';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=230';
-import * as home from './features/home/view.js?v=230';
+import * as db from './core/db.js?v=231';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=231';
+import * as home from './features/home/view.js?v=231';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=230'),notes:()=>import('./features/notes/view.js?v=230'),budget:()=>import('./features/budget/view.js?v=230'),supp:()=>import('./features/supplements/view.js?v=230'),settings:()=>import('./features/settings/view.js?v=230')};
-const metadata={home:home.meta,train:{label:'Entraînement',icon:'barbell'},notes:{label:'Notes',icon:'notes'},budget:{label:'Budget',icon:'wallet'},supp:{label:'Suppléments',icon:'pill'}};
+const loaders={train:()=>import('./features/training/view.js?v=231'),notes:()=>import('./features/notes/view.js?v=231'),budget:()=>import('./features/budget/view.js?v=231'),supp:()=>import('./features/supplements/view.js?v=231'),settings:()=>import('./features/settings/view.js?v=231')};
 let routeGeneration=0;
-const NAV = ['home', 'train', 'notes', 'budget', 'supp'];
 const root = document.getElementById('app');
 
 window.addEventListener('error', (e) => {
@@ -51,7 +49,6 @@ let suspendHandler = null;
 let started = false;
 let previousRouteHash = null;
 
-function setMenu(open) { document.body.classList.toggle('menu-open', open); }
 
 let gesture = null;
 let skipNoteBackAnimation = false;
@@ -79,7 +76,7 @@ function noteSwipePreview() {
   const preview = h('div', { id: 'notes-swipe-preview', 'aria-hidden': 'true' });
   const header = h('header', { class: 'topbar' },
     h('div', { class: 'bar' },
-      h('button', { class: 'icon-btn', type: 'button', tabindex: '-1' }, icon('menu-2')),
+      h('button', { class: 'icon-btn', type: 'button', tabindex: '-1' }, icon('home')),
       h('div', { class: 'actions' })));
   const subtitle = h('p', { class: 'sub' });
   const heading = h('h1');
@@ -109,10 +106,9 @@ document.addEventListener('touchstart', e => {
   if (document.querySelector('.sheet-wrap.open') ||
       e.target.closest('.toolbar, .budget-cards-scroll, .budget-tabs, .notes-folder-strip, .home-gallery-overlay, input[type=range]')) return;
   const t = e.touches[0];
-  const menuOpen = document.body.classList.contains('menu-open');
-  const note = isNoteEditor() && !menuOpen;
+  if (!isNoteEditor()) return;
   // Réserver les gestes de navigation au bord gauche, comme sur iOS.
-  if (!menuOpen && t.clientX > 28) return;
+  if (t.clientX > 28) return;
   // Une animation précédente ne doit jamais survivre à un nouveau geste.
   clearTimeout(gestureFinishTimer);
   gestureFinishTimer = null;
@@ -122,10 +118,9 @@ document.addEventListener('touchstart', e => {
   // elle doit donc permettre le retour par glissement horizontal.
   // Le clavier et la barre d'outils restent indépendants de ce geste.
   if (e.target.closest('.notes-icon-picker, .notes-color-picker, .notes-folder-tabs, .toolbar')) return;
-  if (!note && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   gesture = { id: t.identifier, startX: t.clientX, startY: t.clientY,
     x: t.clientX, lastX: t.clientX, lastAt: performance.now(), velocity: 0,
-    mode: menuOpen ? 'close' : note ? 'note' : 'open',
+    mode: 'note',
     active: false, width: 0, progress: 0 };
 }, { passive: true });
 document.addEventListener('touchmove', e => {
@@ -139,18 +134,11 @@ document.addEventListener('touchmove', e => {
       if (Math.abs(dy) > 12) gesture = null;
       return;
     }
-    if (gesture.mode !== 'close' && dx < 0) { gesture = null; return; }
-    if (gesture.mode === 'close' && dx > 0) { gesture = null; return; }
+    if (dx < 0) { gesture = null; return; }
     gesture.active = true;
-    if (gesture.mode === 'note') {
-      noteSwipePreview();
-      document.body.classList.add('gesture-note-back');
-    } else {
-      document.body.classList.add('gesture-menu');
-    }
-    document.body.classList.add('gesture-dragging');
-    gesture.width = gesture.mode === 'note' ? window.innerWidth :
-      ui.drawer.getBoundingClientRect().width;
+    noteSwipePreview();
+    document.body.classList.add('gesture-note-back','gesture-dragging');
+    gesture.width = window.innerWidth;
   }
   if (e.cancelable) e.preventDefault();
   const now = performance.now();
@@ -162,11 +150,8 @@ document.addEventListener('touchmove', e => {
   gesture.lastX = t.clientX;
   gesture.lastAt = now;
   const width = gesture.width || 1;
-  const progress = gesture.mode === 'close' ? clamp(1 + dx / width, 0, 1) :
-    clamp(dx / width, 0, 1);
+  const progress = clamp(dx / width, 0, 1);
   gesture.progress = progress;
-  document.documentElement.style.setProperty('--drawer-progress', progress);
-  document.documentElement.style.setProperty('--drawer-x', ((progress - 1) * width) + 'px');
   document.documentElement.style.setProperty('--gesture-x', (progress * width) + 'px');
 }, { passive: false });
 function finishGesture(cancelled = false) {
@@ -175,10 +160,9 @@ function finishGesture(cancelled = false) {
   if (!g.active) { gesture = null; return; }
   // La vitesse de la dernière portion du geste compte, sans empêcher
   // d'annuler en ramenant le doigt dans l'autre sens.
-  const projected = clamp(g.progress + g.velocity * 120 / Math.max(1, g.width) *
-    (g.mode === 'close' ? 1 : 1), 0, 1);
-  const commit = !cancelled && (g.mode === 'close' ? projected < .5 : projected > .5);
-  const target = commit ? (g.mode === 'close' ? 0 : 1) : (g.mode === 'close' ? 1 : 0);
+  const projected = clamp(g.progress + g.velocity * 120 / Math.max(1,g.width),0,1);
+  const commit = !cancelled && projected > .5;
+  const target = commit ? 1 : 0;
   const remaining = Math.abs(target - g.progress);
   const duration = Math.round(clamp(remaining * 220 / Math.max(1, Math.abs(g.velocity) * .45), 90, 230));
   document.documentElement.style.setProperty('--gesture-duration', duration + 'ms');
@@ -214,14 +198,6 @@ function finishGesture(cancelled = false) {
       document.documentElement.style.setProperty('--gesture-x', '0px');
       gestureFinishTimer = setTimeout(clearGesture, duration);
     }
-  } else {
-    const targetProgress = commit ? (g.mode === 'close' ? 0 : 1) : (g.mode === 'close' ? 1 : 0);
-    document.documentElement.style.setProperty('--drawer-progress', targetProgress);
-    document.documentElement.style.setProperty('--drawer-x', ((targetProgress - 1) * g.width) + 'px');
-    gestureFinishTimer = setTimeout(() => {
-      setMenu(commit ? g.mode === 'open' : g.mode === 'close');
-      clearGesture();
-    }, duration);
   }
   gesture = null;
 }
@@ -233,18 +209,17 @@ document.addEventListener('touchcancel', () => finishGesture(true), { passive: t
 
 function buildShell() {
   const menuBtn = h('button', {
-    class: 'icon-btn', type: 'button', 'aria-label': 'Ouvrir le menu',
-    onclick: () => { if (backHref) location.hash = backHref; else setMenu(true); },
-  }, icon('menu-2'));
+    class: 'icon-btn', type: 'button', 'aria-label': 'Accueil',
+    onclick: () => { location.hash = backHref || '#/home'; },
+  }, icon('home'));
   const actions = h('div', { class: 'actions' });
   const sub = h('p', { class: 'sub' });
   const title = h('h1');
   const head = h('div', { class: 'head' }, sub, title);
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
-  const overlay = h('div', { class: 'overlay', onclick: () => setMenu(false) });
-  const drawer = h('nav', { class: 'drawer', 'aria-label': 'Menu' });
-  root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions)), head, main, fab, overlay, drawer);
+  const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Accueil',onclick:()=>{location.hash='#/home';}},icon('home'));
+  root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab);
 
   const ctx = {
     main,
@@ -254,8 +229,9 @@ function buildShell() {
       sub.textContent = s || '';
       head.hidden = !t && !s;
       backHref = opts.back || null;
-      menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'menu-2'));
-      menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Ouvrir le menu');
+      menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
+      menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
+      homeBtn.hidden = !backHref || backHref === '#/home' || current === 'home';
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },
@@ -263,16 +239,9 @@ function buildShell() {
     onLeave(fn) { leaveHandler = fn; },
     onSuspend(fn) { suspendHandler = fn; },
   };
-  ui = { ctx, drawer };
+  ui = { ctx };
 }
 
-function drawDrawer() {
-  const link = (k) => h('a', { href: '#/' + k, class: 'nav' + (k === current ? ' on' : ''), onclick: () => setMenu(false) },
-    icon((views[k]?.meta||metadata[k]).icon), (views[k]?.meta||metadata[k]).label);
-  ui.drawer.replaceChildren(
-    ...NAV.map(link)
-  );
-}
 
 function disposePage(){
  const leave=leaveHandler;
@@ -292,6 +261,7 @@ async function renderRoute({animate=false}={}) {
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
   root.dataset.route = current;
+  ui.ctx.setHead('', '');
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);
   ui.ctx.main.replaceChildren();
@@ -305,7 +275,6 @@ async function renderRoute({animate=false}={}) {
       ui.ctx.main.replaceChildren();
     }
     views[target].render(ui.ctx, param);
-    drawDrawer();
     if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof ui.ctx.main.animate==='function'){
       pageAnimation=ui.ctx.main.animate([{opacity:.75},{opacity:1}],{duration:150,easing:'cubic-bezier(.22,1,.36,1)'});
     }
@@ -313,7 +282,6 @@ async function renderRoute({animate=false}={}) {
     if(token!==routeGeneration||ui!==shell)return;
     ui.ctx.main.replaceChildren(h('p', { class: 'err' }, 'Erreur : ' + (err && err.message ? err.message : String(err))));
   }
-  setMenu(false);
 }
 
 function route() {
@@ -380,7 +348,7 @@ function showLogin() {
   disposePage();clearGesture();
   document.getElementById('notes-swipe-handoff')?.remove();
   ui = null;
-  setMenu(false);
+  delete root.dataset.route;
   const email = h('input', { type: 'email', placeholder: 'Courriel', autocomplete: 'username', required: true });
   const pass = h('input', { type: 'password', placeholder: 'Mot de passe', autocomplete: 'current-password', required: true });
   const err = h('p', { class: 'err' });
