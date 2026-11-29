@@ -1,5 +1,5 @@
 import * as db from './db.js';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg } from './ui.js';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from './ui.js';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -35,7 +35,7 @@ export function render(ctx) {
         onclick: async (e) => {
           e.stopPropagation();
           const left = Math.max(0, num(d.remaining) - 1);
-          try { await db.update(s.id, { ...d, remaining: left }); } catch (er) { toast(errMsg(er)); }
+          try { await db.update(s.id, { ...d, remaining: left }); if (left !== num(d.remaining)) haptic(); } catch (er) { toast(errMsg(er)); }
         },
       }, '−1');
       return row(d.name,
@@ -78,6 +78,7 @@ function suppSheet(existing) {
           const data = { name: n, rating: d.rating || 'neutral', remaining: num(remaining.value), unit: unit.value.trim(), low: num(low.value), notes: notes.value.trim() };
           try {
             if (existing) await db.update(existing.id, data); else await db.add('supp', data);
+            haptic('success');
             close();
           } catch (e) { err.textContent = errMsg(e); }
         } }, 'Enregistrer')));
