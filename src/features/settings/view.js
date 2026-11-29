@@ -11,7 +11,7 @@ async function refreshApp(button) {
     const response = await fetch(url, {cache:'no-store'});
     if (!response.ok) throw new Error('Version distante indisponible');
     const html = await response.text();
-    if (!html.includes('app.js?v=')) throw new Error('Version distante non reconnue');
+    if (!html.includes('src/app.js?v=')) throw new Error('Version distante non reconnue');
     button.textContent = 'Nettoyage du cache…';
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.getRegistration(location.href);
@@ -36,6 +36,6 @@ export function render(ctx) {
   ctx.setHead(meta.label, '', { back: '#/home', close: true });
   ctx.setFab(null);
   ctx.main.replaceChildren(h('section', { class: 'settings-empty' },
-    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 208'),
+    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 209'),
     h('button',{type:'button',class:'btn',style:{marginTop:'24px'},onclick:e=>refreshApp(e.currentTarget)},'Actualiser l’application')));
 }
