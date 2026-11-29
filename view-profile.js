@@ -97,7 +97,6 @@ export function render(ctx) {
   ctx.onLeave(() => { app.removeEventListener('touchmove',stopEmptyScroll); closeGallery(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
-  const quickAdd=h('button',{type:'button',class:'home-quick-add','aria-label':'Ajouter une information',onclick:e=>openGallery(e.currentTarget)},icon('plus'));
   const root = h('section', { class: 'home-dashboard' });
   const grid = h('div', {class:'home-icon-grid'}, ...Array.from({length:24},(_,i)=>h('div',{class:'home-icon-slot','data-slot':i+1})));
   const draw = () => {
@@ -133,7 +132,7 @@ export function render(ctx) {
   };
   app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
 
-  ctx.main.replaceChildren(root,quickAdd);
+  ctx.main.replaceChildren(root);
   ctx.onData(draw);
   draw();
 }
