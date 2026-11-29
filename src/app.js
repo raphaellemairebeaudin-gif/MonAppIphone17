@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=216';
-import { h, icon, applyTheme } from './core/ui.js?v=216';
-import * as home from './features/home/view.js?v=216';
+import * as db from './core/db.js?v=217';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=217';
+import * as home from './features/home/view.js?v=217';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=216'),notes:()=>import('./features/notes/view.js?v=216'),budget:()=>import('./features/budget/view.js?v=216'),supp:()=>import('./features/supplements/view.js?v=216'),settings:()=>import('./features/settings/view.js?v=216')};
+const loaders={train:()=>import('./features/training/view.js?v=217'),notes:()=>import('./features/notes/view.js?v=217'),budget:()=>import('./features/budget/view.js?v=217'),supp:()=>import('./features/supplements/view.js?v=217'),settings:()=>import('./features/settings/view.js?v=217')};
 const metadata={home:home.meta,train:{label:'Entraînement',icon:'barbell'},notes:{label:'Notes',icon:'notes'},budget:{label:'Budget',icon:'wallet'},supp:{label:'Suppléments',icon:'pill'}};
 let routeGeneration=0;
 const NAV = ['home', 'train', 'notes', 'budget', 'supp'];
@@ -274,16 +274,20 @@ function drawDrawer() {
   );
 }
 
+function disposePage(){
+ const leave=leaveHandler;
+ leaveHandler=null;suspendHandler=null;dataHandler=null;
+ try{leave?.();}catch(e){console.warn('Nettoyage de page',e);}
+ disposeSheets();
+}
 let pageAnimation=null;
 async function renderRoute({animate=false}={}) {
   if (!ui) return;
   const token=++routeGeneration,shell=ui;
   pageAnimation?.cancel();pageAnimation=null;
   if (gestureFinishTimer || document.body.classList.contains('gesture-dragging')) clearGesture();
-  if (leaveHandler) { try { leaveHandler(); } catch (e) { /* ignore */ } }
-  leaveHandler = null;
-  suspendHandler = null;
-  dataHandler = null;
+  disposePage();
+
   const [, name, param] = location.hash.split('/');
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
@@ -373,9 +377,9 @@ function start(s) {
 function showLogin() {
   routeGeneration++;
   pageAnimation?.cancel();pageAnimation=null;
+  disposePage();clearGesture();
+  document.getElementById('notes-swipe-handoff')?.remove();
   ui = null;
-  leaveHandler = null;
-  dataHandler = null;
   setMenu(false);
   const email = h('input', { type: 'email', placeholder: 'Courriel', autocomplete: 'username', required: true });
   const pass = h('input', { type: 'password', placeholder: 'Mot de passe', autocomplete: 'current-password', required: true });
@@ -415,7 +419,10 @@ db.sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { db.clear
 document.addEventListener('visibilitychange', () => {
   // Ne pas appeler onLeave ici : il détruit la barre d'outils alors que
   // l'éditeur existe toujours au retour de l'arrière-plan.
-  if (document.visibilityState === 'hidden' && suspendHandler) suspendHandler();
+  if(document.visibilityState==='hidden'){
+    clearGesture();pageAnimation?.cancel();pageAnimation=null;
+    suspendHandler?.();
+  }
 });
 
 (async () => {

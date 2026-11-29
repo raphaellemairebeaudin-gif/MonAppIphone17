@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=216';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=216';
+import * as db from '../../core/db.js?v=217';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=217';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -872,8 +872,10 @@ function editor(ctx, id) {
   document.body.append(toolbar);
   // Hors du conteneur défilant : iOS positionne ainsi le menu en coordonnées écran.
   document.body.append(sizeMenu);
-  ctx.onSuspend(() => { if (timer) flush(); });
+  let focusTimer=0;
+  ctx.onSuspend(() => { if (timer) flush();clearKeyboardRecovery();clearTimeout(focusTimer); });
   ctx.onLeave(() => {
+    clearTimeout(focusTimer);
     closeSizeMenu();
     sizeMenu.remove();
     toolbar.remove();
@@ -897,5 +899,5 @@ function editor(ctx, id) {
   });
   drawActions();
   followKeyboard();
-  if (!record) setTimeout(() => titleIn.focus(), 50);
+  if (!record) focusTimer=setTimeout(()=>{if(titleIn.isConnected&&!document.hidden)titleIn.focus();},50);
 }

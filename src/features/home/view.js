@@ -1,14 +1,14 @@
-import * as db from '../../core/db.js?v=216';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=216';
+import * as db from '../../core/db.js?v=217';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=217';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=216';
-import { computeLayout } from './layout.js?v=216';
-import { widgetFace } from './widget-face.js?v=216';
-import { createWidgetDrag } from './drag.js?v=216';
-import { createWidgetGallery } from './gallery.js?v=216';
+import { widgets } from './widgets.js?v=217';
+import { computeLayout } from './layout.js?v=217';
+import { widgetFace } from './widget-face.js?v=217';
+import { createWidgetDrag } from './drag.js?v=217';
+import { createWidgetGallery } from './gallery.js?v=217';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
@@ -78,6 +78,7 @@ export function render(ctx) {
   const escape = e => { if (e.key === 'Escape') { if(gallery.isOpen()) gallery.close(); else if(editing)setEditing(false); else closeMenu(); } };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
+  ctx.onSuspend(()=>drag.cancel());
   ctx.onLeave(() => { drag.cancel(); app.removeEventListener('touchmove',stopEmptyScroll); gallery.close(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);

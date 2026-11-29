@@ -105,12 +105,22 @@ export function group(items) {
     ));
 }
 
+const openSheets=new Set();
+export function disposeSheets(){
+ for(const dispose of [...openSheets])dispose();
+}
 export function sheet(title, build) {
   const wrap = h('div', { class: 'sheet-wrap' });
-  const close = () => {
-    wrap.classList.remove('open');
-    sh.classList.remove('open');
-    setTimeout(() => wrap.remove(), 240);
+  let closed=false,frame=0,timer=0;
+  const dispose=()=>{
+    closed=true;cancelAnimationFrame(frame);clearTimeout(timer);
+    wrap.remove();openSheets.delete(dispose);
+  };
+  const close=()=>{
+    if(closed)return;
+    closed=true;cancelAnimationFrame(frame);
+    wrap.classList.remove('open');sh.classList.remove('open');
+    timer=setTimeout(dispose,240);
   };
   const sh = h('div', { class: 'sheet', role: 'dialog', 'aria-label': title },
     h('div', { class: 'sheet-head' },
@@ -118,8 +128,8 @@ export function sheet(title, build) {
       h('button', { class: 'icon-btn', 'aria-label': 'Fermer', type: 'button', onclick: close }, icon('x'))),
     build(close));
   wrap.append(h('div', { class: 'sheet-bg', onclick: close }), sh);
-  document.body.append(wrap);
-  requestAnimationFrame(() => requestAnimationFrame(() => { wrap.classList.add('open'); sh.classList.add('open'); }));
+  document.body.append(wrap);openSheets.add(dispose);
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{if(!closed){wrap.classList.add('open');sh.classList.add('open');}});});
   return close;
 }
 
