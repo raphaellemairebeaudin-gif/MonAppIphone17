@@ -1888,3 +1888,10 @@ button:disabled{cursor:default;}
  :where(button,a.nav,.row.tap){transition:none!important;}
  button:not(:disabled):active,a.nav:active,.row.tap:active{scale:1!important;}
 }
+
+button:not(:disabled),.row.tap{transition:scale 260ms cubic-bezier(.2,.85,.25,1),opacity 260ms ease-out,background-color 160ms ease-out;}
+button.ios-pressed:not(:disabled),.row.tap.ios-pressed{scale:.94;opacity:.78;transition-duration:65ms;}
+button.icon-btn.ios-pressed,button.home-gallery-close.ios-pressed,button.fab.ios-pressed{scale:.88;}
+button.home-widget-live.ios-pressed,button.home-widget-choice.ios-pressed{scale:.975;}
+button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity:.65;}
+@media(prefers-reduced-motion:reduce){button.ios-pressed,.row.tap.ios-pressed{scale:1!important;transition:none!important;}}
