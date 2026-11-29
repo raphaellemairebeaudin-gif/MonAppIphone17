@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=231';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=231';
-import * as home from './features/home/view.js?v=231';
+import * as db from './core/db.js?v=232';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=232';
+import * as home from './features/home/view.js?v=232';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=231'),notes:()=>import('./features/notes/view.js?v=231'),budget:()=>import('./features/budget/view.js?v=231'),supp:()=>import('./features/supplements/view.js?v=231'),settings:()=>import('./features/settings/view.js?v=231')};
+const loaders={train:()=>import('./features/training/view.js?v=232'),notes:()=>import('./features/notes/view.js?v=232'),budget:()=>import('./features/budget/view.js?v=232'),supp:()=>import('./features/supplements/view.js?v=232'),settings:()=>import('./features/settings/view.js?v=232')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -83,7 +83,7 @@ function noteSwipePreview() {
   const head = h('div', { class: 'head' }, subtitle, heading);
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', tabindex: '-1' }, icon('plus'));
-  preview.append(header, head, main, fab);
+  preview.append(header, head, main, fab,tabs);
   const previewCtx = {
     main, session,
     setHead(title, sub) {
@@ -219,6 +219,9 @@ function buildShell() {
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
   const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Accueil',onclick:()=>{location.hash='#/home';}},icon('home'));
+  const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
+ ['home','calendar','Aujourd’hui'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
+ ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
   root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab);
 
   const ctx = {
@@ -231,7 +234,7 @@ function buildShell() {
       backHref = opts.back || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
       menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
-      homeBtn.hidden = !backHref || backHref === '#/home' || current === 'home';
+      homeBtn.hidden=true; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },
@@ -261,6 +264,7 @@ async function renderRoute({animate=false}={}) {
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
   root.dataset.route = current;
+  for(const tab of root.querySelectorAll('[data-tab]')){if(tab.dataset.tab===current)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   ui.ctx.setHead('', '');
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);

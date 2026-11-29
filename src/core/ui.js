@@ -148,7 +148,7 @@ export function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = (!location.hash || /^#\/(?:home|settings)(?:\/|$)/.test(location.hash)) ? '#080609' : (dark ? '#1a1c1b' : '#ffffff');
+  if (m) m.content = dark ? '#000000' : '#f2f2f7';
 }
 
 export function setTheme(t) {

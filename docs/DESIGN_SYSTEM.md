@@ -57,3 +57,6 @@ Contrôles automatisés : 200 configurations de grille à 17 widgets sans chevau
 
 ## Refonte graphique v230
 Fond existant partagé par les quatre sections, palette sombre fumée, cartes et boutons cohérents, résumés avec icônes, champs et feuilles modales assortis. Éditeur de notes sur fond sombre uni pour préserver la lisibilité et les contraintes clavier. Aucun changement de données ni de navigation. Validation visuelle iPhone à effectuer.
+
+## v232 — nouvelle direction
+Interface claire/sombre système, surfaces neutres, navigation à cinq onglets, page Aujourd’hui en listes. Les anciennes préférences de widgets restent stockées mais ne sont plus utilisées. Les données métier et le schéma restent inchangés. Validation iPhone requise.

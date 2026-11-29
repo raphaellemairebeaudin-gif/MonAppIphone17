@@ -35,17 +35,11 @@
 #launch-screen .launch-retry{border:1px solid #8c8981;background:transparent;color:#f2f0eb;padding:10px 20px;border-radius:4px;font:13px system-ui}
 @keyframes launch-breathe{0%,100%{transform:scaleX(.45);opacity:.4}50%{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#launch-screen .launch-rule{animation:none}#launch-screen{transition:none}}
-#launch-screen{background:#080609;overflow:hidden;isolation:isolate;}
-#launch-screen::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 920' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='1' x2='.7' y2='0'%3E%3Cstop stop-color='%23240030'/%3E%3Cstop offset='.38' stop-color='%23ff783d'/%3E%3Cstop offset='.48' stop-color='%23fff1ba'/%3E%3Cstop offset='.65' stop-color='%23ff24b7'/%3E%3Cstop offset='1' stop-color='%23490083' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b' filterUnits='userSpaceOnUse' x='-150' y='-150' width='720' height='1220'%3E%3CfeGaussianBlur stdDeviation='24'/%3E%3C/filter%3E%3Cfilter id='g' filterUnits='userSpaceOnUse' x='-150' y='-150' width='720' height='1220'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='420' height='920' fill='%23080609'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='46' opacity='.28' filter='url(%23b)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='10' opacity='.7' filter='url(%23g)'/%3E%3Cpath d='M-35 710 C65 555 235 365 242 205 S215 85 235 -40' fill='none' stroke='url(%23r)' stroke-width='4'/%3E%3C/svg%3E");background-size:100% 100%;background-position:center top;background-repeat:no-repeat;filter:blur(16px) saturate(135%);z-index:-2;}
-#launch-screen::after{content:"";position:absolute;inset:0;background:rgba(32,30,34,.48);z-index:-1;}
-#launch-screen .launch-inner{transform:none;position:relative;}
-#launch-screen .launch-spinner{width:46px;height:46px;box-sizing:border-box;border:5px solid rgba(255,255,255,.18);border-top-color:#fff;border-right-color:#fff;border-radius:50%;animation:launch-spin .8s linear infinite;}
-@keyframes launch-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#launch-screen .launch-spinner{animation:none;}}
+#launch-screen{background:#f2f2f7;color:#1c1c1e;font-family:system-ui}#launch-screen .launch-symbol{border:0;color:#007aff}#launch-screen .launch-label{color:#636366;letter-spacing:0}#launch-screen .launch-rule{background:#007aff}[data-theme=dark] #launch-screen{background:#000;color:#fff}[data-theme=dark] #launch-screen .launch-label{color:#aaa}
 </style>
-<link rel="stylesheet" href="styles/tokens.css?v=231">
-<link rel="stylesheet" href="styles/base.css?v=231">
-<link rel="stylesheet" href="styles/home.css?v=231">
+<link rel="stylesheet" href="styles/tokens.css?v=232">
+<link rel="stylesheet" href="styles/base.css?v=232">
+<link rel="stylesheet" href="styles/home.css?v=232">
 </head>
 <body>
 <div id="launch-screen" role="status" aria-live="polite"><div class="launch-inner"><div class="launch-spinner" role="img" aria-label="Chargement de l’application"></div></div></div>
@@ -97,6 +91,6 @@
 })();
 </script>
 <div id="toast" role="status"></div>
-<script type="module" src="src/app.js?v=231"></script>
+<script type="module" src="src/app.js?v=232"></script>
 </body>
 </html>
