@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=215';
-import { h, icon, applyTheme } from './core/ui.js?v=215';
-import * as home from './features/home/view.js?v=215';
+import * as db from './core/db.js?v=216';
+import { h, icon, applyTheme } from './core/ui.js?v=216';
+import * as home from './features/home/view.js?v=216';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=215'),notes:()=>import('./features/notes/view.js?v=215'),budget:()=>import('./features/budget/view.js?v=215'),supp:()=>import('./features/supplements/view.js?v=215'),settings:()=>import('./features/settings/view.js?v=215')};
+const loaders={train:()=>import('./features/training/view.js?v=216'),notes:()=>import('./features/notes/view.js?v=216'),budget:()=>import('./features/budget/view.js?v=216'),supp:()=>import('./features/supplements/view.js?v=216'),settings:()=>import('./features/settings/view.js?v=216')};
 const metadata={home:home.meta,train:{label:'Entraînement',icon:'barbell'},notes:{label:'Notes',icon:'notes'},budget:{label:'Budget',icon:'wallet'},supp:{label:'Suppléments',icon:'pill'}};
 let routeGeneration=0;
 const NAV = ['home', 'train', 'notes', 'budget', 'supp'];
@@ -274,9 +274,11 @@ function drawDrawer() {
   );
 }
 
-async function renderRoute() {
+let pageAnimation=null;
+async function renderRoute({animate=false}={}) {
   if (!ui) return;
   const token=++routeGeneration,shell=ui;
+  pageAnimation?.cancel();pageAnimation=null;
   if (gestureFinishTimer || document.body.classList.contains('gesture-dragging')) clearGesture();
   if (leaveHandler) { try { leaveHandler(); } catch (e) { /* ignore */ } }
   leaveHandler = null;
@@ -300,6 +302,9 @@ async function renderRoute() {
     }
     views[target].render(ui.ctx, param);
     drawDrawer();
+    if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof ui.ctx.main.animate==='function'){
+      pageAnimation=ui.ctx.main.animate([{opacity:.75},{opacity:1}],{duration:150,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
   } catch (err) {
     if(token!==routeGeneration||ui!==shell)return;
     ui.ctx.main.replaceChildren(h('p', { class: 'err' }, 'Erreur : ' + (err && err.message ? err.message : String(err))));
@@ -321,7 +326,7 @@ function route() {
     return;
   }
   if (!backFromNote || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    renderRoute();
+    renderRoute({animate:!!previous&&previous.split('/')[1]!==nextHash.split('/')[1]});
     return;
   }
   if (typeof document.startViewTransition === 'function') {
@@ -367,6 +372,7 @@ function start(s) {
 
 function showLogin() {
   routeGeneration++;
+  pageAnimation?.cancel();pageAnimation=null;
   ui = null;
   leaveHandler = null;
   dataHandler = null;
