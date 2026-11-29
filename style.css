@@ -1900,3 +1900,6 @@ button.home-glass-option.ios-pressed,.toolbar button.ios-pressed{scale:1;opacity
 #app:not(:has(.home-icon-grid:not(:has(.home-icon-slot > *)))){overscroll-behavior-y:contain;}
 .home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(42,39,45,.94);}
 .home-gallery-panel .home-widget-face{-webkit-backdrop-filter:none;backdrop-filter:none;}
+
+/* Galerie interactive : un seul geste pilote la feuille et son contenu. */
+.home-gallery-panel{touch-action:none;overscroll-behavior:none;overflow-anchor:none;}
