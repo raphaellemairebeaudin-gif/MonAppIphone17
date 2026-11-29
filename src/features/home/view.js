@@ -1,23 +1,35 @@
-import * as db from '../../core/db.js?v=226';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=226';
+import * as db from '../../core/db.js?v=227';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=227';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=226';
-import { computeLayout } from './layout.js?v=226';
-import { widgetFace } from './widget-face.js?v=226';
-import { createWidgetDrag } from './drag.js?v=226';
-import { createWidgetGallery } from './gallery.js?v=226';
+import { widgets } from './widgets.js?v=227';
+import { computeLayout } from './layout.js?v=227';
+import { widgetFace } from './widget-face.js?v=227';
+import { createWidgetDrag } from './drag.js?v=227';
+import { createWidgetGallery } from './gallery.js?v=227';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
   let saving=false, editing=false, pendingLayout=null, actionBusy=false, leaving=false;
-  async function toggleWidget(id){
+  async function toggleWidget(id,width){
     if(saving)return;
+    const ids=selected(),exists=ids.includes(id);
+    if(width&&exists){await resizeWidget(id,width);return;}
     saving=true;
-    try{const ids=selected();const next=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];await db.saveProfile({homeWidgets:next,homeWidgetLayout:layout(next),homeGridVersion:4});haptic('success');gallery.refresh();}
-    catch(e){toast(errMsg(e));}finally{saving=false;}
+    try{
+      const next=exists?ids.filter(v=>v!==id):[...ids,id];
+      const positions=layout(next);
+      if(width&&!exists){
+        const occupied=new Set();
+        for(const [key,p] of Object.entries(positions))if(key!==id)for(let i=0;i<p.width;i++)occupied.add(p.row*4+p.col+i);
+        let row=0,col=0;
+        while(col+width>4||Array.from({length:width},(_,i)=>occupied.has(row*4+col+i)).some(Boolean)){if(++col>=4){col=0;row++;}}
+        positions[id]={row,col,width};
+      }
+      await db.saveProfile({homeWidgets:next,homeWidgetLayout:positions,homeGridVersion:4});haptic('success');
+    }catch(e){toast(errMsg(e));}finally{saving=false;if(root.isConnected)draw();}
   }
   ctx.setHead('', '');
   const menu = h('div', { class: 'home-glass-menu', hidden: true, id: 'home-options', role: 'group', 'aria-label': 'Options de l’accueil' },
@@ -58,17 +70,21 @@ export function render(ctx) {
       await db.saveProfile({homeWidgets:ordered,homeWidgetLayout:positions,homeGridVersion:4});
     }catch(e){toast('Position non enregistrée. '+errMsg(e));}finally{pendingLayout=null;saving=false;if(root.isConnected)draw();}
   }
-  function resizeWidget(id){
-    const p=layout()[id],width=p.width===1?2:p.width===2?4:1;
-    saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:Math.min(4-width,p.col)}}));
+  function resizeWidget(id,width){
+    const p=layout()[id];if(!p||![1,2,4].includes(width)||p.width===width)return;
+    return saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:Math.min(4-width,p.col)}}));
+  }
+  function chooseSize(id){
+    const w=widgets.find(w=>w.id===id),p=layout()[id];
+    sheet('Dimension du widget',close=>h('div',{class:'home-size-picker'},...[1,2,4].map((width,i)=>h('button',{type:'button',class:'home-size-option','aria-pressed':String(p.width===width),onclick:()=>{close();resizeWidget(id,width);}},h('span',{},['Petit · 1 case','Moyen · 2 cases','Grand · 4 cases'][i]),h('div',{class:'home-size-preview',style:{width:(width*25)+'%'}},h('div',{class:'home-widget-face'+(width===1?' home-widget-small-face':'')},...widgetFace(w,w.read(),width)))))));
   }
   const quickActions={
-    'train-summary':['Nouvel entraînement',()=>import('../training/view.js?v=226').then(m=>m.quickWorkout)],
-    'train-week':['Nouvel entraînement',()=>import('../training/view.js?v=226').then(m=>m.quickWorkout)],
+    'train-summary':['Nouvel entraînement',()=>import('../training/view.js?v=227').then(m=>m.quickWorkout)],
+    'train-week':['Nouvel entraînement',()=>import('../training/view.js?v=227').then(m=>m.quickWorkout)],
     'notes-summary':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
     'notes-count':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
-    'supp-summary':['Nouveau supplément',()=>import('../supplements/view.js?v=226').then(m=>m.quickSupplement)],
-    'supp-stock':['Nouveau supplément',()=>import('../supplements/view.js?v=226').then(m=>m.quickSupplement)]
+    'supp-summary':['Nouveau supplément',()=>import('../supplements/view.js?v=227').then(m=>m.quickSupplement)],
+    'supp-stock':['Nouveau supplément',()=>import('../supplements/view.js?v=227').then(m=>m.quickSupplement)]
   };
   async function runQuickAction(action,button){
     if(actionBusy||editing||leaving)return;
@@ -88,7 +104,7 @@ export function render(ctx) {
     }
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
-        h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===4?'Réduire '+w.title+' à une case':'Agrandir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===4?'arrows-minimize':'arrows-maximize')));
+        h('button',{type:'button',class:'home-edit-resize','aria-label':'Dimension de '+w.title,onclick:()=>chooseSize(id)},icon('arrows-maximize')));
       slot.addEventListener('pointerdown',e=>drag.beginDrag(e,id,slot));
     }
     return slot;
@@ -145,7 +161,7 @@ export function render(ctx) {
     if(grid.parentNode!==root)root.append(grid);
   };
   const app = document.getElementById('app');
-  const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger});
+  const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger,getLayout:()=>layout()});
   const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving,onFinish:()=>{if(root.isConnected)draw();}});
   const stopEmptyScroll = e => {
     if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap') && e.cancelable) e.preventDefault();

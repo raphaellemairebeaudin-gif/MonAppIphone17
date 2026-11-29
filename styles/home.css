@@ -528,3 +528,28 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 #app[data-route="home"] .home-has-quick-action .home-widget-metrics{gap:3px 8px;}
 #app[data-route="home"] .home-has-quick-action .home-widget-metric{padding-top:3px;}
 #app[data-route="home"] .home-has-quick-action .home-widget-metric span{-webkit-line-clamp:1;}
+
+/* v227 — gallery controls inside the existing native scroller. */
+.home-gallery-filters{display:grid;gap:10px;margin-top:16px;}
+.home-gallery-filters input,.home-gallery-filters select{background:#302d34;color:#fff;border:1px solid var(--ds-border);min-height:44px;font-size:16px;}
+.home-gallery-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#302d34;border-radius:14px;padding:4px;}
+.home-gallery-sizes button{min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:14px;}
+.home-gallery-sizes button[aria-pressed=true]{background:#e5e0e9;color:#211d26;font-weight:650;}
+.home-widget-choices.home-gallery-size-1{grid-template-columns:repeat(4,minmax(0,1fr));}
+.home-widget-choices.home-gallery-size-4{grid-template-columns:minmax(0,1fr);}
+.home-gallery-preview-1 .home-widget-face,.home-gallery-preview-2 .home-widget-face,.home-gallery-preview-4 .home-widget-face{height:160px;min-height:160px;max-height:160px;overflow:hidden;box-sizing:border-box;}
+.home-gallery-preview-1 .home-widget-add{font-size:10px;gap:2px;}
+.home-gallery-preview-1 .home-widget-add .ti{font-size:12px;}
+.home-gallery-preview-1 .home-widget-face{padding:8px;}
+.home-gallery-preview-4 .home-widget-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.home-gallery-preview-4 .home-widget-metrics-3 .home-widget-metric{grid-column:auto;}
+.home-widget-choice:disabled .home-widget-add{opacity:.65;}
+.home-gallery-empty{color:var(--ds-muted);text-align:center;padding:24px 0;}
+.home-size-picker{display:grid;gap:12px;}
+.home-size-option{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:100%;}
+.home-size-option[aria-pressed=true]{border:2px solid var(--accent);}
+.home-size-preview{min-width:0;}
+.home-size-preview .home-widget-face{background:#2a272d;color:#fff;height:160px;min-height:160px;overflow:hidden;box-sizing:border-box;}
+.home-size-preview .home-widget-metric{padding-top:4px;gap:3px;}
+.home-size-preview .home-widget-metric strong{font-size:14px;}
+.home-size-preview .home-widget-metric span{font-size:10px;}

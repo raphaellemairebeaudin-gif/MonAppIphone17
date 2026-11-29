@@ -45,3 +45,6 @@ Petit : titre court et première métrique. Moyen : jusqu'à deux métriques. Gr
 
 ## Actions rapides — v226
 Raccourcis indépendants de la surface principale, sur les widgets de 2 ou 4 colonnes de bilan et compteur entraînement, notes et inventaire. Réutilisation des formulaires existants, chargement différé, garde de navigation et double activation. Pas d'action en édition. La note ouvre son éditeur dédié. Budget différé : le bouton Confirmer du formulaire de transaction existant ne sauvegarde pas encore. Aucun changement de logique métier.
+
+## Personnalisation et galerie — v227
+Sélection explicite des tailles 1/2/4 depuis le contrôle de redimensionnement et la galerie. Recherche insensible aux accents, filtre par catégorie, aperçu par taille, ajout à la première place libre, modification de taille des widgets déjà présents sans doublon. Retrait via le mode édition. Les filtres restent dans le scroller natif existant; le catalogue est redessiné uniquement si son contenu change. Aucun changement de données métier.
