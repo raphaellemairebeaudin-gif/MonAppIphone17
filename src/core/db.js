@@ -5,7 +5,6 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let rows = [];
 let userId = null;
-let profileQueue = Promise.resolve();
 let syncedUser = null;
 let generation = 0;
 let queue = Promise.resolve();
@@ -61,7 +60,7 @@ async function refreshNow(s) {
   try {
     const all = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from('entries').select('*')
+      const { data, error } = await sb.from('entries').select('*').eq('user_id',s.uid)
         .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
       if (error) throw error;
       all.push(...data);
@@ -85,7 +84,7 @@ export function add(kind, data) {
 }
 async function addNow(s,kind, data) {
   assertScope(s);
-  const { data: row, error } = await sb.from('entries').insert({ kind, data }).select().single();
+  const { data: row, error } = await sb.from('entries').insert({ kind, data, user_id:s.uid }).select().single();
   if (error) throw error;
   assertScope(s);
   rows = [...rows, row];
@@ -93,32 +92,38 @@ async function addNow(s,kind, data) {
   return row;
 }
 
+// Compare the version observed when the action was requested, not after waiting in the queue.
+const conflict = () => new Error('Cette donnée a changé sur un autre appareil. Actualise puis réessaie.');
 export function update(id, data) {
-  const s=scope();
-  return enqueue(()=>updateNow(s,id, data));
+  const s=scope(), expected=get(id)?.updated_at;
+  return enqueue(()=>updateNow(s,id,data,expected));
 }
-async function updateNow(s,id, data) {
+async function updateNow(s,id,data,expected) {
   assertScope(s);
-  const { data: row, error } = await sb.from('entries')
-    .update({ data, updated_at: new Date().toISOString() }).eq('id', id).select().single();
-  if (error) throw error;
+  if(!expected) throw conflict();
+  const {data:row,error}=await sb.from('entries')
+    .update({data,updated_at:new Date().toISOString()})
+    .eq('id',id).eq('user_id',s.uid).eq('updated_at',expected).select().maybeSingle();
+  if(error) throw error;
   assertScope(s);
-  rows = rows.map((r) => (r.id === id ? row : r));
+  if(!row) throw conflict();
+  rows=rows.map(r=>r.id===id?row:r);
   saveCache(); emit();
   return row;
 }
-
 export function remove(id) {
-  const s=scope();
-  return enqueue(()=>removeNow(s,id));
-}
-async function removeNow(s,id) {
-  assertScope(s);
-  const { error } = await sb.from('entries').delete().eq('id', id);
-  if (error) throw error;
-  assertScope(s);
-  rows = rows.filter((r) => r.id !== id);
-  saveCache(); emit();
+  const s=scope(), expected=get(id)?.updated_at;
+  return enqueue(async()=>{
+    assertScope(s);
+    if(!expected) throw conflict();
+    const {data:row,error}=await sb.from('entries').delete()
+      .eq('id',id).eq('user_id',s.uid).eq('updated_at',expected).select('id').maybeSingle();
+    if(error) throw error;
+    assertScope(s);
+    if(!row) throw conflict();
+    rows=rows.filter(r=>r.id!==id);
+    saveCache(); emit();
+  });
 }
 
 export function getProfile() {
@@ -127,17 +132,15 @@ export function getProfile() {
 }
 
 export function saveProfile(patch) {
-  const s=scope(), uid=s.uid;
-  const task = profileQueue.then(async () => {
-    if (!valid(s)) throw new Error('Reconnecte-toi à ton compte.');
-    if (!(await refresh())) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
+  const s=scope();
+  return enqueue(async()=>{
     assertScope(s);
-    const { row, data } = getProfile();
-    const next = { ...data, ...patch };
-    return row ? update(row.id, next) : add('profile', next);
+    if(!(await refreshNow(s))) throw new Error('Synchronisation impossible. Réessaie avec Internet.');
+    assertScope(s);
+    const {row,data}=getProfile();
+    const next={...data,...patch};
+    return row?updateNow(s,row.id,next,row.updated_at):addNow(s,'profile',next);
   });
-  profileQueue = task.catch(() => {});
-  return task;
 }
 
 export const exportAll = () => ({
