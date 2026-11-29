@@ -120,3 +120,5 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .rich-editor{position:relative;isolation:isolate;}
 .rich-editor img.note-inline-photo{touch-action:none;z-index:2;}
 .rich-editor img.photo-selected{outline:2px solid var(--accent);outline-offset:3px;z-index:3;}
+
+.note-editing-host .status[hidden]{display:none!important;}

@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=239';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=239';
+import * as db from '../../core/db.js?v=240';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=240';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -175,7 +175,7 @@ function editor(ctx, id) {
   let keyboardFrame = 0;
 
   ctx.setHead('', '', { back: backTo });
-  const status = h('span', { class: 'status' });
+  const status = h('span', { class: 'status', role: 'alert', hidden: true });
   const titleIn = h('input', {
     class: 'note-title', placeholder: 'Titre', value: data.title, enterkeyhint: 'next',
     oninput: () => { data.title = titleIn.value; changed(); },
@@ -308,7 +308,7 @@ function editor(ctx, id) {
     changed();
   };
   function changed() {
-    status.textContent = 'Modification…';
+    status.hidden = true; status.textContent = '';
     clearTimeout(timer);
     timer = setTimeout(flush, 950);
   }
@@ -327,9 +327,9 @@ function editor(ctx, id) {
         record = await db.add('note', { ...data });
         history.replaceState(null, '', '#/notes/' + record.id);
       }
-      status.textContent = 'Enregistré';
+      status.hidden = true; status.textContent = '';
       drawActions();
-    } catch (e) { status.textContent = 'Non enregistré'; toast(errMsg(e)); }
+    } catch (e) { status.hidden = false; status.textContent = 'Non enregistré'; toast(errMsg(e)); }
   }
 
   // Garder la sélection du texte quand on touche les outils au-dessus du clavier.

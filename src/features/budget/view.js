@@ -1,7 +1,7 @@
-import * as db from '../../core/db.js?v=239';
-import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=239';
-import { balance } from './banks.js?v=239';
-import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=239';
+import * as db from '../../core/db.js?v=240';
+import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=240';
+import { balance } from './banks.js?v=240';
+import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=240';
 
 export const meta = { label: 'Budget', icon: 'wallet' };
 
