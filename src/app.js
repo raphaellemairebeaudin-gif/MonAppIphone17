@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=234';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=234';
-import * as home from './features/home/view.js?v=234';
+import * as db from './core/db.js?v=235';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=235';
+import * as home from './features/home/view.js?v=235';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=234'),notes:()=>import('./features/notes/view.js?v=234'),budget:()=>import('./features/budget/view.js?v=234'),supp:()=>import('./features/supplements/view.js?v=234'),settings:()=>import('./features/settings/view.js?v=234')};
+const loaders={train:()=>import('./features/training/view.js?v=235'),notes:()=>import('./features/notes/view.js?v=235'),budget:()=>import('./features/budget/view.js?v=235'),supp:()=>import('./features/supplements/view.js?v=235'),settings:()=>import('./features/settings/view.js?v=235')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -43,6 +43,7 @@ let session = null;
 let ui = null;
 let current = 'home';
 let backHref = null;
+let settingsReturn='#/home';
 let dataHandler = null;
 let leaveHandler = null;
 let suspendHandler = null;
@@ -83,7 +84,7 @@ function noteSwipePreview() {
   const head = h('div', { class: 'head' }, subtitle, heading);
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', tabindex: '-1' }, icon('plus'));
-  preview.append(header, head, main, fab,tabs);
+  preview.append(header, head, main, fab);
   const previewCtx = {
     main, session,
     setHead(title, sub) {
@@ -218,7 +219,7 @@ function buildShell() {
   const head = h('div', { class: 'head' }, sub, title);
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
-  const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Accueil',onclick:()=>{location.hash='#/home';}},icon('home'));
+  const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';location.hash='#/settings';}},icon('settings'));
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
  ['home','calendar','Aujourd’hui'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
  ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
@@ -227,6 +228,7 @@ function buildShell() {
   const ctx = {
     main,
     session,
+    get settingsReturn(){return settingsReturn;},
     setHead(t, s, opts = {}) {
       title.textContent = t || '';
       sub.textContent = s || '';
@@ -234,7 +236,7 @@ function buildShell() {
       backHref = opts.back || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
       menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
-      homeBtn.hidden=true; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
+      homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },

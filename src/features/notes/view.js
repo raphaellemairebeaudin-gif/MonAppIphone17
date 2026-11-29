@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=234';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=234';
+import * as db from '../../core/db.js?v=235';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=235';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -96,8 +96,7 @@ export function render(ctx,param){
   const search=h('input',{class:'search',type:'search',placeholder:'Rechercher dans les notes',value:query,oninput:()=>{query=search.value;draw();}});
   ctx.main.append(search,body);
   const newNote=fid=>{location.hash='#/notes/new~'+(fid||'')+'~';};
-  ctx.setFab(null);
-  ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Nouvelle note',onclick:()=>newNote(selectedFolderId==='all'?null:selectedFolderId)},icon('edit'))]);
+  ctx.setFab(()=>newNote(selectedFolderId==='all'?null:selectedFolderId));
   function draw(){
     const folders=db.all('note_folder').sort((a,b)=>a.created_at.localeCompare(b.created_at));
     if(selectedFolderId!=='all'&&!folders.some(f=>f.id===selectedFolderId))selectedFolderId='all';
@@ -110,7 +109,7 @@ export function render(ctx,param){
         h('button',{class:'notes-folder-open',style:f.data.color?{color:f.data.color}:null,onclick:()=>{selectedFolderId=f.id;draw();}},icon(f.data.icon||'folder'),h('span',{},f.data.title)),
         h('button',{class:'notes-folder-edit','aria-label':'Modifier '+f.data.title,onclick:()=>editFolder(f)},icon('dots')))));
     const visible=(selectedFolderId==='all'?notes:notes.filter(n=>hasFolder(n,selectedFolderId))).sort(sortUpdated);
-    body.replaceChildren(h('div',{class:'dedicated-section-heading'},h('h2',{},'Dossiers'),h('button',{type:'button',class:'dedicated-text-action',onclick:()=>editFolder(null,f=>{selectedFolderId=f.id;draw();})},icon('plus'),'Ajouter')),strip,h('div',{class:'dedicated-section-heading'},h('h2',{},selectedFolderId==='all'?'Toutes les notes':folders.find(f=>f.id===selectedFolderId)?.data.title||'Notes'),h('span',{},String(visible.length))),h('button',{class:'btn primary page-create',type:'button',onclick:()=>newNote(selectedFolderId==='all'?null:selectedFolderId)},icon('edit'),'Nouvelle note'),...(visible.length?[h('div',{class:'native-list'},visible.map(noteRow))]:[empty('Aucune note','Crée une note pour commencer.')]));
+    body.replaceChildren(h('div',{class:'dedicated-section-heading'},h('h2',{},'Dossiers'),h('button',{type:'button',class:'dedicated-text-action',onclick:()=>editFolder(null,f=>{selectedFolderId=f.id;draw();})},icon('plus'),'Ajouter')),strip,h('div',{class:'dedicated-section-heading'},h('h2',{},selectedFolderId==='all'?'Toutes les notes':folders.find(f=>f.id===selectedFolderId)?.data.title||'Notes'),h('span',{},String(visible.length))),...(visible.length?[h('div',{class:'native-list'},visible.map(noteRow))]:[empty('Aucune note','Crée une note pour commencer.')]));
   }
   ctx.onData(draw);draw();
 }

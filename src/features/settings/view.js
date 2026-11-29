@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=234';
-import { h, toast, icon, setTheme, getTheme } from '../../core/ui.js?v=234';
+import * as db from '../../core/db.js?v=235';
+import { h, toast, icon, setTheme, getTheme } from '../../core/ui.js?v=235';
 
 export const meta = { label: 'Réglages', icon: 'settings' };
 
@@ -15,7 +15,7 @@ async function refreshApp(button) {
     const match=html.match(/src\/app\.js\?v=(\d+)/);
     if(!match)throw new Error('Version distante non reconnue');
     const version=Number(match[1]);
-    if(version<234)throw new Error('Publication en cours. Réessaie dans un instant.');
+    if(version<235)throw new Error('Publication en cours. Réessaie dans un instant.');
     button.textContent='Redémarrage…';
     const next=new URL('./index.html',location.href);
     next.searchParams.set('_refresh',Date.now().toString());
@@ -48,7 +48,7 @@ async function showRecovery(panel){
 }
 export function render(ctx){
  const panel=h('div',{class:'settings-recovery-panel'});
- ctx.setHead(meta.label,'',{back:'#/home',close:true});ctx.setFab(null);
+ ctx.setHead(meta.label,'',{back:ctx.settingsReturn||'#/home',close:true});ctx.setFab(null);
  const status=h('span',{role:'status'});
  const draw=()=>{const n=db.pendingCount();status.textContent=n?n+' modification(s) en attente':navigator.onLine===false?'Hors ligne · aucune modification en attente':'Aucune modification locale en attente';};
  const action=(label,ico,fn)=>h('button',{type:'button',class:'dedicated-settings-action',onclick:fn},icon(ico),h('span',{},label),icon('chevron-right'));
@@ -58,6 +58,6 @@ export function render(ctx){
   h('div',{class:'dedicated-settings-group'},action('Actualiser l’application','refresh',e=>refreshApp(e.currentTarget))),
   h('div',{class:'dedicated-section-heading'},h('h2',{},'Données')),
   h('div',{class:'dedicated-settings-group'},action('Données supprimées','history',()=>showRecovery(panel))),panel,
-  h('p',{class:'settings-version'},'Version 234')));
+  h('p',{class:'settings-version'},'Version 235')));
  ctx.onData(draw);draw();
 }

@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=234';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=234';
+import * as db from '../../core/db.js?v=235';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=235';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -13,8 +13,8 @@ export function render(ctx) {
   const summary=h('section',{class:'dedicated-summary feature-hero'});
   const search=h('input',{type:'search',class:'search',placeholder:'Rechercher un supplément','aria-label':'Rechercher un supplément',oninput:()=>draw()});
   const tabs = seg([['all', 'Tous'], ['like', 'Aimés'], ['dislike', 'Moins aimés'], ['low', 'À racheter']], filter, (v) => { filter = v; draw(); });
-  ctx.main.append(summary,h('button',{class:'btn primary page-create',type:'button',onclick:()=>suppSheet()},icon('plus'),'Nouveau supplément'),search,tabs,body);
-  ctx.setFab(null);
+  ctx.main.append(summary,search,tabs,body);
+  ctx.setFab(()=>suppSheet());
 
   function draw() {
     const all = db.all('supp');

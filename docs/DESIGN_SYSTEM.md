@@ -63,3 +63,6 @@ Interface claire/sombre système, surfaces neutres, navigation à cinq onglets, 
 
 ## v234
 Actions principales explicites, historique gym extensible, listes de notes et suppléments groupées, comptes en liste verticale. Validation des quantités et verrouillage de sauvegarde des suppléments. Aucun changement de schéma.
+
+## v235
+Réglages globaux avec retour, création flottante unique, carte musculaire SVG indicative à 48 h, catalogue initial de 24 exercices, séance libre avec chronomètre et repos 90 s. Brouillon en mémoire uniquement. Pas de modèle 3D.

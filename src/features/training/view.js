@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=234';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=234';
+import * as db from '../../core/db.js?v=235';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=235';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -26,8 +26,9 @@ async function savePlan(days, name) {
 }
 function addMenu() {
   sheet('Ajouter', close => h('div', { class: 'notes-options' },
-    h('button', { class: 'notes-option-row', onclick: () => { close(); workoutSheet(); } },
-      icon('barbell'), 'Nouvel entraînement'),
+    h('button', { class: 'notes-option-row', onclick: () => { close(); location.hash='#/train/live'; } },
+      icon('barbell'), 'Démarrer une séance'),
+    h('button',{class:'notes-option-row',onclick:()=>{close();workoutSheet();}},icon('calendar'),'Planifier une séance'),
     h('button', { class: 'notes-option-row', onclick: () => { close(); weekPlanSheet(); } },
       icon('calendar-repeat'), 'Nouveau plan d’entraînement')
   ));
@@ -45,11 +46,12 @@ async function cleanupExpired() {
   catch (e) { console.warn('Nettoyage des séances expirées impossible', e); }
   finally { cleaningExpired = false; }
 }
-export function render(ctx) {
+export function render(ctx,param) {
+  if(param==='live')return liveSession(ctx);
   ctx.setHead(meta.label, longDate());
 
   ctx.setActions([]);
-  ctx.setFab(null);
+  ctx.setFab(addMenu);
   let showHistory=false;
   ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Modifier le plan',onclick:weekPlanSheet},icon('calendar-repeat'))]);
 
@@ -70,7 +72,7 @@ export function render(ctx) {
         .sort((a,b) => String(a.data.date||'').localeCompare(String(b.data.date||'')));
       const historyList = allWorkouts.filter(isCompleted)
         .sort((a,b) => (b.data.date || '').localeCompare(a.data.date || ''));
-      const sections = [h('button',{class:'btn primary page-create',type:'button',onclick:()=>workoutSheet()},icon('plus'),'Nouvelle séance'),h('section',{class:'dedicated-summary feature-hero'},h('div',{class:'feature-hero-label'},icon('barbell'),h('h2',{},'Mon entraînement')),h('div',{class:'dedicated-metrics'},...[[upcoming.length,'À faire'],[historyList.length,'Terminés'],[todayRoutine?.exercises?.length||0,'Exercices aujourd’hui']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))) )];
+      const sections = [musclePanel(historyList),h('section',{class:'dedicated-summary feature-hero'},h('div',{class:'feature-hero-label'},icon('barbell'),h('h2',{},'Mon entraînement')),h('div',{class:'dedicated-metrics'},...[[upcoming.length,'À faire'],[historyList.length,'Terminés'],[todayRoutine?.exercises?.length||0,'Exercices aujourd’hui']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))) )];
 
       if (activePlan) {
         sections.push(h('div', { class: 'card row tap', onclick: weekPlanSheet },
@@ -299,7 +301,7 @@ function buildExercisePicker(onSelect) {
   function drawList() {
     const q = searchIn.value.trim().toLowerCase();
 
-    const saved = db.all('exercise')
+    const saved = library()
       .filter((e) =>
         !q || e.data.name.toLowerCase().includes(q)
       )
@@ -344,7 +346,7 @@ function buildExercisePicker(onSelect) {
       saved.forEach((ex) => {
         const last = lastPerformance(ex.data.name);
 
-        const delBtn = h('button', {
+        const delBtn = ex.id ? h('button', {
           class: 'icon-btn sm',
           type: 'button',
           'aria-label': 'Supprimer de la liste',
@@ -362,7 +364,7 @@ function buildExercisePicker(onSelect) {
               toast(errMsg(err));
             }
           },
-        }, icon('trash'));
+        }, icon('trash')) : null;
 
         items.push(
           h('div', {
@@ -376,7 +378,7 @@ function buildExercisePicker(onSelect) {
           },
             h('div', { class: 'grow' },
               h('div', { class: 't' }, ex.data.name),
-              last ? h('div', { class: 's' }, last) : null
+              h('div',{class:'s'},[ex.data.muscle,last].filter(Boolean).join(' · '))
             ),
             h('span', {
               class: 'pos',
@@ -750,4 +752,17 @@ function dayPlanSheet(day, draftDays, onSaved) {
   });
 }
 
-export function quickWorkout(){workoutSheet();}
+export function quickWorkout(){location.hash='#/train/live';}
+
+const CATALOG=[
+['Développé couché','Poitrine','Barre'],['Développé incliné haltères','Poitrine','Haltères'],['Écarté poulie','Poitrine','Poulie'],['Pompes','Poitrine','Corps'],['Tractions','Dos','Corps'],['Tirage vertical','Dos','Poulie'],['Rowing barre','Dos','Barre'],['Rowing haltère','Dos','Haltères'],['Développé militaire','Épaules','Barre'],['Élévations latérales','Épaules','Haltères'],['Oiseau','Épaules','Haltères'],['Curl haltères','Biceps','Haltères'],['Curl marteau','Biceps','Haltères'],['Extension triceps poulie','Triceps','Poulie'],['Dips','Triceps','Corps'],['Squat','Quadriceps','Barre'],['Presse à jambes','Quadriceps','Machine'],['Leg extension','Quadriceps','Machine'],['Leg curl','Ischio-jambiers','Machine'],['Soulevé de terre roumain','Ischio-jambiers','Barre'],['Hip thrust','Fessiers','Barre'],['Extensions mollets','Mollets','Machine'],['Crunch','Abdominaux','Corps'],['Gainage','Abdominaux','Corps']];
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function library(){const m=new Map(CATALOG.map(([name,muscle,equipment])=>[norm(name),{data:{name,muscle,equipment}}]));for(const e of db.all('exercise')){const old=m.get(norm(e.data.name));m.set(norm(e.data.name),{...e,data:{...old?.data,...e.data,muscle:e.data.muscle==='Autre'&&old?old.data.muscle:e.data.muscle}});}return [...m.values()];}
+const GROUPS=['Poitrine','Dos','Épaules','Biceps','Triceps','Abdominaux','Quadriceps','Ischio-jambiers','Fessiers','Mollets'];
+function muscleOf(name){const exact=library().find(e=>norm(e.data.name)===norm(name));if(GROUPS.includes(exact?.data.muscle))return exact.data.muscle;const n=norm(name);for(const [re,g] of [[/bench|developpe couche|pec|push.up|chest/,'Poitrine'],[/row|traction|pulldown|tirage/,'Dos'],[/lateral|shoulder|militaire/,'Épaules'],[/triceps|pushdown|dips/,'Triceps'],[/curl.*(leg|jambe)|leg curl|roumain|romanian/,'Ischio-jambiers'],[/curl/,'Biceps'],[/squat|leg press|presse|leg extension/,'Quadriceps'],[/hip thrust|glute/,'Fessiers'],[/calf|mollet/,'Mollets'],[/crunch|plank|gainage/,'Abdominaux']])if(re.test(n))return g;return null;}
+function musclePanel(history){const last=new Map();for(const w of history){const stamp=Date.parse(w.data.completedAt||w.data.date+'T23:59:59');if(!Number.isFinite(stamp))continue;for(const e of w.data.exercises||[]){if(!(e.sets||[]).some(s=>Number(s.reps)>0))continue;const g=muscleOf(e.name);if(g)last.set(g,Math.max(last.get(g)||0,stamp));}}const status=g=>!last.has(g)?'unknown':Date.now()-last.get(g)<48*3600000?'recent':'recovered';
+const ns='http://www.w3.org/2000/svg';function shape(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;}
+function body(back){const svg=shape('svg',{viewBox:'0 0 140 280',role:'img','aria-label':back?'Dos':'Face'});const add=(d,g)=>svg.append(shape('path',{d,class:'muscle-shape '+(g?status(g):'unknown')}));svg.append(shape('ellipse',{cx:70,cy:23,rx:15,ry:20,class:'muscle-shape unknown'}));add('M60 40 L80 40 L83 53 L57 53 Z');for(const side of [1,-1]){const group=shape('g',{transform:side===-1?'translate(140 0) scale(-1 1)':''});const paths=[['M69 55 Q48 48 37 66 L43 86 Q58 92 69 79 Z',back?'Dos':'Poitrine'],['M37 62 Q22 64 25 87 L42 82 Z','Épaules'],['M25 87 L18 116 Q25 124 34 111 L42 85 Z',back?'Triceps':'Biceps'],['M18 116 L7 151 L15 155 L34 113 Z',null],['M69 82 L44 88 L48 124 L69 138 Z',back?'Dos':'Abdominaux'],['M48 124 L69 139 L68 158 L43 155 Z',back?'Fessiers':'Abdominaux'],['M43 156 L68 159 L62 207 L48 213 L39 189 Z',back?'Ischio-jambiers':'Quadriceps'],['M48 214 L62 210 L59 257 L48 260 L44 239 Z','Mollets'],['M48 261 L59 260 L61 273 L39 273 Z',null]];for(const [d,g] of paths)group.append(shape('path',{d,class:'muscle-shape '+(g?status(g):'unknown')}));svg.append(group);}return svg;}
+return h('section',{class:'muscle-panel'},h('h2',{},'Récupération musculaire'),h('div',{class:'muscle-legend'},h('span',{class:'recent'},'● Récent'),h('span',{class:'recovered'},'● Récupéré'),h('span',{},'● Inconnu')),h('div',{class:'muscle-bodies'},body(false),body(true)),h('p',{class:'hint'},'Estimation à 48 h après une séance enregistrée, pas une mesure de récupération réelle.'),h('details',{},h('summary',{},'Détail par muscle'),GROUPS.map(g=>h('div',{class:'row'},h('span',{class:'grow'},g),h('span',{class:status(g)},status(g)==='recent'?'Récent':status(g)==='recovered'?'Récupéré':'Inconnu')))));}
+let liveDraft=null;
+function liveSession(ctx){const owner=ctx.session?.user?.id;if(!liveDraft||liveDraft.owner!==owner)liveDraft={owner,start:Date.now(),restEnd:0,exercises:[],name:'Séance '+(db.all('workout').length+1)};const d=liveDraft;ctx.setHead('Séance en cours','',{back:'#/train'});ctx.setFab(null);const elapsed=h('strong'),rest=h('strong'),box=h('div',{class:'live-exercises'}),err=h('p',{class:'err'});const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');function tick(){elapsed.textContent=fmt(Math.max(0,Math.floor((Date.now()-d.start)/1000)));rest.textContent=fmt(Math.max(0,Math.ceil((d.restEnd-Date.now())/1000)));}const timer=setInterval(tick,500);ctx.onLeave(()=>clearInterval(timer));tick();const picker=()=>sheet('Bibliothèque d’exercices',close=>buildExercisePicker(name=>{d.exercises.push({name,sets:[{reps:'',weight:'',done:false}]});close();draw();}));function draw(){box.replaceChildren(...d.exercises.map((ex,i)=>h('section',{class:'live-exercise'},h('div',{class:'exhead'},h('div',{class:'grow'},h('strong',{},ex.name),h('p',{class:'s'},muscleOf(ex.name)||'Muscle non classé')),h('button',{class:'icon-btn',type:'button','aria-label':'Retirer exercice',onclick:()=>{if(confirm('Retirer cet exercice de la séance ?')){d.exercises.splice(i,1);draw();}}},icon('x'))),h('div',{class:'live-set-label'},'Série · Répétitions · kg · Validée'),ex.sets.map((s,j)=>h('div',{class:'setrow'},h('span',{},String(j+1)),h('input',{inputmode:'numeric',placeholder:'reps',value:s.reps,oninput:e=>{s.reps=e.target.value;}}),h('span',{},'×'),h('input',{inputmode:'decimal',placeholder:'kg',value:s.weight,oninput:e=>{s.weight=e.target.value;}}),h('button',{class:'pill '+(s.done?'done':''),type:'button','aria-label':'Valider série',onclick:()=>{if(!s.done&&!(Number(s.reps)>0)){toast('Entre les répétitions.');return;}s.done=!s.done;if(s.done)d.restEnd=Date.now()+90000;tick();draw();}},s.done?'✓':'○'))),h('button',{class:'link',type:'button',onclick:()=>{ex.sets.push({reps:'',weight:'',done:false});draw();}},'+ Série'))));}draw();const finish=h('button',{class:'btn primary',type:'button',onclick:async()=>{if(finish.disabled)return;const exercises=d.exercises.map(ex=>({...ex,sets:ex.sets.filter(s=>s.done)})).filter(ex=>ex.sets.length);if(!exercises.length){err.textContent='Valide au moins une série.';return;}if(exercises.some(ex=>ex.sets.some(s=>!/^\d+$/.test(s.reps)||Number(s.reps)<=0||!/^\d*(?:[.,]\d+)?$/.test(s.weight)))){err.textContent='Vérifie les répétitions et les charges.';return;}finish.disabled=true;try{await db.add('workout',{name:d.name,date:today(),status:'completed',completedAt:new Date().toISOString(),durationSeconds:Math.floor((Date.now()-d.start)/1000),exercises});liveDraft=null;location.hash='#/train';}catch(e){err.textContent=errMsg(e);finish.disabled=false;}}},'Terminer');ctx.setActions([finish]);ctx.main.append(h('div',{class:'live-clock'},elapsed,h('span',{},'Durée')),h('input',{value:d.name,'aria-label':'Nom de séance',oninput:e=>d.name=e.target.value}),box,h('button',{class:'btn page-create',type:'button',onclick:picker},'+ Ajouter un exercice'),err,h('div',{class:'rest-dock'},h('span',{},'Repos'),rest,h('button',{class:'pill',type:'button',onclick:()=>{d.restEnd=Date.now()+90000;tick();}},'90 s'),h('button',{class:'pill',type:'button',onclick:()=>{d.restEnd=0;tick();}},'Reset')));}
