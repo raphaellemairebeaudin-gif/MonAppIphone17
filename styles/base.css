@@ -410,13 +410,13 @@ label.f > span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 46px;
-  padding: 0 18px;
+  gap: var(--ds-button-gap);
+  min-height: var(--ds-button-height);
+  padding: 10px var(--ds-button-padding);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--ds-button-radius);
   background: var(--card);
-  font-weight: 500;
+  font-weight: var(--ds-button-weight);
 }
 
 .btn.primary {
@@ -1483,4 +1483,17 @@ body.note-editor-layout .rich-editor{min-height:40vh;}
 @media(prefers-reduced-motion:reduce){
  #app :is(.btn,.icon-btn,.fab,.pill,.row.tap,.home-edit-done,.home-edit-add,button.home-widget-live),.drawer,.overlay,.sheet,.sheet-bg{transition-duration:.01ms!important;}
  #app :is(.btn,.icon-btn,.pill):active{scale:1;}
+}
+
+/* v219 — common controls; compact note toolbar retains its own geometry */
+#app .topbar .bar{min-height:var(--ds-control-size);}
+#app .topbar .icon-btn,.sheet-head .icon-btn{min-width:var(--ds-control-size);min-height:var(--ds-control-size);flex-shrink:0;}
+.btn{line-height:1.25;text-align:center;}
+.btn:disabled,button[aria-disabled="true"]{cursor:default;}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.btn.danger{color:var(--danger);}
+.btnrow{gap:var(--ds-space-sm);}
+.fab{width:var(--ds-fab-size);height:var(--ds-fab-size);}
+@media(prefers-reduced-motion:no-preference){
+ .sheet .btn:not(:disabled):active,.sheet-head .icon-btn:active{opacity:.75;}
 }

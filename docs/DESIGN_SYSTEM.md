@@ -21,3 +21,6 @@ Les variables communes résident dans `styles/tokens.css`, chargé avant base.cs
 - Respecter les zones sûres iOS, la navigation à une main et la réduction des animations.
 - Migrer les composants progressivement, vérifier chaque page sur iPhone.
 - Ne pas modifier les données, les routes ou les gestes lors d'une migration purement visuelle.
+
+## Contrôles — v219
+Bouton standard : hauteur minimale 46 px, rayon 12 px, texte centré. Primaire : contraste fort via les couleurs du thème. Secondaire : surface de carte. Destructif : couleur danger. Icônes de navigation et fermeture : cible 44 px. Bouton flottant : 56 px. Focus clavier visible. Les outils compacts de l'éditeur de notes restent inchangés pour préserver la disposition du clavier. Les commandes ne sont pas déplacées dans cette étape.

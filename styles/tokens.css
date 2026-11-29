@@ -29,3 +29,12 @@
  --ds-space-lg:20px;
  --ds-space-xl:28px;
 }
+
+:root{
+ --ds-button-height:46px;
+ --ds-button-radius:12px;
+ --ds-button-padding:18px;
+ --ds-button-gap:6px;
+ --ds-button-weight:500;
+ --ds-fab-size:56px;
+}
