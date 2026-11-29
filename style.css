@@ -1858,3 +1858,33 @@ html:has(#app[data-route="settings"]),body:has(#app[data-route="settings"]){back
 .home-gallery-overlay{overscroll-behavior:contain;}
 body:has(.home-gallery-overlay) #app{overflow:hidden!important;}
 @media(prefers-reduced-motion:reduce){#app,.sheet,.home-gallery-panel{scroll-behavior:auto;}}
+
+/* Interaction tactile commune, inspirée des contrôles iOS. */
+:root{
+ --ds-press-in:85ms;
+ --ds-press-out:260ms;
+ --ds-press-ease:cubic-bezier(.2,.85,.25,1);
+}
+:where(button:not(:disabled),a.nav,.row.tap){
+ transition:scale var(--ds-press-out) var(--ds-press-ease),opacity var(--ds-press-out) ease-out,background-color 160ms ease-out;
+}
+button:not(:disabled):active,a.nav:active,.row.tap:active{
+ scale:.97;opacity:.78;
+ transition-duration:var(--ds-press-in);
+ transition-timing-function:ease-out;
+}
+button.icon-btn:not(:disabled):active,button.fab:not(:disabled):active,button.home-gallery-close:not(:disabled):active{
+ scale:.92;opacity:.85;
+}
+button.home-widget-live:not(:disabled):active,button.home-widget-choice:not(:disabled):active,.budget-bank-card:active{
+ scale:.985;opacity:.86;
+}
+button.home-feature:active,button.home-module:active,.budget-bank-card:active{transform:none;}
+button.home-glass-option:not(:disabled):active,.toolbar button:not(:disabled):active,.note-size-choice:not(:disabled):active{
+ scale:1;opacity:.72;
+}
+button:disabled{cursor:default;}
+@media(prefers-reduced-motion:reduce){
+ :where(button,a.nav,.row.tap){transition:none!important;}
+ button:not(:disabled):active,a.nav:active,.row.tap:active{scale:1!important;}
+}
