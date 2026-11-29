@@ -1,14 +1,14 @@
-import * as db from '../../core/db.js?v=214';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=214';
+import * as db from '../../core/db.js?v=215';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=215';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=214';
-import { computeLayout } from './layout.js?v=214';
-import { widgetFace } from './widget-face.js?v=214';
-import { createWidgetDrag } from './drag.js?v=214';
-import { createWidgetGallery } from './gallery.js?v=214';
+import { widgets } from './widgets.js?v=215';
+import { computeLayout } from './layout.js?v=215';
+import { widgetFace } from './widget-face.js?v=215';
+import { createWidgetDrag } from './drag.js?v=215';
+import { createWidgetGallery } from './gallery.js?v=215';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
@@ -65,7 +65,7 @@ export function render(ctx) {
   function widgetSlot(id,p,values){
     const w=widgets.find(v=>v.id===id);
     const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'},...widgetFace(w,values)):h('button',{type:'button',class:'home-widget-face home-widget-live',onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w,values));
-    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':' home-widget-compact'),style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
+    const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':' home-widget-compact'),'data-widget-id':id,style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
         h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===2?'Agrandir '+w.title:'Rétrécir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===2?'arrows-maximize':'arrows-minimize')));
@@ -125,13 +125,13 @@ export function render(ctx) {
   };
   const app = document.getElementById('app');
   const gallery = createWidgetGallery({selected,toggleWidget,getTrigger:()=>trigger});
-  const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving});
+  const drag = createWidgetDrag({grid,app,layout,selected,saveLayout,canDrag:()=>editing&&!saving,onFinish:()=>{if(root.isConnected)draw();}});
   const stopEmptyScroll = e => {
     if (!grid.querySelector('.home-icon-slot > *') && !e.target.closest('.sheet-wrap') && e.cancelable) e.preventDefault();
   };
   app.addEventListener('touchmove',stopEmptyScroll,{passive:false});
 
   ctx.main.replaceChildren(root,quickAdd);
-  ctx.onData(draw);
+  ctx.onData(()=>{if(!drag.active())draw();});
   draw();
 }
