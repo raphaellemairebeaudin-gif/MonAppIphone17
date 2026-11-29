@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=235';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=235';
+import * as db from '../../core/db.js?v=236';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=236';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -36,7 +36,7 @@ const sortUpdated = (a,b) => (b.data.pinned ? 1 : 0) - (a.data.pinned ? 1 : 0) |
 const noteRow = n => {
   const raw = n.data.body || '';
   const first = raw.startsWith(RICH) ? (new DOMParser().parseFromString(raw.slice(RICH.length), 'text/html').body.textContent || '') : (raw.split('\n').find(l => l.trim()) || '');
-  return row(n.data.title || 'Sans titre', first.replace(PREFIX_RE, '').slice(0,80) || fmtDate(n.updated_at.slice(0,10)),
+  return row(n.data.title || 'Sans titre', first.replace(PREFIX_RE, '').slice(0,80) || (n.data.collage?.length ? n.data.collage.length+' photo(s) · Collage' : '') || fmtDate(n.updated_at.slice(0,10)),
     n.data.pinned ? h('span', {class:'pos'},icon('pin')) : null,
     () => { location.hash = '#/notes/' + n.id; });
 };
@@ -314,7 +314,7 @@ function editor(ctx, id) {
   }
   async function persist() {
     if (deleted) return;
-    if (!record && !data.title.trim() && !editable.textContent.trim()) { status.textContent = ''; return; }
+    if (!record && !data.title.trim() && !editable.textContent.trim() && !data.collage?.length) { status.textContent = ''; return; }
     try {
       if (record) record = await db.update(record.id, { ...data });
       else {
@@ -848,7 +848,8 @@ function editor(ctx, id) {
           icon(f.data.icon||'folder'),h('span',{style:f.data.color?{color:f.data.color}:null},f.data.title)))));
   }
   function drawActions(){
-    ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Options de la note',onclick:()=>{
+    if(!titleIn.isConnected)return;
+    ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Collage photo',onclick:()=>{titleIn.blur();editable.blur();collage.hidden=!collage.hidden;if(!collage.hidden)collage.scrollIntoView({block:'nearest'});}},icon('photo')),h('button',{class:'icon-btn',type:'button','aria-label':'Options de la note',onclick:()=>{
       sheet('Options de la note',close=>h('div',{class:'notes-options'},
         h('button',{class:'notes-option-row',onclick:()=>{close();if(noteFolders(data).length)openFolderMenu();else editFolder(null,async created=>{await addToFolder(created.id,()=>{});});}},
           icon('folder-plus'),'Ajouter au dossier'),
@@ -866,7 +867,8 @@ function editor(ctx, id) {
 
   document.body.classList.add('note-editor-layout');
   ctx.main.classList.add('note-editing-host');
-  ctx.main.append(titleIn, editable, status);
+  const collage=buildCollage(data,changed);collage.hidden=!data.collage?.length;
+  ctx.main.append(titleIn, collage, editable, status);
   // Le clavier et la barre restent dans le repère écran : le glissement
   // interactif transforme #app, donc la barre ne doit pas être son enfant.
   document.body.append(toolbar);
@@ -900,4 +902,61 @@ function editor(ctx, id) {
   drawActions();
   followKeyboard();
   if (!record) focusTimer=setTimeout(()=>{if(titleIn.isConnected&&!document.hidden)titleIn.focus();},50);
+}
+
+async function compressPhoto(file){
+ if(!/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(file.type)&&!(/\.(heic|heif)$/i.test(file.name)))throw Error('Choisis une photo compatible.');
+ if(file.size>25*1024*1024)throw Error('Photo trop volumineuse (25 Mo maximum).');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx||!img.naturalWidth||!img.naturalHeight)throw Error('Photo illisible.');
+  for(const max of [1000,800,600,400]){
+   const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const q of [.8,.65,.5]){const src=canvas.toDataURL('image/jpeg',q);if(src.length<=110000)return {src,ratio:canvas.width/canvas.height};}
+  }
+  throw Error('Impossible de compresser cette photo.');
+ }finally{URL.revokeObjectURL(url);}
+}
+function buildCollage(data,changed){
+ const photos=Array.isArray(data.collage)?data.collage:[];let selected=null,busy=false;
+ const board=h('div',{class:'collage-board','aria-label':'Tableau de collage'});
+ const info=h('p',{class:'hint'});
+ const file=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ const valid=p=>typeof p.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src);
+ const height=p=>Math.min(.85,p.w/Math.max(.2,p.ratio)*.75);
+ function constrain(p){p.w=clamp(Number(p.w)||.45,.15,.9);p.x=clamp(Number(p.x)||0,0,1-p.w);p.y=clamp(Number(p.y)||0,0,1-height(p));}
+ function commit(){data.collage=photos;changed();}
+ function draw(){
+  info.textContent=photos.length+' / 6 photos · Glisse une photo pour la déplacer.';
+  board.replaceChildren(...photos.filter(valid).map(p=>{
+   constrain(p);
+   const tile=h('div',{class:'collage-photo'+(selected===p.id?' selected':''),style:{left:p.x*100+'%',top:p.y*100+'%',width:p.w*100+'%',height:height(p)*100+'%'}},h('img',{src:p.src,alt:'Photo du collage',draggable:'false'}));
+   tile.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;e.preventDefault();selected=p.id;
+    for(const t of board.children)t.classList.toggle('selected',t===tile);
+    const rect=board.getBoundingClientRect(),x=p.x,y=p.y,sx=e.clientX,sy=e.clientY;
+    if(!rect.width||!rect.height)return;
+    tile.setPointerCapture(e.pointerId);
+    const move=ev=>{p.x=clamp(x+(ev.clientX-sx)/rect.width,0,1-p.w);p.y=clamp(y+(ev.clientY-sy)/rect.height,0,1-height(p));tile.style.left=p.x*100+'%';tile.style.top=p.y*100+'%';};
+    const end=()=>{tile.removeEventListener('pointermove',move);tile.removeEventListener('pointerup',end);tile.removeEventListener('pointercancel',end);tile.removeEventListener('lostpointercapture',end);commit();};
+    tile.addEventListener('pointermove',move);tile.addEventListener('pointerup',end);tile.addEventListener('pointercancel',end);tile.addEventListener('lostpointercapture',end);
+   });return tile;
+  }));
+  if(!photos.length)board.append(h('div',{class:'collage-empty'},icon('photo'),'Ajoute tes inspirations'));
+ }
+ const action=(ico,label,fn)=>h('button',{class:'icon-btn',type:'button','aria-label':label,title:label,onclick:fn},icon(ico));
+ const modify=fn=>{const p=photos.find(p=>p.id===selected);if(!p){toast('Sélectionne une photo.');return;}fn(p);commit();draw();};
+ const add=h('button',{class:'btn',type:'button',onclick:()=>{if(!busy)file.click();}},icon('photo-plus'),'Photos');
+ file.addEventListener('change',async()=>{
+  if(busy)return;busy=true;add.disabled=true;
+  try{for(const f of Array.from(file.files||[])){if(photos.length>=6){toast('Maximum de 6 photos par note.');break;}const photo=await compressPhoto(f);if(!board.isConnected)break;const p={...photo,id:crypto.randomUUID(),x:.06+(photos.length%3)*.12,y:.05+(photos.length%3)*.12,w:.48};photos.push(p);selected=p.id;commit();draw();}}
+  catch(e){toast(errMsg(e));}finally{busy=false;add.disabled=false;file.value='';}
+ });
+ draw();
+ return h('section',{class:'note-collage'},h('div',{class:'collage-heading'},h('strong',{},'Collage'),add,file),board,h('div',{class:'collage-controls'},action('minus','Réduire',()=>modify(p=>{p.w-=.08;constrain(p);})),action('plus','Agrandir',()=>modify(p=>{p.w+=.08;constrain(p);})),action('layers-intersect','Mettre au premier plan',()=>modify(p=>{photos.splice(photos.indexOf(p),1);photos.push(p);})),action('trash','Retirer la photo',()=>modify(p=>{if(confirm('Retirer cette photo du collage ?')){photos.splice(photos.indexOf(p),1);selected=null;}}))),info);
 }

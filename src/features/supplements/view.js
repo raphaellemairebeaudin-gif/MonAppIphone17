@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=235';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=235';
+import * as db from '../../core/db.js?v=236';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=236';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 

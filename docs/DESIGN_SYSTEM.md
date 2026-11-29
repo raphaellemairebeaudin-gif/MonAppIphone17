@@ -66,3 +66,6 @@ Actions principales explicites, historique gym extensible, listes de notes et su
 
 ## v235
 Réglages globaux avec retour, création flottante unique, carte musculaire SVG indicative à 48 h, catalogue initial de 24 exercices, séance libre avec chronomètre et repos 90 s. Brouillon en mémoire uniquement. Pas de modèle 3D.
+
+## v236
+Collage dans les notes : champ JSON facultatif, six photos JPEG compressées (110 000 caractères chacune), déplacement tactile, taille et ordre des calques. Aucun changement de schéma. Photos synchronisées avec la note, pas de stockage externe. Limites choisies pour réduire le poids du cache local.
