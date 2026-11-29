@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=225';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=225';
+import * as db from '../../core/db.js?v=226';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=226';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -747,3 +747,5 @@ function dayPlanSheet(day, draftDays, onSaved) {
     );
   });
 }
+
+export function quickWorkout(){workoutSheet();}

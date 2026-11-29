@@ -42,3 +42,6 @@ Grille de quatre colonnes, largeurs 1, 2 et 4. Hauteur de rangée inchangée (16
 
 ## Contenu adaptatif — v225
 Petit : titre court et première métrique. Moyen : jusqu'à deux métriques. Grand : jusqu'à quatre métriques existantes; les widgets à valeur unique gardent cette valeur. Les résumés à trois métriques utilisent trois colonnes en grand format. La galerie conserve le format par défaut de chaque widget. Aucun changement aux données ou à la hauteur de grille.
+
+## Actions rapides — v226
+Raccourcis indépendants de la surface principale, sur les widgets de 2 ou 4 colonnes de bilan et compteur entraînement, notes et inventaire. Réutilisation des formulaires existants, chargement différé, garde de navigation et double activation. Pas d'action en édition. La note ouvre son éditeur dédié. Budget différé : le bouton Confirmer du formulaire de transaction existant ne sauvegarde pas encore. Aucun changement de logique métier.

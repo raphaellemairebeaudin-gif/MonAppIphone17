@@ -517,3 +517,14 @@ body:has(.home-gallery-overlay) .home-edit-add{visibility:hidden;}
 #app[data-route="home"] .home-positioned .home-widget-metric,.home-drag-ghost .home-widget-metric{padding-top:5px;gap:3px;}
 #app[data-route="home"] .home-positioned .home-widget-metric span,.home-drag-ghost .home-widget-metric span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #app[data-route="home"] .home-widget-wide .home-widget-metric strong{font-size:16px;}
+
+/* v226 — separate touch target, no nested buttons or edit-mode actions. */
+#app[data-route="home"] .home-has-quick-action .home-widget-face{padding-bottom:48px;gap:4px;}
+.home-widget-quick-action{position:absolute;bottom:2px;left:8px;right:8px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 5px;background:transparent;border:0;color:#fff;font-size:12px;font-weight:500;z-index:2;}
+.home-widget-quick-action span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.home-widget-quick-action .ti{font-size:17px;flex:none;}
+.home-widget-quick-action:active{opacity:.65;}
+.home-widget-quick-action:disabled{opacity:.5;}
+#app[data-route="home"] .home-has-quick-action .home-widget-metrics{gap:3px 8px;}
+#app[data-route="home"] .home-has-quick-action .home-widget-metric{padding-top:3px;}
+#app[data-route="home"] .home-has-quick-action .home-widget-metric span{-webkit-line-clamp:1;}

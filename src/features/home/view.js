@@ -1,18 +1,18 @@
-import * as db from '../../core/db.js?v=225';
-import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=225';
+import * as db from '../../core/db.js?v=226';
+import { h, icon, toast, errMsg, sheet, field, haptic } from '../../core/ui.js?v=226';
 
 
 export const meta = { label: 'Accueil', icon: 'home' };
 
-import { widgets } from './widgets.js?v=225';
-import { computeLayout } from './layout.js?v=225';
-import { widgetFace } from './widget-face.js?v=225';
-import { createWidgetDrag } from './drag.js?v=225';
-import { createWidgetGallery } from './gallery.js?v=225';
+import { widgets } from './widgets.js?v=226';
+import { computeLayout } from './layout.js?v=226';
+import { widgetFace } from './widget-face.js?v=226';
+import { createWidgetDrag } from './drag.js?v=226';
+import { createWidgetGallery } from './gallery.js?v=226';
 
 export function render(ctx) {
   const selected = () => {const ids=db.getProfile().data.homeWidgets;return Array.isArray(ids)?[...new Set(ids)].filter(id=>widgets.some(w=>w.id===id)):[];};
-  let saving=false, editing=false, pendingLayout=null;
+  let saving=false, editing=false, pendingLayout=null, actionBusy=false, leaving=false;
   async function toggleWidget(id){
     if(saving)return;
     saving=true;
@@ -62,10 +62,30 @@ export function render(ctx) {
     const p=layout()[id],width=p.width===1?2:p.width===2?4:1;
     saveLayout(selected(),layout(selected(),{[id]:{...p,width,col:Math.min(4-width,p.col)}}));
   }
+  const quickActions={
+    'train-summary':['Nouvel entraînement',()=>import('../training/view.js?v=226').then(m=>m.quickWorkout)],
+    'train-week':['Nouvel entraînement',()=>import('../training/view.js?v=226').then(m=>m.quickWorkout)],
+    'notes-summary':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
+    'notes-count':['Nouvelle note',()=>Promise.resolve(()=>{location.hash='#/notes/new~~';})],
+    'supp-summary':['Nouveau supplément',()=>import('../supplements/view.js?v=226').then(m=>m.quickSupplement)],
+    'supp-stock':['Nouveau supplément',()=>import('../supplements/view.js?v=226').then(m=>m.quickSupplement)]
+  };
+  async function runQuickAction(action,button){
+    if(actionBusy||editing||leaving)return;
+    actionBusy=true;button.disabled=true;
+    try{const open=await action[1]();if(!leaving&&!editing&&root.isConnected&&location.hash==='#/home')open();}
+    catch(e){if(!leaving)toast(errMsg(e));}
+    finally{actionBusy=false;button.disabled=false;}
+  }
   function widgetSlot(id,p,values){
     const w=widgets.find(v=>v.id===id);
     const face=editing||!w.route?h('div',{class:'home-widget-face home-widget-live'+(p.width===1?' home-widget-small-face':''),'aria-label':w.title},...widgetFace(w,values,p.width)):h('button',{type:'button',class:'home-widget-face home-widget-live'+(p.width===1?' home-widget-small-face':''),'aria-label':w.title,onclick:()=>{location.hash='#/'+w.route;}},...widgetFace(w,values,p.width));
     const slot=h('div',{class:'home-icon-slot home-positioned'+(p.width===4?' home-widget-wide':p.width===1?' home-widget-small':' home-widget-compact'),'data-widget-id':id,style:{gridColumn:(p.col+1)+' / span '+p.width,gridRow:String(p.row+1)}},face);
+    const action=quickActions[id];
+    if(!editing&&action&&p.width>=2){
+      slot.classList.add('home-has-quick-action');
+      slot.append(h('button',{type:'button',class:'home-widget-quick-action','aria-label':action[0],onclick:e=>runQuickAction(action,e.currentTarget)},icon('plus'),h('span',{},action[0])));
+    }
     if(editing){
       slot.append(h('button',{type:'button',class:'home-edit-remove','aria-label':'Retirer '+w.title,onclick:()=>toggleWidget(id)},icon('minus')),
         h('button',{type:'button',class:'home-edit-resize','aria-label':p.width===4?'Réduire '+w.title+' à une case':'Agrandir '+w.title,onclick:()=>resizeWidget(id)},icon(p.width===4?'arrows-minimize':'arrows-maximize')));
@@ -79,7 +99,7 @@ export function render(ctx) {
   document.addEventListener('pointerdown', outside);
   document.addEventListener('keydown', escape);
   ctx.onSuspend(()=>drag.cancel());
-  ctx.onLeave(() => { drag.cancel(); app.removeEventListener('touchmove',stopEmptyScroll); gallery.close(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
+  ctx.onLeave(() => { leaving=true; drag.cancel(); app.removeEventListener('touchmove',stopEmptyScroll); gallery.close(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); });
   ctx.setActions([options]);
   ctx.setFab(null);
   const root = h('section', { class: 'home-dashboard' });
