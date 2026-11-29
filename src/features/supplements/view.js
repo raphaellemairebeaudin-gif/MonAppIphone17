@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=227';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=227';
+import * as db from '../../core/db.js?v=228';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=228';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -9,15 +9,18 @@ let filter = 'all';
 const isLow = (s) => num(s.remaining) <= num(s.low);
 
 export function render(ctx) {
-  const body = h('div');
+  const body = h('div',{class:'dedicated-content'});
+  const summary=h('section',{class:'dedicated-summary'});
+  const search=h('input',{type:'search',class:'search',placeholder:'Rechercher un supplément','aria-label':'Rechercher un supplément',oninput:()=>draw()});
   const tabs = seg([['all', 'Tous'], ['like', 'Aimés'], ['dislike', 'Moins aimés'], ['low', 'À racheter']], filter, (v) => { filter = v; draw(); });
-  ctx.main.append(tabs, body);
+  ctx.main.append(summary,search,tabs,body);
   ctx.setFab(() => suppSheet());
 
   function draw() {
     const all = db.all('supp');
     ctx.setHead(meta.label, all.length + ' produit' + (all.length > 1 ? 's' : ''));
-    const list = all
+    summary.replaceChildren(h('h2',{},'Mon inventaire'),h('div',{class:'dedicated-metrics'},...[[all.length,'Produits'],[all.filter(s=>isLow(s.data)).length,'À racheter'],[all.filter(s=>s.data.rating==='like').length,'Aimés']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))));
+    const list = all.filter(s=>String(s.data.name||'').toLowerCase().includes(search.value.trim().toLowerCase()))
       .filter((s) => filter === 'all' || (filter === 'low' ? isLow(s.data) : s.data.rating === filter))
       .sort((a, b) => a.data.name.localeCompare(b.data.name, 'fr'));
     if (!list.length) {
@@ -33,9 +36,8 @@ export function render(ctx) {
       const minus = h('button', {
         class: 'pill', type: 'button', 'aria-label': 'Retirer une unité',
         onclick: async (e) => {
-          e.stopPropagation();
-          const left = Math.max(0, num(d.remaining) - 1);
-          try { await db.update(s.id, { ...d, remaining: left }); if (left !== num(d.remaining)) haptic(); } catch (er) { toast(errMsg(er)); }
+          e.stopPropagation();const button=e.currentTarget;button.disabled=true;
+          try {const current=db.get(s.id);if(!current)return;const left=Math.max(0,num(current.data.remaining)-1);if(left!==num(current.data.remaining)){await db.update(s.id,{...current.data,remaining:left});haptic();}} catch(er){toast(errMsg(er));}finally{button.disabled=false;}
         },
       }, '−1');
       return row(d.name,

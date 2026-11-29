@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=227';
-import { h, toast } from '../../core/ui.js?v=227';
+import * as db from '../../core/db.js?v=228';
+import { h, toast, icon } from '../../core/ui.js?v=228';
 
 export const meta = { label: 'Réglages', icon: 'settings' };
 
@@ -15,7 +15,7 @@ async function refreshApp(button) {
     const match=html.match(/src\/app\.js\?v=(\d+)/);
     if(!match)throw new Error('Version distante non reconnue');
     const version=Number(match[1]);
-    if(version<227)throw new Error('Publication en cours. Réessaie dans un instant.');
+    if(version<228)throw new Error('Publication en cours. Réessaie dans un instant.');
     button.textContent='Redémarrage…';
     const next=new URL('./index.html',location.href);
     next.searchParams.set('_refresh',Date.now().toString());
@@ -46,11 +46,18 @@ async function showRecovery(panel){
  }
  }catch(e){panel.replaceChildren(h('p',{},e.message||'Connexion nécessaire.'));}
 }
-export function render(ctx) {
- const panel=h('div',{style:{width:'100%',marginTop:'16px'}});
-  ctx.setHead(meta.label, '', { back: '#/home', close: true });
-  ctx.setFab(null);
-  ctx.main.replaceChildren(h('section', { class: 'settings-empty' },
-    h('p',{style:{position:'fixed',bottom:'calc(env(safe-area-inset-bottom, 0px) + 18px)',left:'0',right:'0',textAlign:'center',fontSize:'12px',opacity:'.6'}},'Version 227'),
-    h('button',{type:'button',class:'btn',style:{marginTop:'24px'},onclick:e=>refreshApp(e.currentTarget)},'Actualiser l’application'),h('button',{type:'button',class:'btn',style:{marginTop:'12px'},onclick:()=>showRecovery(panel)},'Données supprimées'),panel));
+export function render(ctx){
+ const panel=h('div',{class:'settings-recovery-panel'});
+ ctx.setHead(meta.label,'',{back:'#/home',close:true});ctx.setFab(null);
+ const status=h('span',{role:'status'});
+ const draw=()=>{const n=db.pendingCount();status.textContent=n?n+' modification(s) en attente':navigator.onLine===false?'Hors ligne · aucune modification en attente':'Aucune modification locale en attente';};
+ const action=(label,ico,fn)=>h('button',{type:'button',class:'dedicated-settings-action',onclick:fn},icon(ico),h('span',{},label),icon('chevron-right'));
+ ctx.main.replaceChildren(h('section',{class:'dedicated-content settings-content'},
+  h('div',{class:'dedicated-summary'},h('h2',{},'Synchronisation'),status),
+  h('div',{class:'dedicated-section-heading'},h('h2',{},'Application')),
+  h('div',{class:'dedicated-settings-group'},action('Actualiser l’application','refresh',e=>refreshApp(e.currentTarget))),
+  h('div',{class:'dedicated-section-heading'},h('h2',{},'Données')),
+  h('div',{class:'dedicated-settings-group'},action('Données supprimées','history',()=>showRecovery(panel))),panel,
+  h('p',{class:'settings-version'},'Version 228')));
+ ctx.onData(draw);draw();
 }

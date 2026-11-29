@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=227';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=227';
+import * as db from '../../core/db.js?v=228';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=228';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -109,7 +109,7 @@ export function render(ctx,param){
         h('button',{class:'notes-folder-open',style:f.data.color?{color:f.data.color}:null,onclick:()=>{selectedFolderId=f.id;draw();}},icon(f.data.icon||'folder'),h('span',{},f.data.title)),
         h('button',{class:'notes-folder-edit','aria-label':'Modifier '+f.data.title,onclick:()=>editFolder(f)},icon('dots')))));
     const visible=(selectedFolderId==='all'?notes:notes.filter(n=>hasFolder(n,selectedFolderId))).sort(sortUpdated);
-    body.replaceChildren(strip,...(visible.length?visible.map(noteRow):[empty('Aucune note','Touche + pour créer une note.')]));
+    body.replaceChildren(h('div',{class:'dedicated-section-heading'},h('h2',{},'Dossiers'),h('button',{type:'button',class:'dedicated-text-action',onclick:()=>editFolder(null,f=>{selectedFolderId=f.id;draw();})},icon('plus'),'Ajouter')),strip,h('div',{class:'dedicated-section-heading'},h('h2',{},selectedFolderId==='all'?'Toutes les notes':folders.find(f=>f.id===selectedFolderId)?.data.title||'Notes'),h('span',{},String(visible.length))),...(visible.length?visible.map(noteRow):[empty('Aucune note','Touche + pour créer une note.')]));
   }
   ctx.onData(draw);draw();
 }

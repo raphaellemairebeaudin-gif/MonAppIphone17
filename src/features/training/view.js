@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=227';
-import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=227';
+import * as db from '../../core/db.js?v=228';
+import { h, icon, sheet, field, row, empty, today, fmtDate, longDate, toast, num, plur, errMsg, haptic } from '../../core/ui.js?v=228';
 
 export const meta = { label: 'Entraînements', icon: 'barbell' };
 
@@ -51,7 +51,7 @@ export function render(ctx) {
   ctx.setActions([]);
   ctx.setFab(addMenu);
 
-  const body = h('div');
+  const body = h('div',{class:'dedicated-content training-content'});
   ctx.main.append(body);
 
   function draw() {
@@ -68,7 +68,7 @@ export function render(ctx) {
         .sort((a,b) => a.data.date.localeCompare(b.data.date));
       const historyList = allWorkouts.filter(isCompleted)
         .sort((a,b) => (b.data.date || '').localeCompare(a.data.date || ''));
-      const sections = [];
+      const sections = [h('section',{class:'dedicated-summary'},h('h2',{},'Mon entraînement'),h('div',{class:'dedicated-metrics'},...[[upcoming.length,'À faire'],[historyList.length,'Terminés'],[todayRoutine?.exercises?.length||0,'Exercices aujourd’hui']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))) )];
 
       if (activePlan) {
         sections.push(h('div', { class: 'card row tap', onclick: weekPlanSheet },

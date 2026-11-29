@@ -1,7 +1,7 @@
-import * as db from '../../core/db.js?v=227';
-import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=227';
-import { balance } from './banks.js?v=227';
-import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=227';
+import * as db from '../../core/db.js?v=228';
+import { h, field, sheet, num, errMsg, fmtMoney, fmtDate } from '../../core/ui.js?v=228';
+import { balance } from './banks.js?v=228';
+import { investmentBalance, investmentEvents, investmentAccountSheet, investmentEventSheet } from './investments-salary.js?v=228';
 
 export const meta = { label: 'Budget', icon: 'wallet' };
 
@@ -474,14 +474,18 @@ function cardSheet(redraw, existing = null) {
   });
 }
 
-function openAddMenu() {
-  sheet('Nouvelle transaction', () => {
+export function openAddMenu() {
+  sheet('Nouvelle transaction', close => {
     let kind = 'pay';
     const amount = h('input', {
       type: 'text', inputmode: 'decimal', placeholder: '0,00',
       'aria-label': 'Montant en dollars'
     });
     const details = h('div', { class: 'budget-add-details' });
+    const date=h('input',{type:'date',value:new Date().toLocaleDateString('en-CA')});
+    const now=new Date();date.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    const note=h('input',{placeholder:'Facultatif'}),err=h('p',{class:'err',role:'alert'});
+    let busy=false;
     const accounts = () => db.all('bank_account');
     const selectAccounts = (items, placeholder) => {
       const select = h('select', { 'aria-label': placeholder },
@@ -513,7 +517,7 @@ function openAddMenu() {
         const investments = db.all('investment_account');
         details.replaceChildren(
           field('Placement', selectAccounts(investments, 'Choisir un placement')),
-          !investments.length && h('p', { class: 'budget-add-empty' }, 'Aucun placement')
+          h('p',{class:'hint'},'Dépôt enregistré dans le placement seulement. Aucun débit bancaire automatique.'),!investments.length && h('p', { class: 'budget-add-empty' }, 'Aucun placement')
         );
       }
     };
@@ -543,10 +547,28 @@ function openAddMenu() {
     );
     drawDetails();
     return h('div', { class: 'budget-add-form' },
-      field('Montant', amount),
-      choices,
-      details,
-      h('button', { type: 'button', class: 'btn primary budget-add-confirm', onclick: () => {} }, 'Confirmer')
+      field('Montant', amount),field('Date',date),choices,details,field('Description',note),err,
+      h('button', {type:'button',class:'btn primary budget-add-confirm',onclick:async e=>{
+        if(busy)return;const button=e.currentTarget;err.textContent='';
+        const raw=amount.value.trim().replace(',','.'),value=Number(raw);
+        if(!/^\d+(?:\.\d{1,2})?$/.test(raw)||!Number.isFinite(value)||value<=0||!date.value){err.textContent='Entre une date et un montant positif valide.';return;}
+        const ids=[...details.querySelectorAll('select')].map(s=>s.value),a=db.get(ids[0]),b=db.get(ids[1]);
+        const base={date:date.value,amount:value,note:note.value.trim()};
+        busy=true;button.disabled=true;
+        try{
+          if(kind==='credit_payment'){
+            if(a?.kind!=='bank_account'||a.data.type!=='checking'||b?.kind!=='bank_account'||b.data.type!=='credit')throw Error('Choisis les deux comptes.');
+            await db.add('bank_transfer',{...base,fromId:a.id,toId:b.id});
+          }else if(kind==='investment'){
+            if(a?.kind!=='investment_account')throw Error('Choisis un placement.');
+            await db.add('investment_event',{...base,accountId:a.id,type:'deposit'});
+          }else{
+            if(a?.kind!=='bank_account'||!['checking','credit'].includes(a.data.type)||(kind==='pay'&&a.data.type!=='checking'))throw Error('Choisis un compte valide.');
+            await db.add('bank_event',{...base,accountId:a.id,type:kind==='pay'||a.data.type==='credit'?'increase':'decrease'});
+          }
+          close();
+        }catch(error){err.textContent=errMsg(error);}finally{busy=false;button.disabled=false;}
+      }},'Confirmer')
     );
   });
 }

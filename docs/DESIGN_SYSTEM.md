@@ -48,3 +48,6 @@ Raccourcis indépendants de la surface principale, sur les widgets de 2 ou 4 col
 
 ## Personnalisation et galerie — v227
 Sélection explicite des tailles 1/2/4 depuis le contrôle de redimensionnement et la galerie. Recherche insensible aux accents, filtre par catégorie, aperçu par taille, ajout à la première place libre, modification de taille des widgets déjà présents sans doublon. Retrait via le mode édition. Les filtres restent dans le scroller natif existant; le catalogue est redessiné uniquement si son contenu change. Aucun changement de données métier.
+
+## Pages dédiées — v228
+Entraînement : résumé et hiérarchie des sections. Notes : création de dossier visible, compte de résultats, zones tactiles. Suppléments : résumé, recherche et protection du retrait d'une unité. Budget : confirmation fonctionnelle, validation, mouvements selon le modèle existant (paie/dépense/crédit/virement/dépôt de placement), raccourci accueil. Un dépôt de placement n'ajuste pas automatiquement un compte bancaire. Réglages : groupes, version et état des modifications locales. Éditeur de notes et schéma de données conservés. Validation réelle sur appareil et écritures de test à effectuer.
