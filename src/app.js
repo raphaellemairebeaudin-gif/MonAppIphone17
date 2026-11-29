@@ -1,9 +1,9 @@
-import * as db from './core/db.js?v=229';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=229';
-import * as home from './features/home/view.js?v=229';
+import * as db from './core/db.js?v=230';
+import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=230';
+import * as home from './features/home/view.js?v=230';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=229'),notes:()=>import('./features/notes/view.js?v=229'),budget:()=>import('./features/budget/view.js?v=229'),supp:()=>import('./features/supplements/view.js?v=229'),settings:()=>import('./features/settings/view.js?v=229')};
+const loaders={train:()=>import('./features/training/view.js?v=230'),notes:()=>import('./features/notes/view.js?v=230'),budget:()=>import('./features/budget/view.js?v=230'),supp:()=>import('./features/supplements/view.js?v=230'),settings:()=>import('./features/settings/view.js?v=230')};
 const metadata={home:home.meta,train:{label:'Entraînement',icon:'barbell'},notes:{label:'Notes',icon:'notes'},budget:{label:'Budget',icon:'wallet'},supp:{label:'Suppléments',icon:'pill'}};
 let routeGeneration=0;
 const NAV = ['home', 'train', 'notes', 'budget', 'supp'];

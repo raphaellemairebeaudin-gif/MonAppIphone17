@@ -54,3 +54,6 @@ Entraînement : résumé et hiérarchie des sections. Notes : création de dossi
 
 ## Intégration finale — v229
 Contrôles automatisés : 200 configurations de grille à 17 widgets sans chevauchement, trois densités de contenu, syntaxe des modules, dépendances internes et ressources PWA. Corrections : aucune suppression automatique des séances planifiées passées, protection des notifications de sauvegarde contre les erreurs de rendu, galerie accessible depuis un accueil vide, nettoyage du déplacement, calcul des placements, installation du cache refusée si une ressource manque. Synchronisation manuelle dans Réglages. Restent à valider sur iPhone : démarrage connecté/hors ligne, clavier, gestes, sauvegardes réelles, récupération et mise à jour. Aucun test sur les données personnelles de production.
+
+## Refonte graphique v230
+Fond existant partagé par les quatre sections, palette sombre fumée, cartes et boutons cohérents, résumés avec icônes, champs et feuilles modales assortis. Éditeur de notes sur fond sombre uni pour préserver la lisibilité et les contraintes clavier. Aucun changement de données ni de navigation. Validation visuelle iPhone à effectuer.

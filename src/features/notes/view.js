@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=229';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=229';
+import * as db from '../../core/db.js?v=230';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=230';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 

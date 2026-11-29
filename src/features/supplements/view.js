@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=229';
-import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=229';
+import * as db from '../../core/db.js?v=230';
+import { h, icon, seg, sheet, field, row, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=230';
 
 export const meta = { label: 'Suppléments', icon: 'pill' };
 
@@ -9,8 +9,8 @@ let filter = 'all';
 const isLow = (s) => num(s.remaining) <= num(s.low);
 
 export function render(ctx) {
-  const body = h('div',{class:'dedicated-content'});
-  const summary=h('section',{class:'dedicated-summary'});
+  const body = h('div',{class:'dedicated-content supplement-content'});
+  const summary=h('section',{class:'dedicated-summary feature-hero'});
   const search=h('input',{type:'search',class:'search',placeholder:'Rechercher un supplément','aria-label':'Rechercher un supplément',oninput:()=>draw()});
   const tabs = seg([['all', 'Tous'], ['like', 'Aimés'], ['dislike', 'Moins aimés'], ['low', 'À racheter']], filter, (v) => { filter = v; draw(); });
   ctx.main.append(summary,search,tabs,body);
@@ -19,7 +19,7 @@ export function render(ctx) {
   function draw() {
     const all = db.all('supp');
     ctx.setHead(meta.label, all.length + ' produit' + (all.length > 1 ? 's' : ''));
-    summary.replaceChildren(h('h2',{},'Mon inventaire'),h('div',{class:'dedicated-metrics'},...[[all.length,'Produits'],[all.filter(s=>isLow(s.data)).length,'À racheter'],[all.filter(s=>s.data.rating==='like').length,'Aimés']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))));
+    summary.replaceChildren(h('div',{class:'feature-hero-label'},icon('pill'),h('h2',{},'Mon inventaire')),h('div',{class:'dedicated-metrics'},...[[all.length,'Produits'],[all.filter(s=>isLow(s.data)).length,'À racheter'],[all.filter(s=>s.data.rating==='like').length,'Aimés']].map(([v,l])=>h('div',{},h('strong',{},String(v)),h('span',{},l)))));
     const list = all.filter(s=>String(s.data.name||'').toLowerCase().includes(search.value.trim().toLowerCase()))
       .filter((s) => filter === 'all' || (filter === 'low' ? isLow(s.data) : s.data.rating === filter))
       .sort((a, b) => a.data.name.localeCompare(b.data.name, 'fr'));
