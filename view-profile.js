@@ -74,15 +74,18 @@ export function render(ctx) {
     const panel = gallery.querySelector('.home-gallery-panel');
     let touch = null, offset = 0, height = 0, frame = 0, wheelTimer, momentum = 0;
     const stopMomentum=()=>{if(momentum)cancelAnimationFrame(momentum);momentum=0;};
-    const minHeight = () => Math.min(maxHeight(),gallery.clientHeight*.58);
-    const maxHeight = () => gallery.clientHeight - (parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);
+    let min=0,max=0,viewport=0,paintedHeight=-1,paintedOffset=-1,pendingDelta=0;
+    const measure=()=>{viewport=gallery.clientHeight;max=viewport-(parseFloat(getComputedStyle(gallery.querySelector('.home-gallery-safe-probe')).height)||12);min=Math.min(max,viewport*.58);};
+    const minHeight=()=>min;
+    const maxHeight=()=>max;
     const paint = () => {
       frame=0;
       if(!gallery||!panel.isConnected)return;
-      panel.style.height=height+'px';
-      panel.style.transform='translateY('+offset+'px)';
+      if(height!==paintedHeight){panel.style.height=height+'px';paintedHeight=height;}
+      if(offset!==paintedOffset){panel.style.transform='translate3d(0,'+offset+'px,0)';paintedOffset=offset;}
     };
-    const schedule = () => {if(!frame)frame=requestAnimationFrame(paint);};
+    const schedule = () => {if(!frame)frame=requestAnimationFrame(()=>{frame=0;const delta=pendingDelta;pendingDelta=0;if(delta)move(delta);paint();});};
+    const enqueue=delta=>{pendingDelta+=delta;schedule();};
     const move = delta => {
       if(!gallery)return;
       if(delta>0){
@@ -97,14 +100,14 @@ export function render(ctx) {
         const shrink=Math.min(Math.max(0,height-minHeight()),down);
         height-=shrink;offset+=down-shrink;
       }
-      schedule();
     };
     const settle = (velocity=0,cancelled=false) => {
       if(!gallery||!panel.isConnected)return;
       if(frame){cancelAnimationFrame(frame);frame=0;}
+      if(pendingDelta){const d=pendingDelta;pendingDelta=0;move(d);}
       paint();
       const min=minHeight(),max=maxHeight();
-      if(!cancelled&&(offset>Math.min(140,gallery.clientHeight*.18)||(offset>35&&velocity<-.55))){closeGallery();return;}
+      if(!cancelled&&(offset>Math.min(140,viewport*.18)||(offset>35&&velocity<-.55))){closeGallery();return;}
       const projected=height+velocity*140;
       height=projected>(min+max)/2?max:min;
       if(panel.scrollTop>1)height=max;
@@ -130,7 +133,8 @@ export function render(ctx) {
     panel.addEventListener('touchstart',e=>{
       if(e.touches.length!==1)return;
       stopMomentum();
-      clearTimeout(wheelTimer);
+      clearTimeout(wheelTimer);wheelTimer=null;
+      measure();
       height=panel.getBoundingClientRect().height;
       const matrix=getComputedStyle(panel).transform;
       offset=matrix==='none'?0:Math.max(0,new DOMMatrixReadOnly(matrix).m42);
@@ -150,7 +154,7 @@ export function render(ctx) {
       const now=performance.now(),delta=touch.lastY-t.clientY;
       touch.velocity=.30*touch.velocity+.70*delta/Math.max(1,now-touch.at);
       touch.lastY=t.clientY;touch.at=now;
-      move(delta);
+      enqueue(delta);
     },{passive:false});
     const finish=e=>{
       if(!touch)return;
@@ -169,11 +173,12 @@ export function render(ctx) {
       if(!gallery)return;
       stopMomentum();
       e.preventDefault();
-      if(!wheelTimer){height=panel.getBoundingClientRect().height;panel.style.transition='none';}
-      move(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1));
+      if(!wheelTimer){measure();height=panel.getBoundingClientRect().height;panel.style.transition='none';}
+      enqueue(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1));
       clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelTimer=null;settle();},120);
     },{passive:false});
     document.body.append(gallery);
+    measure();height=min;
     refreshGallery();
     close.focus();
   }
