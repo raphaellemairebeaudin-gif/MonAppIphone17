@@ -109,10 +109,12 @@ document.addEventListener('touchstart', e => {
   if (!ui || e.touches.length !== 1 || gesture || gestureFinishTimer) return;
   if (current === 'settings' || document.querySelector('#app .home-dashboard')) return;
   if (document.querySelector('.sheet-wrap.open') ||
-      e.target.closest('.toolbar, .budget-cards-scroll, .budget-tabs, .notes-folder-strip, input[type=range]')) return;
+      e.target.closest('.toolbar, .budget-cards-scroll, .budget-tabs, .notes-folder-strip, .home-gallery-overlay, input[type=range]')) return;
   const t = e.touches[0];
   const menuOpen = document.body.classList.contains('menu-open');
   const note = isNoteEditor() && !menuOpen;
+  // Réserver les gestes de navigation au bord gauche, comme sur iOS.
+  if (!menuOpen && t.clientX > 28) return;
   // Une animation précédente ne doit jamais survivre à un nouveau geste.
   clearTimeout(gestureFinishTimer);
   gestureFinishTimer = null;
