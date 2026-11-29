@@ -186,3 +186,22 @@ export const exportAll = () => ({
   exporté_le: new Date().toISOString(),
   entrées: rows.map(({ kind, data, created_at, updated_at }) => ({ kind, data, created_at, updated_at })),
 });
+
+export async function listRecovery(){
+ const s=scope();assertScope(s);
+ const {data,error}=await sb.from('entry_recovery').select('archive_id,entry_id,kind,deleted_at').eq('user_id',s.uid).order('deleted_at',{ascending:false}).limit(100);
+ if(error)throw error;assertScope(s);return data;
+}
+export function restoreEntry(archiveId){
+ const s=scope();
+ return enqueue(async()=>{
+  assertScope(s);
+  if(offline()||pending.length)throw new Error('Synchronise tes sauvegardes avant de restaurer.');
+  const {data:a,error}=await sb.from('entry_recovery').select('*').eq('user_id',s.uid).eq('archive_id',archiveId).single();
+  if(error)throw error;assertScope(s);
+  if(a.kind==='profile')throw new Error('La restauration du profil nécessite une vérification manuelle.');
+  const {data:row,error:err}=await sb.from('entries').insert({id:a.entry_id,user_id:s.uid,kind:a.kind,data:a.data,created_at:a.created_at}).select().single();
+  if(err){if(err.code==='23505')throw new Error('Cette donnée existe déjà. Aucun écrasement effectué.');throw err;}
+  assertScope(s);rows=[...rows.filter(r=>r.id!==row.id),row];saveCache();emit();return row;
+ });
+}
