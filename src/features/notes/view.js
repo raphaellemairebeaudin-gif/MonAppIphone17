@@ -294,6 +294,7 @@ function editor(ctx, id) {
       return;
     }
     e.preventDefault();
+    if(isEmpty){removeListMarker(item);return;}
     const next = document.createElement('li');
     if (isCheck) {
       next.className = 'check-item';
@@ -418,7 +419,7 @@ function editor(ctx, id) {
     rememberSelection(); sync(); scheduleCaretHint();
   };
   const replaceEmptyListItem = (item, kind) => {
-    if (!item || item.textContent.trim()) return false;
+    if (!item) return false;
     const parent = item.parentElement;
     if (!parent || !['OL', 'UL'].includes(parent.tagName)) return false;
     const wasCheckbox = parent.classList.contains('check-list') || !!item.querySelector(':scope > input[type="checkbox"]');
@@ -439,16 +440,21 @@ function editor(ctx, id) {
       const check = document.createElement('input');
       check.type = 'checkbox'; check.contentEditable = 'false';
       next.append(check, document.createTextNode(' '));
-    } else next.append(document.createElement('br'));
+    }
+    const selectionBefore=window.getSelection();
+    const marker=document.createComment('list-cursor');
+    if(selectionBefore?.rangeCount && item.contains(selectionBefore.anchorNode)){const pos=selectionBefore.getRangeAt(0).cloneRange();pos.collapse(true);pos.insertNode(marker);}
+    for(const child of [...item.childNodes]){if(child.nodeType===1&&child.matches('input[type="checkbox"]'))continue;next.append(child);}
+    if(!next.childNodes.length)next.append(document.createElement('br'));
     newList.append(next);
     parent.after(newList);
     item.remove();
     if (!parent.children.length) parent.remove();
     const selection = window.getSelection();
     const range = document.createRange();
-    range.selectNodeContents(next); range.collapse(false);
+    if(marker.parentNode){range.setStartBefore(marker);range.collapse(true);marker.remove();}else{range.selectNodeContents(next);range.collapse(false);}
     selection.removeAllRanges(); selection.addRange(range);
-    rememberSelection(); sync();
+    rememberSelection(); sync();scheduleCaretHint();
     return true;
   };
   const toggleList = (kind) => {
@@ -506,6 +512,7 @@ function editor(ctx, id) {
     const check = document.createElement('input'); check.type = 'checkbox'; check.contentEditable = 'false';
     li.append(check, document.createTextNode(' '));
     const list = document.createElement('ul'); list.className = 'check-list'; list.append(li);
+    if(!selection?.rangeCount || !editable.contains(selection.anchorNode))return;
     const range = selection.getRangeAt(0);
     const element = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
     const block = element.closest('p, div, h2, h3, h4, blockquote');
@@ -620,7 +627,7 @@ function editor(ctx, id) {
       onpointerdown: (e) => { rememberSelection(); e.preventDefault(); },
       onmousedown: (e) => e.preventDefault(),
       onclick: () => applyTextSize(tag),
-    }, 'TEXT')));
+    }, h('span',{},label),h('small',{},size))));
   const positionSizeMenu = () => {
     if (sizeMenu.hidden || !toolbar.isConnected) return;
     const headingButton = toolButtons.get('heading');
@@ -645,15 +652,21 @@ function editor(ctx, id) {
       requestAnimationFrame(positionSizeMenu);
     }
   };
+  const toggleBlock = tag => {
+    const node=window.getSelection()?.anchorNode;
+    const el=node?.nodeType===1?node:node?.parentElement;
+    format('formatBlock',el?.closest(tag)&&editable.contains(el.closest(tag))?'div':tag);
+  };
   const tools = [
-    ['heading', 'Titre', toggleHeading],
+    ['heading', 'Taille du texte', toggleHeading],
+    ['bold', 'Gras', () => format('bold')],
+    ['italic', 'Italique', () => format('italic')],
+    ['underline', 'Souligné', () => format('underline')],
     ['checkbox', 'Case à cocher', insertCheckbox],
     ['list', 'Liste à puces', () => toggleList('UL')],
     ['list-numbers', 'Liste numérotée', () => toggleList('OL')],
-    ['bold', 'Gras', () => format('bold')],
-    ['italic', 'Italique', () => format('italic')],
-    ['quote', 'Citation', () => format('formatBlock', 'blockquote')],
-    ['code', 'Code', () => format('formatBlock', 'pre')],
+    ['quote', 'Citation', () => toggleBlock('blockquote')],
+    ['code', 'Code', () => toggleBlock('pre')],
     ['minus', 'Séparateur', () => format('insertHorizontalRule')],
   ];
   const toolButtons = new Map();
@@ -681,6 +694,7 @@ function editor(ctx, id) {
       'list-numbers': !!item && list?.tagName === 'OL',
       bold: hasSelectedText ? selectedStyleActive('bold', selection) : (hintFormat.bold ?? document.queryCommandState('bold')),
       italic: hasSelectedText ? selectedStyleActive('italic', selection) : (hintFormat.italic ?? document.queryCommandState('italic')),
+      underline: hasSelectedText ? selectedStyleActive('underline', selection) : (hintFormat.underline ?? document.queryCommandState('underline')),
       quote: block?.tagName === 'BLOCKQUOTE',
       code: block?.tagName === 'PRE',
       minus: false,
@@ -703,7 +717,7 @@ function editor(ctx, id) {
       type: 'button', 'aria-label': label, 'aria-pressed': 'false',
       onpointerdown: (e) => { rememberSelection(); e.preventDefault(); },
       onmousedown: (e) => e.preventDefault(),
-      onclick: () => { fn(); requestAnimationFrame(updateToolStates); },
+      onclick: () => { if(ic!=='heading')closeSizeMenu();fn(); requestAnimationFrame(updateToolStates); },
     }, icon(ic));
     toolButtons.set(ic, button);
     return button;
