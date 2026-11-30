@@ -180,3 +180,12 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .supp-product-card .supp-stars button{flex:1;min-width:0;padding:0;font-size:clamp(16px,5vw,22px);min-height:44px;touch-action:manipulation;}
 .supp-product-card .supp-low{font-size:11px;}
 .supp-decrement{border:0;background:none;color:var(--sec);min-height:28px;padding:0 12px;font-size:12px;}
+
+/* v248 compact square supplement cards */
+.supp-product-card{height:136px;min-height:136px;grid-template-rows:minmax(0,1fr);align-items:center;}
+.supp-product-card .supp-image-button{aspect-ratio:1;max-height:100%;align-self:center;overflow:hidden;}
+.supp-product-card .supp-picture{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-height:100%;box-sizing:border-box;}
+.supp-product-card .supp-placeholder{display:grid;}
+.supp-product-card .supp-card-info{min-height:0;max-height:100%;align-self:center;}
+.supp-product-card .supp-note-preview{-webkit-line-clamp:3;line-clamp:3;max-height:4.05em;flex-shrink:0;}
+.supp-product-card .supp-card-right{max-height:100%;overflow:hidden;}

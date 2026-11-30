@@ -21,13 +21,10 @@ export function render(ctx){
  h('button',{type:'button',class:'supp-image-button','aria-label':'Modifier '+d.name,onclick:()=>suppSheet(s)},picture(d.photo)),
  h('div',{class:'supp-card-info'},h('button',{type:'button',class:'supp-name',onclick:()=>suppSheet(s)},d.name),
  d.notes?h('p',{class:'supp-note-preview',onclick:()=>suppSheet(s)},d.notes):null),
- h('div',{class:'supp-card-right'},h('div',{class:low?'supp-quantity warn':'supp-quantity'},h('strong',{class:'supp-quantity-number'},String(num(d.remaining))),h('span',{class:'supp-quantity-unit'},(d.unit||'')+' restant'+(num(d.remaining)>1?'s':''))),
+ h('div',{class:'supp-card-right'},h('div',{class:low?'supp-quantity warn':'supp-quantity'},h('strong',{class:'supp-quantity-number'},String(num(d.remaining)))),
  low?h('span',{class:'supp-low'},'À racheter'):null,
- rating(d,n=>change(s.id,()=>({stars:n}))),
- h('button',{type:'button',class:'supp-decrement','aria-label':'Retirer une unité',onclick:()=>change(s.id,v=>({remaining:Math.max(0,num(v.remaining)-1)}))},'−1')));}));}
- function fitNotes(){for(const card of body.querySelectorAll('.supp-product-card')){const note=card.querySelector('.supp-note-preview');if(!note)continue;const info=card.querySelector('.supp-card-info'),name=card.querySelector('.supp-name');const line=parseFloat(getComputedStyle(note).lineHeight)||18;const gap=parseFloat(getComputedStyle(info).rowGap)||5;const lines=Math.max(1,Math.floor((info.clientHeight-name.offsetHeight-gap)/line));note.style.webkitLineClamp=String(lines);note.style.maxHeight=lines*line+'px';}}
- const observer=new ResizeObserver(fitNotes);observer.observe(body);ctx.onLeave(()=>observer.disconnect());
- ctx.onData(()=>{draw();fitNotes();});draw();fitNotes();
+ rating(d,n=>change(s.id,()=>({stars:n})))));}));}
+ ctx.onData(draw);draw();
 }
 function suppSheet(existing){
  const d=existing?{...existing.data}:{name:'',remaining:'',unit:'capsules',notes:'',stars:0};
