@@ -189,3 +189,5 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .supp-product-card .supp-card-info{min-height:0;max-height:100%;align-self:center;}
 .supp-product-card .supp-note-preview{-webkit-line-clamp:3;line-clamp:3;max-height:4.05em;flex-shrink:0;}
 .supp-product-card .supp-card-right{max-height:100%;overflow:hidden;}
+
+.supp-product-card .supp-picture:not(.supp-placeholder),.supp-photo-preview img.supp-picture{background:transparent;object-fit:contain;}
