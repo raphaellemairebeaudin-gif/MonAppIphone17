@@ -211,3 +211,9 @@ body.note-editor-layout #app .topbar{background:transparent;}
  #app[data-route=home] .today-content h2{margin-top:3px;}
  #app[data-route=home] .today-row{min-height:52px;padding-block:6px;}
 }
+
+/* Align the Gym add menu close control with Settings. */
+body:has(#app[data-route="train"]) .sheet[aria-label="Ajouter"] .sheet-head{justify-content:flex-start;gap:12px;}
+body:has(#app[data-route="train"]) .sheet[aria-label="Ajouter"] .sheet-head .icon-btn{order:-1;width:50px;height:50px;font-size:28px;}
+#app[data-route="settings"] .topbar .bar > .icon-btn:first-child{width:50px;height:50px;font-size:28px;}
+#app[data-route="settings"] .topbar .bar > .icon-btn:first-child .ti{font-size:28px;}
