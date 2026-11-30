@@ -42,12 +42,36 @@ async function cutout(file){
     const candidate=Math.atan(slope);
     if(error<width*.025&&Math.abs(candidate)>=Math.PI/180&&Math.abs(candidate)<=12*Math.PI/180)angle=candidate;
    }
+   // Mild horizontal keystone correction from reliable silhouette edges.
+   // A cylindrical container's actual yaw cannot be inferred from its outline.
    const w=x1-x0+1,h=y1-y0+1;
+   let keystone=0;
+   if(rows.length>height*.35&&x0>1&&x1<cv.width-2&&y0>1&&y1<cv.height-2){
+    const samples=[];
+    for(let y=Math.ceil(y0+h*.28);y<y0+h*.72;y++){
+     let l=cv.width,r=-1;for(let x=x0;x<=x1;x++)if(data[(y*cv.width+x)*4+3]>160){l=Math.min(l,x);r=Math.max(r,x);}
+     if(r-l>w*.65)samples.push([(y-y0)/h,(r-l)/w]);
+    }
+    if(samples.length>h*.35){
+     const mt=samples.reduce((s,p)=>s+p[0],0)/samples.length,mv=samples.reduce((s,p)=>s+p[1],0)/samples.length;
+     const den=samples.reduce((s,p)=>s+(p[0]-mt)**2,0);
+     const slope=den?samples.reduce((s,p)=>s+(p[0]-mt)*(p[1]-mv),0)/den:0;
+     const error=Math.sqrt(samples.reduce((s,p)=>s+(p[1]-mv-slope*(p[0]-mt))**2,0)/samples.length);
+     if(error<.012&&Math.abs(slope)>.035&&Math.abs(slope)<.14)keystone=slope;
+    }
+   }
+   const corrected=document.createElement('canvas');corrected.width=w;corrected.height=h;
+   const cg=corrected.getContext('2d');cg.imageSmoothingQuality='high';
+   for(let y=0;y<h;y++){
+    const factor=1/(1+keystone*(y/Math.max(1,h-1)-.5));
+    const dw=w*factor*.93;
+    cg.drawImage(cv,x0,y0+y,w,1,(w-dw)/2,y,dw,1);
+   }
    for(const size of [384,256,192,128]){
     const out=document.createElement('canvas');out.width=out.height=size;
     const rw=Math.abs(w*Math.cos(angle))+Math.abs(h*Math.sin(angle)),rh=Math.abs(h*Math.cos(angle))+Math.abs(w*Math.sin(angle));
     const scale=size*.92/Math.max(rw,rh),dw=w*scale,dh=h*scale;
-    const og=out.getContext('2d');og.imageSmoothingQuality='high';og.translate(size/2,size/2);og.rotate(angle);og.drawImage(cv,x0,y0,w,h,-dw/2,-dh/2,dw,dh);
+    const og=out.getContext('2d');og.imageSmoothingQuality='high';og.translate(size/2,size/2);og.rotate(angle);og.drawImage(keystone?corrected:cv,keystone?0:x0,keystone?0:y0,w,h,-dw/2,-dh/2,dw,dh);
     for(const mime of ['image/webp','image/png']){
      const src=out.toDataURL(mime,.85);if(validPhoto(src)&&!src.startsWith('data:image/jpeg'))return {src,detached:true};
     }
