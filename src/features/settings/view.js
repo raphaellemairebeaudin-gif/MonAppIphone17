@@ -15,7 +15,7 @@ async function refreshApp(button) {
     const match=html.match(/src\/app\.js\?v=(\d+)/);
     if(!match)throw new Error('Version distante non reconnue');
     const version=Number(match[1]);
-    if(version<259)throw new Error('Publication en cours. Réessaie dans un instant.');
+    if(version<260)throw new Error('Publication en cours. Réessaie dans un instant.');
     button.textContent='Redémarrage…';
     const next=new URL('./index.html',location.href);
     next.searchParams.set('_refresh',Date.now().toString());
@@ -58,6 +58,6 @@ export function render(ctx){
   h('div',{class:'dedicated-settings-group'},action('Actualiser l’application','refresh',e=>refreshApp(e.currentTarget))),
   h('div',{class:'dedicated-section-heading'},h('h2',{},'Données')),
   h('div',{class:'dedicated-settings-group'},action('Données supprimées','history',()=>showRecovery(panel))),panel,
-  h('p',{class:'settings-version'},'Version 259')));
+  h('p',{class:'settings-version'},'Version 260')));
  ctx.onData(draw);draw();
 }

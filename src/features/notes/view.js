@@ -38,7 +38,7 @@ const noteRow = n => {
   const first = raw.startsWith(RICH) ? (new DOMParser().parseFromString(raw.slice(RICH.length), 'text/html').body.textContent || '') : (raw.split('\n').find(l => l.trim()) || '');
   return row(n.data.title || 'Sans titre', first.replace(PREFIX_RE, '').slice(0,80) || (n.data.collage?.length ? n.data.collage.length+' photo(s) · Collage' : '') || fmtDate(n.updated_at.slice(0,10)),
     n.data.pinned ? h('span', {class:'pos'},icon('pin')) : null,
-    () => { location.hash = '#/notes/' + n.id; });
+    () => { window.appNavigate('#/notes/' + n.id); });
 };
 
 function editFolder(existing = null, onCreated = null) {
@@ -84,7 +84,7 @@ function editFolder(existing = null, onCreated = null) {
             await db.update(n.id,{...n.data,folderIds:ids,folderId:ids[0]||null,categoryId:null});
           }
           for(const c of db.all('note_category').filter(c=>c.data.folderId===existing.id)) await db.remove(c.id);
-          await db.remove(existing.id);close();location.hash='#/notes';
+          await db.remove(existing.id);close();window.appNavigate('#/notes');
         }catch(e){toast(errMsg(e));}
       }},'Supprimer') : null));
   });
@@ -98,7 +98,7 @@ export function render(ctx,param){
   const body=h('div',{class:'notes-organizer'});
   const search=h('input',{class:'search',type:'search',placeholder:'Rechercher dans les notes',value:query,oninput:()=>{query=search.value;draw();}});
   ctx.main.append(search,body);
-  const newNote=fid=>{location.hash='#/notes/new~'+(fid||'')+'~';};
+  const newNote=fid=>{window.appNavigate('#/notes/new~'+(fid||'')+'~');};
   ctx.setFab(()=>newNote(selectedFolderId==='all'?null:selectedFolderId));
   function draw(){
     const folders=db.all('note_folder').sort((a,b)=>a.created_at.localeCompare(b.created_at));
@@ -169,7 +169,7 @@ function editor(ctx, id) {
   const isNew=id==='new'||id.startsWith('new~');
   const [,newFolderId='']=id.split('~');
   let record = isNew ? null : db.get(id);
-  if (!isNew && !record) { location.hash = '#/notes'; return; }
+  if (!isNew && !record) { window.appNavigate('#/notes'); return; }
   const data = record ? { title: '', body: '', pinned: false, ...record.data } : { title: '', body: '', pinned: false, folderId:newFolderId||null, folderIds:newFolderId?[newFolderId]:[], categoryId:null };
   const backTo = '#/notes';
   let timer = null;
@@ -861,7 +861,7 @@ function editor(ctx, id) {
         }},icon('pin'),data.pinned?'Désépingler':'Épingler'),
         record?h('button',{class:'notes-option-row danger',onclick:async()=>{
           if(!confirm('Supprimer cette note ?'))return;
-          try{deleted=true;clearTimeout(timer);await chain;const ids=noteFolders(data);await db.remove(record.id);for(const fid of ids)await pruneEmptyFolder(fid);close();location.hash=backTo;}
+          try{deleted=true;clearTimeout(timer);await chain;const ids=noteFolders(data);await db.remove(record.id);for(const fid of ids)await pruneEmptyFolder(fid);close();window.appNavigate(backTo);}
           catch(e){deleted=false;toast(errMsg(e));}
         }},icon('trash'),'Supprimer'):null));
     }},icon('dots'))]);

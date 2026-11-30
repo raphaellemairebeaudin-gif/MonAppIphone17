@@ -224,3 +224,6 @@ body.note-editor-layout #app .global-home-btn{display:none!important;}
 /* Keep note gestures inside the editor, without horizontal navigation. */
 body.note-editor-layout #app{overscroll-behavior-x:none;}
 .notes-folder-toggle .ti:last-child{margin-left:auto;}
+
+/* Prevent horizontal browser overscroll while preserving vertical and nested scrolling. */
+html,body,#app{overscroll-behavior-x:none;}

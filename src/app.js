@@ -1,9 +1,9 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=246';
+import * as home from './features/home/view.js?v=260';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=246'),notes:()=>import('./features/notes/view.js?v=259'),budget:()=>import('./features/budget/view.js?v=246'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=259')};
+const loaders={train:()=>import('./features/training/view.js?v=260'),notes:()=>import('./features/notes/view.js?v=260'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=260')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -104,7 +104,7 @@ function noteSwipePreview() {
 function buildShell() {
   const menuBtn = h('button', {
     class: 'icon-btn', type: 'button', 'aria-label': 'Accueil',
-    onclick: () => { location.hash = backHref || '#/home'; },
+    onclick: () => { window.appNavigate(backHref || '#/home'); },
   }, icon('home'));
   const actions = h('div', { class: 'actions' });
   const sub = h('p', { class: 'sub' });
@@ -112,7 +112,7 @@ function buildShell() {
   const head = h('div', { class: 'head' }, sub, title);
   const main = h('main');
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
-  const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';location.hash='#/settings';}},icon('settings'));
+  const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';window.appNavigate('#/settings');}},icon('settings'));
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
  ['home','calendar','Aujourd’hui'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
  ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
@@ -183,6 +183,16 @@ async function renderRoute({animate=false}={}) {
   }
 }
 
+window.appNavigate = (hash) => {
+  if (!hash || hash === location.hash) return;
+  history.replaceState(history.state, '', location.pathname + location.search + hash);
+  route();
+};
+document.addEventListener('click', e => {
+  const a=e.target.closest?.('a[href^="#/"]');
+  if(!a || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
+  e.preventDefault();window.appNavigate(a.getAttribute('href'));
+});
 function route() {
   if (!ui) return;
   const nextHash = location.hash;

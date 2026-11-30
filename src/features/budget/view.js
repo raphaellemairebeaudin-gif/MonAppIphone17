@@ -37,8 +37,8 @@ export function render(ctx, param) {
     }, ...cards.map(card =>
       h('div', { class: 'budget-bank-card', role: 'button', tabindex: '0',
         'aria-label': 'Voir les détails de ' + (card.data.name || 'la carte'),
-        onclick: () => { location.hash = '#/budget/card/' + encodeURIComponent(card.id); },
-        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = '#/budget/card/' + encodeURIComponent(card.id); } }
+        onclick: () => { window.appNavigate('#/budget/card/' + encodeURIComponent(card.id)); },
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.appNavigate('#/budget/card/' + encodeURIComponent(card.id)); } }
       },
         h('div', { class: 'budget-bank-card-top' },
           h('span', { class: 'budget-bank-card-type' },
@@ -95,10 +95,10 @@ export function render(ctx, param) {
             ...investments.map(item => h('div', {
               class: 'budget-bank-card', role: 'button', tabindex: '0',
               'aria-label': 'Voir les détails de ' + (item.data.name || 'ce placement'),
-              onclick: () => { location.hash = '#/budget/investment/' + encodeURIComponent(item.id); },
+              onclick: () => { window.appNavigate('#/budget/investment/' + encodeURIComponent(item.id)); },
               onkeydown: e => {
                 if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault(); location.hash = '#/budget/investment/' + encodeURIComponent(item.id);
+                  e.preventDefault(); window.appNavigate('#/budget/investment/' + encodeURIComponent(item.id));
                 }
               }
             },
@@ -133,7 +133,7 @@ function renderInvestmentDetail(ctx, id) {
   const root = h('div', { class: 'budget-detail' });
   const draw = () => {
     const item = db.get(id);
-    if (!item) { location.hash = '#/budget'; return; }
+    if (!item) { window.appNavigate('#/budget'); return; }
     const history = investmentEvents(id);
     let value = Number(item.data.openingBalance) || 0;
     const points = [{ date: item.created_at?.slice(0, 10) || history[0]?.data.date || '', value }];
@@ -320,7 +320,7 @@ function renderCardDetail(ctx, id) {
   const root = h('div', { class: 'budget-detail' });
   const draw = () => {
     const card = db.get(id);
-    if (!card) { location.hash = '#/budget'; return; }
+    if (!card) { window.appNavigate('#/budget'); return; }
     const credit = card.data.type === 'credit';
     const { history, points, amount } = historyData(card);
     const limit = Number(card.data.limit) || 0;
