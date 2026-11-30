@@ -1,10 +1,10 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=269';
+import * as home from './features/home/view.js?v=270';
 
-import * as tasks from './features/tasks/view.js?v=267';
+import * as tasks from './features/tasks/view.js?v=270';
 const views={home,tasks};
-const loaders={train:()=>import('./features/training/view.js?v=269'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=269')};
+const loaders={train:()=>import('./features/training/view.js?v=269'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=270')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -115,7 +115,7 @@ function buildShell() {
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
   const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';window.appNavigate('#/settings');}},icon('settings'));
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
- ['home','calendar','Aujourd’hui'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
+ ['home','calendar','Aujourd’hui'],['tasks','checklist','Tâches'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
  ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
   root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab, tabs);
 
