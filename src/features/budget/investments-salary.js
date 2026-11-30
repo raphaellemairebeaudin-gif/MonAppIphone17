@@ -1,6 +1,6 @@
 
-import * as db from '../../core/db.js?v=243';
-import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, toast, errMsg } from '../../core/ui.js?v=243';
+import * as db from '../../core/db.js?v=244';
+import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, toast, errMsg } from '../../core/ui.js?v=244';
 
 const FIRST_PAYDAY = '2026-12-01';
 
