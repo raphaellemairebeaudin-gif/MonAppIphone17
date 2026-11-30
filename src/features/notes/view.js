@@ -762,7 +762,7 @@ function editor(ctx, id) {
     lastViewportOffset = offset;
     const toolbarMargin = 0;
     const top = Math.max(0, (keyboardOpen ? visibleBottom : layoutHeight) - toolbarHeight - toolbarMargin);
-    const editorHeight = Math.max(0, (keyboardOpen ? height : layoutHeight) - toolbarHeight - toolbarMargin);
+    const editorHeight = Math.max(0, (keyboardOpen ? visibleBottom : layoutHeight) - toolbarHeight - toolbarMargin);
     document.body.style.setProperty('--note-editor-height', editorHeight + 'px');
     toolbar.style.bottom = 'auto';
     const nextTop = top + 'px';

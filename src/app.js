@@ -3,7 +3,7 @@ import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
 import * as home from './features/home/view.js?v=260';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=260'),notes:()=>import('./features/notes/view.js?v=262'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=262')};
+const loaders={train:()=>import('./features/training/view.js?v=260'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=263')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
