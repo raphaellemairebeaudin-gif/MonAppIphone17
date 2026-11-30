@@ -1,10 +1,20 @@
 import * as db from './core/db.js?v=246';
-import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
+import { h, icon, applyTheme, disposeSheets, sheet } from './core/ui.js?v=246';
 import * as home from './features/home/view.js?v=273';
 
 import * as tasks from './features/tasks/view.js?v=273';
-const views={home,tasks};
-const loaders={train:()=>import('./features/training/view.js?v=275'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=273')};
+const views={home,tasks,organisation:{render(ctx){
+ ctx.setHead('Organisation','');
+ const root=h('section',{class:'today-content integrated-page'});ctx.main.append(root);
+ const heading=(label,route)=>h('div',{class:'integrated-heading'},h('h2',{},label),h('a',{href:route},'Tout voir',icon('chevron-right')));
+ const draw=()=>{
+  const list=tasks.todayTasks(),notes=db.all('note').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,4);
+  root.replaceChildren(heading('Mes tâches','#/tasks'),h('div',{class:'today-list'},h('p',{class:'integrated-caption'},'Aujourd’hui'),...(list.length?list.map(t=>tasks.taskRow(t,{compact:true})):[h('p',{class:'integrated-caption'},'Tout est à jour')])),heading('Mes notes','#/notes/all'),h('div',{class:'integrated-notes'},...(notes.length?notes.map(n=>h('a',{class:'integrated-note',href:'#/notes/'+n.id},icon('notes'),h('strong',{},n.data.title||'Sans titre'),h('small',{},'Ouvrir la note'))):[h('p',{class:'integrated-caption'},'Aucune note')])));
+ };
+ ctx.setFab(()=>sheet('Ajouter',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{close();tasks.edit();}},icon('checklist'),'Nouvelle tâche'),h('button',{class:'notes-option-row',onclick:()=>{close();window.appNavigate('#/notes/new~~');}},icon('notes'),'Nouvelle note'),h('button',{class:'notes-option-row',onclick:async()=>{close();const m=await loaders.notes();m.quickFolder();}},icon('folder'),'Nouveau dossier'))));
+ ctx.onData(draw);draw();const timer=setInterval(draw,60000);ctx.onLeave(()=>clearInterval(timer));
+}}};
+const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=273')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -44,7 +54,7 @@ let session = null;
 let ui = null;
 let current = 'home';
 const groupFor=name=>['train','supp'].includes(name)?'gym':['tasks','notes'].includes(name)?'organisation':name;
-let lastSection={gym:'train',organisation:'tasks'};
+const lastSection={gym:'train',organisation:'organisation'};
 let backHref = null;
 let settingsReturn='#/home';
 let dataHandler = null;
@@ -119,14 +129,6 @@ function buildShell() {
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
  ['home','calendar','Aujourd’hui'],['gym','barbell','Gym'],['organisation','checklist','Organisation'],['budget','wallet','Budget']
  ].map(([id,ico,label])=>h('a',{href:'#/'+(lastSection[id]||id),'data-tab':id},icon(ico),h('span',{},label))));
-  const sectionTabs=h('nav',{class:'section-tabs',hidden:true,'aria-label':'Sections'});
-  head.append(sectionTabs);
-  function updateSections(){
-    const group=groupFor(current);
-    const items=group==='gym'?[['train','Entraînement'],['supp','Suppléments']]:group==='organisation'?[['tasks','Tâches'],['notes','Notes']]:[];
-    sectionTabs.hidden=!!backHref||!items.length;
-    sectionTabs.replaceChildren(...items.map(([id,label])=>h('a',{href:'#/'+id,...(id===current?{'aria-current':'page'}:{})},label)));
-  }
   root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab, tabs);
 
   const ctx = {
@@ -137,10 +139,10 @@ function buildShell() {
       title.textContent = t || '';
       sub.textContent = ['train','notes','supp'].includes(current) ? '' : (s || '');
       head.hidden = !t && !s;
-      backHref = opts.back || null;
+      backHref = opts.back || ({supp:'#/train',tasks:'#/organisation',notes:'#/organisation'}[current]) || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
       menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
-      homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref); updateSections();
+      homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },
@@ -171,7 +173,6 @@ async function renderRoute({animate=false}={}) {
   const target=current;
   root.dataset.route = current;
   const group=groupFor(current);
-  if(group==='gym'||group==='organisation')lastSection[group]=current;
   for(const tab of root.querySelectorAll('[data-tab]')){const id=tab.dataset.tab;tab.href='#/'+(lastSection[id]||id);if(id===group)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   ui.ctx.setHead('', '');
   ui.ctx.setActions([]);
@@ -249,7 +250,6 @@ db.onChange(() => {
 function start(s) {
   requestPortraitOrientation();
   session = s;
-  lastSection={gym:'train',organisation:'tasks'};
   db.useUser(s.user.id);
   buildShell();
   // Une nouvelle exécution JavaScript signifie un nouveau démarrage.

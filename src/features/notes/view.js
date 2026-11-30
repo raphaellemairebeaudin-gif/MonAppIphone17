@@ -1016,3 +1016,5 @@ function attachPhotos(editor,data,sync,getRange){
  editor.addEventListener('contextmenu',e=>{const im=e.target.closest('img.note-inline-photo');if(!im)return;e.preventDefault();if(points.size)return;sheet('Photo',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{const raw=prompt('Lien Internet (vide pour retirer)',im.dataset.photoLink||'');if(raw===null)return;const url=photoLink(raw);if(raw&&!url){toast('Lien invalide.');return;}if(url)im.dataset.photoLink=url;else delete im.dataset.photoLink;save();close();}},icon('link'),'Modifier le lien'),h('button',{class:'notes-option-row danger',onclick:()=>{if(confirm('Retirer cette photo ?')){im.remove();select(null);save();close();}}},'Supprimer')));});
  return input;
 }
+
+export function quickFolder(){editFolder();}

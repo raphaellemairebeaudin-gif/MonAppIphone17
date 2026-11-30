@@ -30,7 +30,8 @@ function addMenu() {
       icon('barbell'), 'Démarrer une séance'),
     h('button',{class:'notes-option-row',onclick:()=>{close();workoutSheet();}},icon('calendar'),'Planifier une séance'),
     h('button', { class: 'notes-option-row', onclick: () => { close(); weekPlanSheet(); } },
-      icon('calendar-repeat'), 'Nouveau plan d’entraînement')
+      icon('calendar-repeat'), 'Nouveau plan d’entraînement'),
+    h('button',{class:'notes-option-row',onclick:async()=>{close();const m=await import('../supplements/view.js?v=252');m.quickSupplement();}},icon('pill'),'Nouveau supplément')
   ));
 }
 
@@ -48,7 +49,7 @@ async function cleanupExpired() {
 }
 export function render(ctx,param) {
   if(param==='live'||param?.startsWith('live-'))return liveSession(ctx,param==='live'?null:param.slice(5));
-  ctx.setHead(meta.label, longDate());
+  ctx.setHead('Gym', longDate());
 
   ctx.setActions([]);
   ctx.setFab(addMenu);
@@ -169,6 +170,9 @@ export function render(ctx,param) {
         );
       }
 
+      const supps=db.all('supp').sort((a,b)=>Number(a.data.remaining||0)-Number(b.data.remaining||0));
+      const preview=h('section',{class:'integrated-supp'},h('div',{class:'integrated-heading'},h('h2',{},'Mes suppléments'),h('a',{href:'#/supp'},'Tout voir',icon('chevron-right'))),h('div',{class:'today-list'},...(supps.length?supps.slice(0,3).map(s=>h('a',{class:'integrated-supp-row',href:'#/supp'},icon('pill'),h('span',{class:'grow'},h('strong',{},s.data.name||'Supplément'),h('small',{},'Quantité restante')),h('strong',{class:'integrated-count'+(Number(s.data.remaining)<=10?' low':'')},String(s.data.remaining??0)))):[h('a',{class:'integrated-supp-row',href:'#/supp'},icon('pill'),'Gérer mes suppléments',icon('chevron-right'))])));
+      sections.splice(Math.min(2,sections.length),0,preview);
       body.replaceChildren(...sections);
     } catch (err) {
       body.replaceChildren(
