@@ -43,6 +43,8 @@ if ('serviceWorker' in navigator) {
 let session = null;
 let ui = null;
 let current = 'home';
+const groupFor=name=>['train','supp'].includes(name)?'gym':['tasks','notes'].includes(name)?'organisation':name;
+let lastSection={gym:'train',organisation:'tasks'};
 let backHref = null;
 let settingsReturn='#/home';
 let dataHandler = null;
@@ -115,8 +117,16 @@ function buildShell() {
   const fab = h('button', { class: 'fab', type: 'button', 'aria-label': 'Ajouter' }, icon('plus'));
   const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';window.appNavigate('#/settings');}},icon('settings'));
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
- ['home','calendar','Aujourd’hui'],['tasks','checklist','Tâches'],['train','barbell','Gym'],['notes','notes','Notes'],['budget','wallet','Budget'],['supp','pill','Suppléments']
- ].map(([id,ico,label])=>h('a',{href:'#/'+id,'data-tab':id},icon(ico),h('span',{},label))));
+ ['home','calendar','Aujourd’hui'],['gym','barbell','Gym'],['organisation','checklist','Organisation'],['budget','wallet','Budget']
+ ].map(([id,ico,label])=>h('a',{href:'#/'+(lastSection[id]||id),'data-tab':id},icon(ico),h('span',{},label))));
+  const sectionTabs=h('nav',{class:'section-tabs',hidden:true,'aria-label':'Sections'});
+  head.append(sectionTabs);
+  function updateSections(){
+    const group=groupFor(current);
+    const items=group==='gym'?[['train','Entraînement'],['supp','Suppléments']]:group==='organisation'?[['tasks','Tâches'],['notes','Notes']]:[];
+    sectionTabs.hidden=!!backHref||!items.length;
+    sectionTabs.replaceChildren(...items.map(([id,label])=>h('a',{href:'#/'+id,...(id===current?{'aria-current':'page'}:{})},label)));
+  }
   root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab, tabs);
 
   const ctx = {
@@ -130,7 +140,7 @@ function buildShell() {
       backHref = opts.back || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
       menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
-      homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
+      homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref); updateSections();
     },
     setActions(list) { actions.replaceChildren(...(list || []).filter(Boolean)); },
     setFab(fn) { fab.style.display = fn ? 'flex' : 'none'; fab.onclick = fn || null; },
@@ -160,7 +170,9 @@ async function renderRoute({animate=false}={}) {
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
   root.dataset.route = current;
-  for(const tab of root.querySelectorAll('[data-tab]')){if(tab.dataset.tab===current)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
+  const group=groupFor(current);
+  if(group==='gym'||group==='organisation')lastSection[group]=current;
+  for(const tab of root.querySelectorAll('[data-tab]')){const id=tab.dataset.tab;tab.href='#/'+(lastSection[id]||id);if(id===group)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   ui.ctx.setHead('', '');
   ui.ctx.setActions([]);
   ui.ctx.setFab(null);
@@ -237,6 +249,7 @@ db.onChange(() => {
 function start(s) {
   requestPortraitOrientation();
   session = s;
+  lastSection={gym:'train',organisation:'tasks'};
   db.useUser(s.user.id);
   buildShell();
   // Une nouvelle exécution JavaScript signifie un nouveau démarrage.

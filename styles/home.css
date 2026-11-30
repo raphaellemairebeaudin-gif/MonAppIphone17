@@ -266,3 +266,11 @@ body.note-editor-layout:has(.note-keyboard-toolbar.keyboard-visible:not([hidden]
 #app[data-route=home] .today-task-group{align-items:flex-start;cursor:default}.today-task-group>.today-icon{margin-top:3px}.today-task-body{min-width:0}.today-task-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:none;color:var(--text);text-align:left;padding:0;min-height:22px}.today-task-title>.ti{color:var(--sec);font-size:17px}.today-task-empty{display:block;text-align:left;border:0;background:none;padding:2px 0 0;color:var(--sec);font-size:13px}.today-task-items .task-row{padding:0;gap:4px;min-height:44px;border:0}.today-task-items .task-check{min-width:34px;min-height:44px;font-size:21px;padding:0}.today-task-items .task-info strong{font-size:14px;font-weight:450;white-space:normal;overflow-wrap:anywhere}.today-task-items .task-info small{font-size:12px}.today-task-items .task-completed .task-info strong{text-decoration:line-through;color:var(--sec)}
 
 .today-task-title,.today-task-empty{cursor:default}.task-check:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Navigation groupée : chaque section conserve sa propre route. */
+#app .section-tabs[hidden]{display:none!important;}
+#app .section-tabs{display:flex;gap:3px;margin-top:14px;padding:3px;border-radius:11px;background:var(--line);}
+#app .section-tabs a{flex:1;min-width:0;text-align:center;padding:9px 4px;border-radius:8px;text-decoration:none;color:var(--sec);font-size:13px;font-weight:600;line-height:1.25;}
+#app .section-tabs a[aria-current=page]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px #0002;}
+#app .app-tabs a{font-size:11px;}
+body.note-editor-layout #app .section-tabs{display:none!important;}
