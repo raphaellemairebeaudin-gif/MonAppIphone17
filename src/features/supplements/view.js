@@ -27,11 +27,27 @@ async function cutout(file){
    let x0=cv.width,y0=cv.height,x1=-1,y1=-1,count=0;
    for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(data[(y*cv.width+x)*4+3]>48){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);count++;}
    if(count<cv.width*cv.height*.015||count>cv.width*cv.height*.98)throw Error('Détourage incertain');
+   // Estimate the container axis from the central silhouette, not the label.
+   const rows=[],height=y1-y0+1,width=x1-x0+1;
+   for(let y=Math.ceil(y0+height*.22);y<=y0+height*.78;y++){
+    let l=cv.width,r=-1;for(let x=x0;x<=x1;x++)if(data[(y*cv.width+x)*4+3]>160){l=Math.min(l,x);r=Math.max(r,x);}
+    if(r-l>width*.45)rows.push([y,(l+r)/2]);
+   }
+   let angle=0;
+   if(rows.length>height*.35&&height>width*1.05&&x0>1&&x1<cv.width-2&&y0>1&&y1<cv.height-2){
+    const my=rows.reduce((s,p)=>s+p[0],0)/rows.length,mx=rows.reduce((s,p)=>s+p[1],0)/rows.length;
+    const den=rows.reduce((s,p)=>s+(p[0]-my)**2,0);
+    const slope=den?rows.reduce((s,p)=>s+(p[0]-my)*(p[1]-mx),0)/den:0;
+    const error=Math.sqrt(rows.reduce((s,p)=>s+(p[1]-mx-slope*(p[0]-my))**2,0)/rows.length);
+    const candidate=Math.atan(slope);
+    if(error<width*.025&&Math.abs(candidate)>=Math.PI/180&&Math.abs(candidate)<=12*Math.PI/180)angle=candidate;
+   }
    const w=x1-x0+1,h=y1-y0+1;
    for(const size of [384,256,192,128]){
     const out=document.createElement('canvas');out.width=out.height=size;
-    const scale=size*.92/Math.max(w,h),dw=w*scale,dh=h*scale;
-    out.getContext('2d').drawImage(cv,x0,y0,w,h,(size-dw)/2,(size-dh)/2,dw,dh);
+    const rw=Math.abs(w*Math.cos(angle))+Math.abs(h*Math.sin(angle)),rh=Math.abs(h*Math.cos(angle))+Math.abs(w*Math.sin(angle));
+    const scale=size*.92/Math.max(rw,rh),dw=w*scale,dh=h*scale;
+    const og=out.getContext('2d');og.imageSmoothingQuality='high';og.translate(size/2,size/2);og.rotate(angle);og.drawImage(cv,x0,y0,w,h,-dw/2,-dh/2,dw,dh);
     for(const mime of ['image/webp','image/png']){
      const src=out.toDataURL(mime,.85);if(validPhoto(src)&&!src.startsWith('data:image/jpeg'))return {src,detached:true};
     }
