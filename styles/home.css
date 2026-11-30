@@ -212,7 +212,6 @@ body.note-editor-layout #app .topbar{background:transparent;}
  #app[data-route=home] .today-row{min-height:52px;padding-block:6px;}
 }
 
-/* Align the Gym add menu close control with Settings. */
-body:has(#app[data-route="train"]) .sheet[aria-label="Ajouter"] .sheet-head .icon-btn{width:50px;height:50px;font-size:28px;}
+/* Larger Settings close control. */
 #app[data-route="settings"] .topbar .bar > .icon-btn:first-child{width:50px;height:50px;font-size:28px;}
 #app[data-route="settings"] .topbar .bar > .icon-btn:first-child .ti{font-size:28px;}
