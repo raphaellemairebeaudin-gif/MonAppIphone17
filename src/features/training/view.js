@@ -53,7 +53,6 @@ export function render(ctx,param) {
   ctx.setActions([]);
   ctx.setFab(addMenu);
   let showHistory=false;
-  ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Modifier le plan',onclick:weekPlanSheet},icon('calendar-repeat'))]);
 
   const body = h('div',{class:'dedicated-content training-content'});
   ctx.main.append(body);
