@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=244';
-import { h, icon, sheet, field, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=244';
+import * as db from '../../core/db.js?v=245';
+import { h, icon, sheet, field, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=245';
 export const meta={label:'Suppléments',icon:'pill'};
 const UNITS=['capsules','portions','comprimés','gélules','sachets','g','kg','ml','gummies'];
 const stars=d=>Math.max(0,Math.min(5,Number(d.stars??(d.rating==='like'?5:d.rating==='dislike'?2:0))||0));
@@ -20,9 +20,11 @@ export function render(ctx){
  return h('article',{class:'supp-product-card'},
  h('button',{type:'button',class:'supp-image-button','aria-label':'Modifier '+d.name,onclick:()=>suppSheet(s)},picture(d.photo)),
  h('div',{class:'supp-card-info'},h('button',{type:'button',class:'supp-name',onclick:()=>suppSheet(s)},d.name),
- h('span',{class:low?'supp-quantity warn':'supp-quantity'},num(d.remaining)+' '+(d.unit||'')+' restant'+(num(d.remaining)>1?'s':'')),
+ d.notes?h('p',{class:'supp-note-preview',onclick:()=>suppSheet(s)},d.notes):null,
+ h('div',{class:'supp-card-actions'},h('button',{type:'button',class:'pill','aria-label':'Retirer une unité',onclick:()=>change(s.id,v=>({remaining:Math.max(0,num(v.remaining)-1)}))},'−1'),
+ h('div',{class:'supp-card-right'},h('span',{class:low?'supp-quantity warn':'supp-quantity'},num(d.remaining)+' '+(d.unit||'')+' restant'+(num(d.remaining)>1?'s':'')),
  low?h('span',{class:'supp-low'},icon('alert-circle'),'À racheter'):null,
- h('div',{class:'supp-card-actions'},h('button',{type:'button',class:'pill','aria-label':'Retirer une unité',onclick:()=>change(s.id,v=>({remaining:Math.max(0,num(v.remaining)-1)}))},'−1'),rating(d,n=>change(s.id,()=>({stars:n}))))));}));}
+ rating(d,n=>change(s.id,()=>({stars:n})))))));}));}
  ctx.onData(draw);draw();
 }
 function suppSheet(existing){

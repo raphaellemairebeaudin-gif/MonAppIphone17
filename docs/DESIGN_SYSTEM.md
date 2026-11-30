@@ -90,3 +90,6 @@ Pas de plafond numérique de photos; commandes visibles uniquement sur la sélec
 
 ## v244
 Inventaire suppléments vertical avec photos importées, étoiles 0–5, seuil fixe 10, alertes visuelles accueil et inventaire. Anciennes évaluations conservées (aimé=5, moins aimé=2, neutre=0 en affichage). Pas de notification push.
+
+## v245
+Cartes suppléments : aperçu note deux lignes, quantité alignée à droite au-dessus des étoiles, actions conservées.

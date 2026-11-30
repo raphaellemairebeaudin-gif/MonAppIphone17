@@ -151,3 +151,8 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .supp-stars button.rated{color:#dba629;}
 .supp-photo-preview{display:flex;justify-content:center;margin-bottom:12px;}
 .supp-photo-preview .supp-picture{width:120px;height:140px;}
+
+.supp-note-preview{margin:0;color:var(--sec);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+.supp-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;margin-left:auto;text-align:right;}
+.supp-card-actions{align-items:flex-end;}
+.supp-card-right .supp-quantity{font-weight:600;}
