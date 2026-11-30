@@ -1,10 +1,10 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=272';
+import * as home from './features/home/view.js?v=273';
 
-import * as tasks from './features/tasks/view.js?v=272';
+import * as tasks from './features/tasks/view.js?v=273';
 const views={home,tasks};
-const loaders={train:()=>import('./features/training/view.js?v=269'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=272')};
+const loaders={train:()=>import('./features/training/view.js?v=269'),notes:()=>import('./features/notes/view.js?v=263'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=273')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -228,6 +228,7 @@ function route() {
   }
 }
 
+window.addEventListener('task-optimistic-change',()=>{if(ui&&dataHandler)dataHandler();});
 db.onChange(() => {
   if (!ui) return;
   if (dataHandler) dataHandler();
