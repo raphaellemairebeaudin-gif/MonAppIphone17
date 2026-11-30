@@ -191,3 +191,23 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .supp-product-card .supp-card-right{max-height:100%;overflow:hidden;}
 
 .supp-product-card .supp-picture:not(.supp-placeholder),.supp-photo-preview img.supp-picture{background:transparent;object-fit:contain;}
+
+/* v253 — compact Today layout; keep natural overflow on smaller screens */
+#app .topbar{background:transparent;}
+body.note-editor-layout #app .topbar{background:transparent;}
+#app .topbar .bar{height:50px;min-height:50px;}
+#app .topbar .global-home-btn{width:50px;height:50px;font-size:29px;}
+#app .topbar .global-home-btn .ti{font-size:29px;}
+#app[data-route=home].has-tabs > main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));}
+#app[data-route=home] > .head{padding-top:2px;padding-bottom:12px;}
+#app[data-route=home] .today-content{gap:7px;}
+#app[data-route=home] .today-content h2{margin-top:5px;font-size:19px;line-height:1.25;}
+#app[data-route=home] .today-row{min-height:56px;padding:8px 12px;gap:10px;}
+#app[data-route=home] .today-icon{width:34px;height:34px;font-size:20px;}
+#app[data-route=home] .today-row small{margin-top:2px;}
+@media(max-height:740px){
+ #app[data-route=home] > .head{padding-bottom:8px;}
+ #app[data-route=home] .today-content{gap:5px;}
+ #app[data-route=home] .today-content h2{margin-top:3px;}
+ #app[data-route=home] .today-row{min-height:52px;padding-block:6px;}
+}
