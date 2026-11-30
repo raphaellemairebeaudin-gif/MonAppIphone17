@@ -218,3 +218,5 @@ body.note-editor-layout #app .topbar{background:transparent;}
 
 /* Hide empty header subtitles without reserving vertical space. */
 #app .head .sub:empty,#notes-swipe-preview .head .sub:empty{display:none;}
+
+body.note-editor-layout #app .global-home-btn{display:none!important;}

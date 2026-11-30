@@ -58,17 +58,20 @@ function editFolder(existing = null, onCreated = null) {
         onclick:()=>{chosenColor=c.value;drawColors();}},
         c.value?null:icon('letter-a'))));
     drawColors();
+    let createdFolder=null, savingFolder=false;
     const save = async () => {
+      if(savingFolder)return;
       const name=title.value.trim();
       if(!name){toast('Entre un nom de dossier.');return;}
+      savingFolder=true;
       try {
         if(existing) await db.update(existing.id,{...existing.data,title:name,icon:chosen,color:chosenColor});
         else {
-          const created = await db.add('note_folder',{title:name,icon:chosen,color:chosenColor});
-          if (onCreated) await onCreated(created);
+          createdFolder ||= await db.add('note_folder',{title:name,icon:chosen,color:chosenColor});
+          if (onCreated) await onCreated(createdFolder);
         }
         close();
-      }catch(e){toast(errMsg(e));}
+      }catch(e){toast(errMsg(e));}finally{savingFolder=false;}
     };
     return h('div',{},field('Nom',title),h('p',{class:'notes-picker-label'},'Icône du dossier'),choices,
       h('p',{class:'notes-picker-label'},'Couleur de l’icône et du nom'),colors,
@@ -320,7 +323,7 @@ function editor(ctx, id) {
   }
   async function persist() {
     if (deleted) return;
-    if (!record && !data.title.trim() && !editable.textContent.trim() && !data.collage?.length && !editable.querySelector('img')) { status.textContent = ''; return; }
+    if (!record && !data.title.trim() && !editable.textContent.trim() && !data.collage?.length && !editable.querySelector('img') && !noteFolders(data).length) { status.textContent = ''; return; }
     try {
       if (record) record = await db.update(record.id, { ...data });
       else {
@@ -823,7 +826,7 @@ function editor(ctx, id) {
   async function addToFolder(folderId,close){
     const ids=[...new Set([...noteFolders(data),folderId])];
     data.folderIds=ids;data.folderId=ids[0]||null;data.categoryId=null;
-    changed();await flush();close();toast('Note ajoutée au dossier.');
+    changed();await flush();if(!record || !noteFolders(record.data).includes(folderId) || !status.hidden)throw Error('La note n’a pas été enregistrée. Réessaie.');close();toast('Note ajoutée au dossier.');
   }
   async function removeFromFolder(folderId,close){
     const ids=noteFolders(data).filter(id=>id!==folderId);
@@ -851,16 +854,16 @@ function editor(ctx, id) {
   function openFolderMenu(){
     sheet('Ajouter au dossier',close=>h('div',{class:'notes-options'},
       h('button',{class:'notes-option-row',onclick:()=>{close();editFolder(null,async created=>{await addToFolder(created.id,()=>{});});}},
-        icon('folder-plus'),'Ajouter nouveau dossier'),
-      ...db.all('note_folder').filter(f=>noteFolders(data).includes(f.id)).map(f=>
-        h('button',{class:'notes-option-row',onclick:()=>{close();openFolderOptions(f);}},
-          icon(f.data.icon||'folder'),h('span',{style:f.data.color?{color:f.data.color}:null},f.data.title)))));
+        icon('folder-plus'),'Créer un nouveau dossier'),
+      ...db.all('note_folder').sort((a,b)=>String(a.data.title).localeCompare(String(b.data.title),'fr')).map(f=>
+        h('button',{class:'notes-option-row',onclick:async e=>{const b=e.currentTarget;if(b.disabled)return;if(noteFolders(data).includes(f.id)){close();openFolderOptions(f);return;}b.disabled=true;try{await addToFolder(f.id,close);}catch(err){toast(errMsg(err));}finally{b.disabled=false;}}},
+          icon(f.data.icon||'folder'),h('span',{style:f.data.color?{color:f.data.color}:null},f.data.title),noteFolders(data).includes(f.id)?icon('check'):icon('chevron-right')))));
   }
   function drawActions(){
     if(!titleIn.isConnected)return;
     ctx.setActions([h('button',{class:'icon-btn',type:'button','aria-label':'Ajouter des photos',onclick:()=>photoInput.click()},icon('photo')),h('button',{class:'icon-btn',type:'button','aria-label':'Options de la note',onclick:()=>{
       sheet('Options de la note',close=>h('div',{class:'notes-options'},
-        h('button',{class:'notes-option-row',onclick:()=>{close();if(noteFolders(data).length)openFolderMenu();else editFolder(null,async created=>{await addToFolder(created.id,()=>{});});}},
+        h('button',{class:'notes-option-row',onclick:()=>{close();openFolderMenu();}},
           icon('folder-plus'),'Ajouter au dossier'),
         h('button',{class:'notes-option-row',onclick:()=>{
           data.pinned=!data.pinned;changed();flush();drawActions();close();
