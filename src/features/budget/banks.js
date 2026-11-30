@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=245';
-import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, errMsg } from '../../core/ui.js?v=245';
+import * as db from '../../core/db.js?v=246';
+import { h, icon, sheet, field, row, fmtMoney, fmtDate, num, today, errMsg } from '../../core/ui.js?v=246';
 
 const accounts=()=>db.all('bank_account');
 const transfers=()=>db.all('bank_transfer');

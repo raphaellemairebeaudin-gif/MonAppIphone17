@@ -1,6 +1,6 @@
-import { h, icon } from '../../core/ui.js?v=245';
-import { widgets } from './widgets.js?v=245';
-import { widgetFace } from './widget-face.js?v=245';
+import { h, icon } from '../../core/ui.js?v=246';
+import { widgets } from './widgets.js?v=246';
+import { widgetFace } from './widget-face.js?v=246';
 
 export function createWidgetGallery({selected,toggleWidget,getTrigger,getLayout}) {
   let size=2, category='all', query='', signature='';

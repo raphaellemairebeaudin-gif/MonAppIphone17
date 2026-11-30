@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=245';
-import { h, icon, sheet, field, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=245';
+import * as db from '../../core/db.js?v=246';
+import { h, icon, sheet, field, empty, num, toast, errMsg, haptic } from '../../core/ui.js?v=246';
 export const meta={label:'Suppléments',icon:'pill'};
 const UNITS=['capsules','portions','comprimés','gélules','sachets','g','kg','ml','gummies'];
 const stars=d=>Math.max(0,Math.min(5,Number(d.stars??(d.rating==='like'?5:d.rating==='dislike'?2:0))||0));
@@ -22,10 +22,12 @@ export function render(ctx){
  h('div',{class:'supp-card-info'},h('button',{type:'button',class:'supp-name',onclick:()=>suppSheet(s)},d.name),
  d.notes?h('p',{class:'supp-note-preview',onclick:()=>suppSheet(s)},d.notes):null,
  h('div',{class:'supp-card-actions'},h('button',{type:'button',class:'pill','aria-label':'Retirer une unité',onclick:()=>change(s.id,v=>({remaining:Math.max(0,num(v.remaining)-1)}))},'−1'),
- h('div',{class:'supp-card-right'},h('span',{class:low?'supp-quantity warn':'supp-quantity'},num(d.remaining)+' '+(d.unit||'')+' restant'+(num(d.remaining)>1?'s':'')),
+ h('div',{class:'supp-card-right'},h('div',{class:low?'supp-quantity warn':'supp-quantity'},h('strong',{class:'supp-quantity-number'},String(num(d.remaining))),h('span',{class:'supp-quantity-unit'},(d.unit||'')+' restant'+(num(d.remaining)>1?'s':''))),
  low?h('span',{class:'supp-low'},icon('alert-circle'),'À racheter'):null,
  rating(d,n=>change(s.id,()=>({stars:n})))))));}));}
- ctx.onData(draw);draw();
+ function fitNotes(){for(const card of body.querySelectorAll('.supp-product-card')){const note=card.querySelector('.supp-note-preview');if(!note)continue;const info=card.querySelector('.supp-card-info'),name=card.querySelector('.supp-name'),actions=card.querySelector('.supp-card-actions');const line=parseFloat(getComputedStyle(note).lineHeight)||18;const gap=parseFloat(getComputedStyle(info).rowGap)||5;const available=info.clientHeight-name.offsetHeight-actions.offsetHeight-gap*2;const lines=Math.max(1,Math.floor(available/line));note.style.webkitLineClamp=String(lines);note.style.maxHeight=lines*line+'px';}}
+ const observer=new ResizeObserver(fitNotes);observer.observe(body);ctx.onLeave(()=>observer.disconnect());
+ ctx.onData(()=>{draw();fitNotes();});draw();fitNotes();
 }
 function suppSheet(existing){
  const d=existing?{...existing.data}:{name:'',remaining:'',unit:'capsules',notes:'',stars:0};

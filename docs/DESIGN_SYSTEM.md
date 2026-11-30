@@ -93,3 +93,6 @@ Inventaire suppléments vertical avec photos importées, étoiles 0–5, seuil f
 
 ## v245
 Cartes suppléments : aperçu note deux lignes, quantité alignée à droite au-dessus des étoiles, actions conservées.
+
+## v246
+Quantité mise en avant (36px), unité secondaire, aperçu de note ajusté à la hauteur disponible par ResizeObserver.
