@@ -81,3 +81,6 @@ Neutralisation du focus texte lors des interactions avec les photos, sans bloque
 
 ## v241
 Commandes photo superposées, non sérialisées; suppression confirmée, lien HTTP(S) facultatif enregistré sur l'image, ouverture externe via target=_blank (comportement dépendant d'iOS). Validation syntaxique.
+
+## v242
+Ordre des calques photo et commandes apparié : chaque image recouvre les commandes des images inférieures. Ordre DOM conservé à la sauvegarde.

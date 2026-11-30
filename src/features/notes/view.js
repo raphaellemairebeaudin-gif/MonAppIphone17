@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=241';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=241';
+import * as db from '../../core/db.js?v=242';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=242';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -954,7 +954,8 @@ function attachPhotos(editor,data,sync,getRange){
    im.addEventListener('load',extent);
   }
   const url=photoLink(im.dataset.photoLink),link=tools.querySelector('a');link.hidden=!url;if(url)link.href=url;else link.removeAttribute('href');
-  tools.style.left=im.offsetLeft+'px';tools.style.top=im.offsetTop+'px';tools.style.width=im.offsetWidth+'px';tools.style.height=im.offsetHeight+'px';tools.style.zIndex=im===selected?'5':'4';
+  tools.style.left=im.offsetLeft+'px';tools.style.top=im.offsetTop+'px';tools.style.width=im.offsetWidth+'px';tools.style.height=im.offsetHeight+'px';// Each photo owns two consecutive stacking levels; the next photo covers both.
+  const level=10+current.indexOf(im)*2;im.style.zIndex=String(level);tools.style.zIndex=String(level+1);
   }
  }
  function extent(){let bottom=240;for(const im of images())if(im.hasAttribute('data-photo-y'))bottom=Math.max(bottom,Number(im.dataset.photoY)+im.offsetHeight+32);editor.style.minHeight=bottom+'px';updateControls();}
@@ -987,7 +988,7 @@ function attachPhotos(editor,data,sync,getRange){
   if(points.size&&im!==selected)return;e.preventDefault();e.stopPropagation();
   if(document.activeElement===editor)editor.blur();
   window.getSelection()?.removeAllRanges();
-  if(!points.size){select(im);editor.append(im);}
+  if(!points.size){editor.append(im);select(im);}
   points.set(e.pointerId,{x:e.clientX,y:e.clientY});editor.setPointerCapture(e.pointerId);baseline();
  });
  editor.addEventListener('pointermove',e=>{

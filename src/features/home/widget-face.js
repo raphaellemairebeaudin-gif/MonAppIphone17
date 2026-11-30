@@ -1,4 +1,4 @@
-import { h, icon } from '../../core/ui.js?v=241';
+import { h, icon } from '../../core/ui.js?v=242';
 
 export function widgetContent(w,values,width){
  const pairs=w.wide?values:[values];

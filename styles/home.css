@@ -128,3 +128,5 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .rich-editor .photo-tools .photo-delete{top:0;left:0;background:#d92d35;color:white;}
 .rich-editor .photo-tools .photo-link{bottom:0;right:0;background:#fff;color:#0066cc;}
 .rich-editor .photo-tools a[hidden]{display:none!important;}
+
+.rich-editor .photo-tools{overflow:hidden;border-radius:8px;}
