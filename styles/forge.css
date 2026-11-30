@@ -1,0 +1,58 @@
+/* FORGED — shared visual language, no changes to data or editing logic. */
+:root{
+ --bg:#e5e2db;--card:#f5f2eb;--text:#20201e;--sec:#55554f;--line:#b9b5aa;
+ --accent:#41433e;--fab:#343731;--fabtext:#fff;--on:#d6d3ca;--warn:#805300;--danger:#a51f28;
+ --ds-control-surface:#dedbd2;--ds-card-radius:5px;--ds-sheet-radius:12px;--ds-field-radius:5px;--ds-button-radius:5px;
+ --ds-surface:var(--card);--ds-border:var(--line);--ds-muted:var(--sec);
+ --forge-title:"Avenir Next Condensed","Arial Narrow",Impact,sans-serif;
+ --forge-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888888' filter='url(%23n)' opacity='.13' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ --forge-cracks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='.7' opacity='.16'%3E%3Cpath d='M400 0l-48 34-17 27-36 12-13 35-41 20-17 52M352 34l-43-9-21-25M335 61l27 24 38 4M299 73l-34-10-24-32-35-13M286 108l24 20 9 52M245 128l-44-7-34 19-31 40M0 115l49-13 22-29 41-6 23-38 48-29M71 73l-15-35L20 0M112 67l37 20 20 34'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme=dark]{--bg:#0b0c0c;--card:#171919;--text:#f0eee7;--sec:#b0b2ac;--line:#393d3b;--accent:#e1dfd5;--fab:#d9d6ca;--fabtext:#111311;--on:#303431;--warn:#e5bd63;--danger:#ff7775;--ds-control-surface:#202423;color-scheme:dark}
+body:has(#app[data-route=train]),body:has(#app[data-route=supp]){--accent:#a72b32;--fab:#a72b32;--fabtext:#fff}
+body:has(#app[data-route=organisation]),body:has(#app[data-route=tasks]),body:has(#app[data-route=notes]){--accent:#346b35;--fab:#346b35;--fabtext:#fff}
+body:has(#app[data-route=budget]){--accent:#795a17;--fab:#795a17;--fabtext:#fff}
+:root[data-theme=dark] body:has(#app[data-route=train]),:root[data-theme=dark] body:has(#app[data-route=supp]){--accent:#ff7772;--fab:#b82e37;--fabtext:#fff}
+:root[data-theme=dark] body:has(#app[data-route=organisation]),:root[data-theme=dark] body:has(#app[data-route=tasks]),:root[data-theme=dark] body:has(#app[data-route=notes]){--accent:#a3e58b;--fab:#a3e58b;--fabtext:#111b10}
+:root[data-theme=dark] body:has(#app[data-route=budget]){--accent:#e5c36f;--fab:#e5c36f;--fabtext:#201a0d}
+body,#app{background-color:var(--bg);color:var(--text)}
+#app{background-image:var(--forge-grain)}
+#app .topbar{background:var(--bg);border-bottom:1px solid var(--line)}
+#app .head{position:relative;padding-top:18px;padding-bottom:20px;background-image:var(--forge-cracks);background-position:right center;background-size:cover}
+#app .head:not([hidden])::after{content:"";display:block;width:54px;height:3px;margin-top:12px;background:var(--accent);transform:skewX(-30deg)}
+#app .head h1{font-family:var(--forge-title);font-size:clamp(32px,9vw,46px);font-weight:900;text-transform:uppercase;letter-spacing:1.5px;line-height:1.02}
+#app .head .sub{letter-spacing:1px;text-transform:uppercase;font-size:11px}
+#app :is(.today-content h2,.dedicated-section-heading h2,.integrated-heading h2,.feature-hero-label h2),.sheet-head h2{font-family:var(--forge-title);font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+#app :is(.card,.dedicated-summary,.budget-overview-hero,.budget-overview-metric,.budget-detail-panel,.budget-detail-summary,.budget-detail-history,.group,.tile,.dedicated-settings-group,.today-list,.native-list,.muscle-panel,.integrated-note,.supp-card,.budget-bank-card,.notes-folder-tile){border:1px solid var(--line);border-radius:6px;background-color:var(--card);box-shadow:0 3px 10px #0002}
+#app :is(.dedicated-summary,.budget-overview-hero,.muscle-panel){background-image:var(--forge-grain),linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--accent) 10%,transparent));border-top:2px solid var(--accent)}
+#app :is(.dedicated-metrics strong,.integrated-count,.budget-bank-card-amount){font-family:var(--forge-title);font-weight:800;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+#app .dedicated-metrics>div{border-left:2px solid var(--line);padding-left:9px}
+#app .today-icon{background:var(--ds-control-surface);color:var(--accent);border-radius:5px}
+#app .app-tabs{background:var(--card);border-top:1px solid var(--line);gap:4px;padding-top:7px}
+#app .app-tabs a{position:relative;min-height:52px;font-size:10px;letter-spacing:.15px;font-weight:650}
+#app .app-tabs a[aria-current=page]{background:var(--ds-control-surface);border-radius:4px;color:var(--accent)}
+#app .app-tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:2px;background:var(--accent)}
+#app.has-tabs>.fab,#app>.fab{border-radius:7px;background:var(--fab);color:var(--fabtext);border:1px solid var(--accent);box-shadow:0 5px 16px #0005}
+#app .btn,.sheet .btn{border-radius:5px;min-height:46px;font-weight:700;letter-spacing:.25px}
+#app .btn.primary,.sheet .btn.primary{background:var(--fab);color:var(--fabtext)}
+#app :is(input,select,textarea):not([type=checkbox]):not([type=radio]),.sheet :is(input,select,textarea):not([type=checkbox]):not([type=radio]){border-radius:5px;border:1px solid var(--line);background-color:var(--card);color:var(--text);font-size:16px}
+#app :is(input,select,textarea):focus-visible,.sheet :is(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.sheet{background-color:var(--bg);background-image:var(--forge-grain);border-top:2px solid var(--accent);border-radius:12px 12px 0 0}
+.sheet-head{border-bottom:1px solid var(--line)}
+.sheet .notes-option-row{min-height:54px;padding:12px 10px}
+.sheet .notes-option-row .ti{color:var(--accent)}
+#app .task-check{min-width:44px;min-height:44px}
+#app .integrated-note{border-left:2px solid var(--accent)}
+#app .integrated-count.low{color:var(--danger)}
+#app .seg{border-radius:5px}
+#app .seg .on{border-radius:3px}
+body.note-editor-layout #app{background-image:none}
+body.note-editor-layout #app .note-title{border:0;background:transparent;font-size:28px}
+body.note-editor-layout #app .topbar{border:0}
+body.note-editor-layout #app .head::after{display:none}
+#app .login{background:var(--card);border:1px solid var(--line);border-radius:6px}
+#launch-screen{background:var(--bg)!important;color:var(--text)!important}
+#launch-screen .launch-symbol{color:var(--accent)!important}
+#launch-screen .launch-rule{background:var(--accent)!important}
+@media(prefers-reduced-motion:reduce){#app *, .sheet *{scroll-behavior:auto!important}}

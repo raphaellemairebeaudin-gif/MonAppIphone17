@@ -16,7 +16,8 @@
 <script>
 (function () {
   try {
-    var t = localStorage.getItem('theme') || 'auto';
+    if (!localStorage.getItem('forge-theme-initialized')) { localStorage.setItem('theme','dark'); localStorage.setItem('forge-theme-initialized','1'); }
+    var t = localStorage.getItem('theme') || 'dark';
     var d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = d ? 'dark' : 'light';
   } catch (e) { document.documentElement.dataset.theme = 'dark'; }
@@ -40,6 +41,7 @@
 <link rel="stylesheet" href="styles/tokens.css?v=273">
 <link rel="stylesheet" href="styles/base.css?v=273">
 <link rel="stylesheet" href="styles/home.css?v=276">
+<link rel="stylesheet" href="styles/forge.css?v=277">
 </head>
 <body>
 <div id="launch-screen" role="status" aria-live="polite"><div class="launch-inner"><div class="launch-spinner" role="img" aria-label="Chargement de l’application"></div></div></div>
@@ -91,6 +93,6 @@
 })();
 </script>
 <div id="toast" role="status"></div>
-<script type="module" src="src/app.js?v=276"></script>
+<script type="module" src="src/app.js?v=277"></script>
 </body>
 </html>

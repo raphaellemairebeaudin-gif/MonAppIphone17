@@ -1,6 +1,6 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets, sheet } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=273';
+import * as home from './features/home/view.js?v=277';
 
 import * as tasks from './features/tasks/view.js?v=273';
 const views={home,tasks,organisation:{render(ctx){
