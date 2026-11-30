@@ -1,5 +1,5 @@
-import * as db from '../../core/db.js?v=242';
-import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=242';
+import * as db from '../../core/db.js?v=243';
+import { h, icon, row, empty, fmtDate, toast, errMsg, sheet, field } from '../../core/ui.js?v=243';
 
 export const meta = { label: 'Notes', icon: 'notes' };
 
@@ -241,7 +241,7 @@ function editor(ctx, id) {
   const hintFormat = { bold: null, italic: null, underline: null };
   const scheduleCaretHint = () => {};
   const resetHintFormat = () => { hintFormat.bold = null; hintFormat.italic = null; hintFormat.underline = null; };
-  const toolbar = h('div', { class: 'toolbar note-keyboard-toolbar' });
+  const toolbar = h('div', { class: 'toolbar note-keyboard-toolbar', hidden: true });
   editable.addEventListener('change', (e) => {
     if (e.target.matches('input[type="checkbox"]')) {
       e.target.toggleAttribute('checked', e.target.checked);
@@ -726,6 +726,9 @@ function editor(ctx, id) {
   let lastViewportOffset = 0;
   const positionToolbar = () => {
     if (!toolbar.isConnected || document.hidden) return;
+    const show=document.activeElement===editable;
+    if(toolbar.hidden===show){toolbar.hidden=!show;toolbarHeight=0;}
+    if(!show)closeSizeMenu();
     const vp = window.visualViewport;
     const visibleBottom = vp ? vp.offsetTop + vp.height : window.innerHeight;
     const layoutHeight = screenHeightProbe.offsetHeight || document.documentElement.clientHeight || window.innerHeight;
@@ -734,13 +737,13 @@ function editor(ctx, id) {
       toolbar.classList.toggle('keyboard-visible', keyboardOpen);
       toolbarHeight = 0;
     }
-    if (!toolbarHeight) toolbarHeight = toolbar.offsetHeight;
+    if (!show) toolbarHeight=0;else if (!toolbarHeight) toolbarHeight = toolbar.offsetHeight;
     const height = vp?.height || window.innerHeight;
     const offset = vp?.offsetTop || 0;
     // Recalculer aussi après la fermeture du clavier, même si le viewport est inchangé.
     lastViewportHeight = height;
     lastViewportOffset = offset;
-    const toolbarMargin = keyboardOpen ? 0 : 25;
+    const toolbarMargin = !show||keyboardOpen ? 0 : 25;
     const top = Math.max(0, (keyboardOpen ? visibleBottom : layoutHeight) - toolbarHeight - toolbarMargin);
     const editorHeight = Math.max(0, (keyboardOpen ? height : layoutHeight) - toolbarHeight - toolbarMargin);
     document.body.style.setProperty('--note-editor-height', editorHeight + 'px');
@@ -955,7 +958,7 @@ function attachPhotos(editor,data,sync,getRange){
   }
   const url=photoLink(im.dataset.photoLink),link=tools.querySelector('a');link.hidden=!url;if(url)link.href=url;else link.removeAttribute('href');
   tools.style.left=im.offsetLeft+'px';tools.style.top=im.offsetTop+'px';tools.style.width=im.offsetWidth+'px';tools.style.height=im.offsetHeight+'px';// Each photo owns two consecutive stacking levels; the next photo covers both.
-  const level=10+current.indexOf(im)*2;im.style.zIndex=String(level);tools.style.zIndex=String(level+1);
+  const level=10+current.indexOf(im)*2;im.style.zIndex=String(level);tools.style.zIndex=String(level+1);tools.hidden=im!==selected;
   }
  }
  function extent(){let bottom=240;for(const im of images())if(im.hasAttribute('data-photo-y'))bottom=Math.max(bottom,Number(im.dataset.photoY)+im.offsetHeight+32);editor.style.minHeight=bottom+'px';updateControls();}
@@ -967,7 +970,6 @@ function attachPhotos(editor,data,sync,getRange){
  input.addEventListener('change',async()=>{
   if(busy)return;busy=true;
   try{for(const f of Array.from(input.files||[])){
-   if(images().length>=6){toast('Maximum de 6 photos par note.');break;}
    const p=await compressPhoto(f);if(!editor.isConnected)break;
    const rect=editor.getBoundingClientRect(),range=getRange(),caret=range?.getBoundingClientRect();
    const y=caret&&editor.contains(range.commonAncestorContainer)?Math.max(0,caret.top-rect.top):Math.max(0,Math.min(editor.clientHeight-80,100+images().length*32));
@@ -1002,7 +1004,8 @@ function attachPhotos(editor,data,sync,getRange){
  });
  function end(e){if(!points.delete(e.pointerId))return;if(points.size)baseline();else{gesture=null;save();}}
  for(const type of ['pointerup','pointercancel','lostpointercapture'])editor.addEventListener(type,end);
- editor.addEventListener('click',e=>{if(!e.target.closest('img.note-inline-photo,.photo-tools')&&!points.size)select(null);});
+ editor.addEventListener('pointerdown',e=>{if(!e.target.closest('img.note-inline-photo,.photo-tools')&&!points.size)select(null);});
+ editor.addEventListener('focus',()=>{if(!points.size)select(null);});
  editor.addEventListener('contextmenu',e=>{const im=e.target.closest('img.note-inline-photo');if(!im)return;e.preventDefault();if(points.size)return;sheet('Photo',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{const raw=prompt('Lien Internet (vide pour retirer)',im.dataset.photoLink||'');if(raw===null)return;const url=photoLink(raw);if(raw&&!url){toast('Lien invalide.');return;}if(url)im.dataset.photoLink=url;else delete im.dataset.photoLink;save();close();}},icon('link'),'Modifier le lien'),h('button',{class:'notes-option-row danger',onclick:()=>{if(confirm('Retirer cette photo ?')){im.remove();select(null);save();close();}}},'Supprimer')));});
  return input;
 }

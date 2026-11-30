@@ -84,3 +84,6 @@ Commandes photo superposées, non sérialisées; suppression confirmée, lien HT
 
 ## v242
 Ordre des calques photo et commandes apparié : chaque image recouvre les commandes des images inférieures. Ordre DOM conservé à la sauvegarde.
+
+## v243
+Pas de plafond numérique de photos; commandes visibles uniquement sur la sélection; barre de formatage visible uniquement au focus du corps de note. Les limites de stockage restent applicables.

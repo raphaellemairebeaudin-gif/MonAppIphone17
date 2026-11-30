@@ -130,3 +130,5 @@ body.note-editor-layout #app .topbar,body.note-editor-layout .toolbar{background
 .rich-editor .photo-tools a[hidden]{display:none!important;}
 
 .rich-editor .photo-tools{overflow:hidden;border-radius:8px;}
+
+.rich-editor .photo-tools[hidden],.note-keyboard-toolbar[hidden]{display:none!important;}
