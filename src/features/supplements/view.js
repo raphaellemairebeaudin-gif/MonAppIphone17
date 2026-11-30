@@ -9,21 +9,44 @@ function rating(d,onRate){return h('div',{class:'supp-stars',role:'group','aria-
 async function photo(file){
  if(!file||file.size>25*1024*1024)throw Error('Photo trop volumineuse.');
  const url=URL.createObjectURL(file);
- try{const im=new Image();im.src=url;await im.decode();for(const max of [600,400,250]){const scale=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.7);if(validPhoto(src))return src;}throw Error('Impossible de compresser la photo.');}finally{URL.revokeObjectURL(url);}
+ try{const im=new Image();im.src=url;await deadline(im.decode(),15000);for(const max of [600,400,250]){const scale=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.7);if(validPhoto(src))return src;}throw Error('Impossible de compresser la photo.');}finally{URL.revokeObjectURL(url);}
 }
 // Lazy local inference; no photo is sent to a segmentation server.
-async function cutout(file){
- const original=await photo(file);
+let engineJob=null;
+function deadline(job,ms){let timer;return Promise.race([job,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Délai de traitement dépassé')),ms);})]).finally(()=>clearTimeout(timer));}
+async function segment(input){
+ if(engineJob)throw Error('Un traitement est déjà en cours');
+ const job=(async()=>{const {removeBackground}=await import('https://esm.sh/@imgly/background-removal@1.7.0');return removeBackground(input);})();
+ engineJob=job;
+ job.then(()=>{if(engineJob===job)engineJob=null;},()=>{if(engineJob===job)engineJob=null;});
+ return deadline(job,90000);
+}
+async function cutout(file,original){
+ original=original||await photo(file);
  try{
-  const {removeBackground}=await import('https://esm.sh/@imgly/background-removal@1.7.0');
   const input=await (await fetch(original)).blob();
-  const result=await removeBackground(input);
+  const result=await segment(input);
   const url=URL.createObjectURL(result);
   try{
    const im=new Image();im.src=url;await im.decode();
    const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
    const g=cv.getContext('2d');g.drawImage(im,0,0);
-   const {data}=g.getImageData(0,0,cv.width,cv.height);
+   const pixels=g.getImageData(0,0,cv.width,cv.height),data=pixels.data;
+   // Reject ambiguous masks rather than removing parts of a product.
+   const total=cv.width*cv.height,seen=new Uint8Array(total),queue=new Int32Array(total);
+   let largest=0,foreground=0,second=0;
+   for(let i=0;i<total;i++){
+    if(data[i*4+3]<=96)continue;
+    foreground++;if(seen[i])continue;
+    let head=0,tail=1;queue[0]=i;seen[i]=1;
+    while(head<tail){const j=queue[head++],x=j%cv.width;
+     for(const k of [x>0?j-1:-1,x<cv.width-1?j+1:-1,j-cv.width,j+cv.width]){
+      if(k>=0&&k<total&&!seen[k]&&data[k*4+3]>96){seen[k]=1;queue[tail++]=k;}
+     }
+    }
+    if(tail>largest){second=largest;largest=tail;}else second=Math.max(second,tail);
+   }
+   if(!foreground||largest/foreground<.88||second/foreground>.08)throw Error('Plusieurs sujets détectés');
    let x0=cv.width,y0=cv.height,x1=-1,y1=-1,count=0;
    for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(data[(y*cv.width+x)*4+3]>48){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);count++;}
    if(count<cv.width*cv.height*.015||count>cv.width*cv.height*.98)throw Error('Détourage incertain');
@@ -60,12 +83,14 @@ async function cutout(file){
      if(error<.012&&Math.abs(slope)>.035&&Math.abs(slope)<.14)keystone=slope;
     }
    }
-   const corrected=document.createElement('canvas');corrected.width=w;corrected.height=h;
+   const corrected=keystone?document.createElement('canvas'):null;
+   if(corrected){corrected.width=w;corrected.height=h;
    const cg=corrected.getContext('2d');cg.imageSmoothingQuality='high';
    for(let y=0;y<h;y++){
     const factor=1/(1+keystone*(y/Math.max(1,h-1)-.5));
-    const dw=w*factor*.93;
+    const dw=w*factor/(1/(1-Math.abs(keystone)*.5));
     cg.drawImage(cv,x0,y0+y,w,1,(w-dw)/2,y,dw,1);
+   }
    }
    for(const size of [384,256,192,128]){
     const out=document.createElement('canvas');out.width=out.height=size;
@@ -99,11 +124,16 @@ function suppSheet(existing){
  const d=existing?{...existing.data}:{name:'',remaining:'',unit:'capsules',notes:'',stars:0};
  sheet(existing?'Modifier le supplément':'Nouveau supplément',close=>{
  const err=h('p',{class:'err'}),name=h('input',{placeholder:'Oméga 3',value:d.name}),remaining=h('input',{inputmode:'decimal',placeholder:'60',value:d.remaining}),unitId='units-'+Date.now(),unit=h('input',{list:unitId,value:d.unit}),notes=h('textarea',{rows:3,placeholder:'Goût, effets, marque…'});notes.value=d.notes||'';
- let src=d.photo,loading=false,selected=stars(d);
+ let src=d.photo,loading=false,saving=false,selected=stars(d),originalChoice=null;
  const preview=h('div',{class:'supp-photo-preview'},picture(src)),file=h('input',{type:'file',accept:'image/*',hidden:true}),rate=h('div');
  function drawRate(){rate.replaceChildren(rating({stars:selected},n=>{selected=n;drawRate();}));}drawRate();
- file.addEventListener('change',async()=>{if(!file.files?.[0]||loading)return;loading=true;err.textContent='Détourage de la photo… Le premier traitement peut prendre un moment.';preview.setAttribute('aria-busy','true');try{const result=await cutout(file.files[0]);src=result.src;preview.replaceChildren(picture(src));err.textContent=result.detached?'':'Détourage indisponible : photo originale conservée. Tu peux réessayer.';}catch(e){err.textContent=errMsg(e);}finally{loading=false;preview.removeAttribute('aria-busy');file.value='';}});
- return h('div',{},preview,file,h('div',{class:'btnrow'},h('button',{type:'button',class:'btn',onclick:()=>file.click()},'Choisir une photo'),h('button',{type:'button',class:'btn',onclick:()=>{if(loading)return;src='';preview.replaceChildren(picture(src));}},'Retirer la photo')),field('Nom',name),field('Quantité restante',remaining),field('Unité',unit),h('datalist',{id:unitId},UNITS.map(u=>h('option',{value:u}))),h('span',{class:'hint'},'Alerte automatique à 10 unités ou moins.'),rate,field('Notes',notes),err,h('div',{class:'btnrow'},existing?h('button',{type:'button',class:'btn danger',onclick:async()=>{if(!confirm('Supprimer ce supplément ?'))return;try{await db.remove(existing.id);close();}catch(e){toast(errMsg(e));}}},'Supprimer'):null,h('button',{type:'button',class:'btn primary',onclick:async e=>{const b=e.currentTarget;if(b.disabled||loading)return;const n=name.value.trim();if(!n){err.textContent='Donne un nom au produit.';return;}if(!/^\d+(?:[.,]\d+)?$/.test(remaining.value.trim())||!Number.isFinite(Number(remaining.value.replace(',','.')))){err.textContent='Entre une quantité positive ou nulle.';return;}b.disabled=true;try{const data={...(existing?db.get(existing.id)?.data||d:d),name:n,remaining:num(remaining.value),unit:unit.value.trim(),low:10,stars:selected,photo:src||'',notes:notes.value.trim()};if(existing)await db.update(existing.id,data);else await db.add('supp',data);haptic('success');close();}catch(e){err.textContent=errMsg(e);}finally{b.disabled=false;}}},'Enregistrer')));
+ const status=h('p',{class:'hint',role:'status','aria-live':'polite'});
+ const choose=h('button',{type:'button',class:'btn',onclick:()=>{if(!loading&&!saving)file.click();}},'Choisir une photo');
+ const remove=h('button',{type:'button',class:'btn',onclick:()=>{if(loading||saving)return;src='';originalChoice=null;restore.hidden=true;preview.replaceChildren(picture(src));status.textContent='';}},'Retirer la photo');
+ const restore=h('button',{type:'button',class:'btn',hidden:true,onclick:()=>{if(loading||saving||!originalChoice)return;src=originalChoice;preview.replaceChildren(picture(src));restore.hidden=true;status.textContent='Photo originale conservée.';}},'Utiliser l’originale');
+ function lock(value){loading=value;choose.disabled=value;remove.disabled=value;restore.disabled=value;const save=preview.closest('.sheet')?.querySelector('.btn.primary');if(save)save.disabled=value; if(value)preview.setAttribute('aria-busy','true');else preview.removeAttribute('aria-busy');}
+ file.addEventListener('change',async()=>{const picked=file.files?.[0];file.value='';if(!picked||loading||saving)return;lock(true);status.textContent='Préparation de la photo…';err.textContent='';try{const original=await photo(picked);if(!preview.isConnected)return;status.textContent='Détourage en cours…';const result=await cutout(picked,original);if(!preview.isConnected)return;src=result.src;originalChoice=original;restore.hidden=!result.detached;preview.replaceChildren(picture(src));status.textContent=result.detached?'':'Détourage indisponible : photo originale conservée.';}catch(e){if(preview.isConnected)err.textContent=errMsg(e);}finally{lock(false);}});
+ return h('div',{},preview,file,h('div',{class:'btnrow'},choose,remove,restore),status,field('Nom',name),field('Quantité restante',remaining),field('Unité',unit),h('datalist',{id:unitId},UNITS.map(u=>h('option',{value:u}))),h('span',{class:'hint'},'Alerte automatique à 10 unités ou moins.'),rate,field('Notes',notes),err,h('div',{class:'btnrow'},existing?h('button',{type:'button',class:'btn danger',onclick:async()=>{if(loading||saving||!confirm('Supprimer ce supplément ?'))return;try{await db.remove(existing.id);close();}catch(e){toast(errMsg(e));}}},'Supprimer'):null,h('button',{type:'button',class:'btn primary',onclick:async e=>{const b=e.currentTarget;if(b.disabled||loading||saving)return;const n=name.value.trim();if(!n){err.textContent='Donne un nom au produit.';return;}if(!/^\d+(?:[.,]\d+)?$/.test(remaining.value.trim())||!Number.isFinite(Number(remaining.value.replace(',','.')))){err.textContent='Entre une quantité positive ou nulle.';return;}b.disabled=true;saving=true;choose.disabled=true;remove.disabled=true;restore.disabled=true;try{if(existing&&!db.get(existing.id))throw Error('Ce supplément a été supprimé.');const data={...(existing?db.get(existing.id)?.data||d:d),name:n,remaining:num(remaining.value),unit:unit.value.trim(),low:10,stars:selected,photo:src||'',notes:notes.value.trim()};if(existing)await db.update(existing.id,data);else await db.add('supp',data);haptic('success');close();}catch(e){err.textContent=errMsg(e);}finally{saving=false;b.disabled=false;choose.disabled=false;remove.disabled=false;restore.disabled=false;}}},'Enregistrer')));
  });
 }
 export function quickSupplement(){suppSheet();}
