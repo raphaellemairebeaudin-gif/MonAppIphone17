@@ -58,6 +58,6 @@ export function render(ctx){
   h('div',{class:'dedicated-settings-group'},action('Actualiser l’application','refresh',e=>refreshApp(e.currentTarget))),
   h('div',{class:'dedicated-section-heading'},h('h2',{},'Données')),
   h('div',{class:'dedicated-settings-group'},action('Données supprimées','history',()=>showRecovery(panel))),panel,
-  h('p',{class:'settings-version'},'Version 268')));
+  h('p',{class:'settings-version'},'Version 269')));
  ctx.onData(draw);draw();
 }
