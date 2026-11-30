@@ -3,7 +3,7 @@ import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
 import * as home from './features/home/view.js?v=246';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=246'),notes:()=>import('./features/notes/view.js?v=246'),budget:()=>import('./features/budget/view.js?v=246'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=256')};
+const loaders={train:()=>import('./features/training/view.js?v=246'),notes:()=>import('./features/notes/view.js?v=246'),budget:()=>import('./features/budget/view.js?v=246'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=257')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -89,7 +89,7 @@ function noteSwipePreview() {
     main, session,
     setHead(title, sub) {
       heading.textContent = title || '';
-      subtitle.textContent = sub || '';
+      subtitle.textContent = '';
       head.hidden = !title && !sub;
     },
     setActions() {},
@@ -231,7 +231,7 @@ function buildShell() {
     get settingsReturn(){return settingsReturn;},
     setHead(t, s, opts = {}) {
       title.textContent = t || '';
-      sub.textContent = s || '';
+      sub.textContent = ['train','notes','supp'].includes(current) ? '' : (s || '');
       head.hidden = !t && !s;
       backHref = opts.back || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
