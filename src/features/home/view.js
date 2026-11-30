@@ -1,4 +1,4 @@
-import {due,taskRow} from '../tasks/view.js?v=264';
+import {due,taskRow} from '../tasks/view.js?v=267';
 import * as db from '../../core/db.js?v=246';
 import {h,icon,longDate,today,num,fmtDate} from '../../core/ui.js?v=246';
 export const meta={label:"Aujourd’hui",icon:"calendar"};
