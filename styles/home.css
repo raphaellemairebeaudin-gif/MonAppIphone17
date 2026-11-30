@@ -227,3 +227,23 @@ body.note-editor-layout #app{overscroll-behavior-x:none;}
 
 /* Prevent horizontal browser overscroll while preserving vertical and nested scrolling. */
 html,body,#app{overscroll-behavior-x:none;}
+
+/* v261 — iOS-style keyboard accessory, flush with the visual viewport. */
+body.note-editor-layout .note-keyboard-toolbar{
+  --accessory-bg:#d1d3d9;--accessory-fg:#242529;--accessory-active:#aeb4bf;
+  box-sizing:border-box;background:var(--accessory-bg);color:var(--accessory-fg);
+  border:0;border-radius:0;box-shadow:none;gap:0;padding:0 5px;
+  min-height:44px;align-items:center;overflow-x:auto;overflow-y:hidden;
+}
+html[data-theme="dark"] body.note-editor-layout .note-keyboard-toolbar{
+  --accessory-bg:#303034;--accessory-fg:#f5f5f7;--accessory-active:#57575d;
+}
+body.note-editor-layout .note-keyboard-toolbar.keyboard-visible{padding:0 5px;}
+body.note-editor-layout .note-keyboard-toolbar button{
+  flex:1 0 36px;min-width:36px;height:44px;border:0;border-radius:7px;
+  background:transparent;color:var(--accessory-fg);font-size:21px;box-shadow:none;
+}
+body.note-editor-layout .note-keyboard-toolbar button.is-active,
+body.note-editor-layout .note-keyboard-toolbar button:active{
+  background:var(--accessory-active);color:var(--accessory-fg);
+}

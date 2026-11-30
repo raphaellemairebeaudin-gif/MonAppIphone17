@@ -729,13 +729,13 @@ function editor(ctx, id) {
   let lastViewportOffset = 0;
   const positionToolbar = () => {
     if (!toolbar.isConnected || document.hidden) return;
-    const show=document.activeElement===editable;
-    if(toolbar.hidden===show){toolbar.hidden=!show;toolbarHeight=0;}
-    if(!show)closeSizeMenu();
     const vp = window.visualViewport;
     const visibleBottom = vp ? vp.offsetTop + vp.height : window.innerHeight;
     const layoutHeight = screenHeightProbe.offsetHeight || document.documentElement.clientHeight || window.innerHeight;
     const keyboardOpen = layoutHeight - (vp?.height || window.innerHeight) > 100;
+    const show=document.activeElement===editable && keyboardOpen;
+    if(toolbar.hidden===show){toolbar.hidden=!show;toolbarHeight=0;}
+    if(!show)closeSizeMenu();
     if (toolbar.classList.contains('keyboard-visible') !== keyboardOpen) {
       toolbar.classList.toggle('keyboard-visible', keyboardOpen);
       toolbarHeight = 0;
@@ -746,7 +746,7 @@ function editor(ctx, id) {
     // Recalculer aussi après la fermeture du clavier, même si le viewport est inchangé.
     lastViewportHeight = height;
     lastViewportOffset = offset;
-    const toolbarMargin = !show||keyboardOpen ? 0 : 25;
+    const toolbarMargin = 0;
     const top = Math.max(0, (keyboardOpen ? visibleBottom : layoutHeight) - toolbarHeight - toolbarMargin);
     const editorHeight = Math.max(0, (keyboardOpen ? height : layoutHeight) - toolbarHeight - toolbarMargin);
     document.body.style.setProperty('--note-editor-height', editorHeight + 'px');
