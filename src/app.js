@@ -3,7 +3,7 @@ import { h, icon, applyTheme, disposeSheets } from './core/ui.js?v=246';
 import * as home from './features/home/view.js?v=246';
 
 const views={home};
-const loaders={train:()=>import('./features/training/view.js?v=246'),notes:()=>import('./features/notes/view.js?v=258'),budget:()=>import('./features/budget/view.js?v=246'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=258')};
+const loaders={train:()=>import('./features/training/view.js?v=246'),notes:()=>import('./features/notes/view.js?v=259'),budget:()=>import('./features/budget/view.js?v=246'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=259')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -101,113 +101,6 @@ function noteSwipePreview() {
   views.notes.render(previewCtx);
   document.body.append(preview);
 }
-document.addEventListener('touchstart', e => {
-  if (!ui || e.touches.length !== 1 || gesture || gestureFinishTimer) return;
-  if (current === 'settings' || document.querySelector('#app .home-dashboard')) return;
-  if (document.querySelector('.sheet-wrap.open') ||
-      e.target.closest('.toolbar, .budget-cards-scroll, .budget-tabs, .notes-folder-strip, .home-gallery-overlay, input[type=range]')) return;
-  const t = e.touches[0];
-  if (!isNoteEditor()) return;
-  // Réserver les gestes de navigation au bord gauche, comme sur iOS.
-  if (t.clientX > 28) return;
-  // Une animation précédente ne doit jamais survivre à un nouveau geste.
-  clearTimeout(gestureFinishTimer);
-  gestureFinishTimer = null;
-  // Le geste horizontal peut commencer n'importe où sur l'écran.
-  // Les zones à défilement horizontal conservent toutefois leur geste natif.
-  // Dans l'éditeur, la surface de saisie couvre presque tout l'écran :
-  // elle doit donc permettre le retour par glissement horizontal.
-  // Le clavier et la barre d'outils restent indépendants de ce geste.
-  if (e.target.closest('.notes-icon-picker, .notes-color-picker, .notes-folder-tabs, .toolbar, .note-inline-photo, .photo-tools')) return;
-  gesture = { id: t.identifier, startX: t.clientX, startY: t.clientY,
-    x: t.clientX, lastX: t.clientX, lastAt: performance.now(), velocity: 0,
-    mode: 'note',
-    active: false, width: 0, progress: 0 };
-}, { passive: true });
-document.addEventListener('touchmove', e => {
-  if (!gesture) return;
-  const t = [...e.touches].find(t => t.identifier === gesture.id);
-  if (!t) return;
-  const dx = t.clientX - gesture.startX;
-  const dy = t.clientY - gesture.startY;
-  if (!gesture.active) {
-    if (Math.abs(dy) > Math.abs(dx) || Math.abs(dx) < 9) {
-      if (Math.abs(dy) > 12) gesture = null;
-      return;
-    }
-    if (dx < 0) { gesture = null; return; }
-    gesture.active = true;
-    noteSwipePreview();
-    document.body.classList.add('gesture-note-back','gesture-dragging');
-    gesture.width = window.innerWidth;
-  }
-  if (e.cancelable) e.preventDefault();
-  const now = performance.now();
-  const elapsed = now - gesture.lastAt;
-  if (elapsed > 0) {
-    const instantaneous = (t.clientX - gesture.lastX) / elapsed;
-    gesture.velocity = gesture.velocity * .35 + instantaneous * .65;
-  }
-  gesture.lastX = t.clientX;
-  gesture.lastAt = now;
-  const width = gesture.width || 1;
-  const progress = clamp(dx / width, 0, 1);
-  gesture.progress = progress;
-  document.documentElement.style.setProperty('--gesture-x', (progress * width) + 'px');
-}, { passive: false });
-function finishGesture(cancelled = false) {
-  if (!gesture) return;
-  const g = gesture;
-  if (!g.active) { gesture = null; return; }
-  // La vitesse de la dernière portion du geste compte, sans empêcher
-  // d'annuler en ramenant le doigt dans l'autre sens.
-  const projected = clamp(g.progress + g.velocity * 120 / Math.max(1,g.width),0,1);
-  const commit = !cancelled && projected > .5;
-  const target = commit ? 1 : 0;
-  const remaining = Math.abs(target - g.progress);
-  const duration = Math.round(clamp(remaining * 220 / Math.max(1, Math.abs(g.velocity) * .45), 90, 230));
-  document.documentElement.style.setProperty('--gesture-duration', duration + 'ms');
-  document.body.classList.remove('gesture-dragging');
-  if (g.mode === 'note') {
-    if (commit) {
-      // Finir le glissement avec le doigt avant de remplacer l'éditeur.
-      document.documentElement.style.setProperty('--gesture-x', window.innerWidth + 'px');
-      const noteHash = location.hash;
-      gestureFinishTimer = setTimeout(() => {
-        if (location.hash !== noteHash || !isNoteEditor()) {
-          clearGesture();
-          return;
-        }
-        // Garder la vraie vue Notes visible pendant le remplacement de
-        // l'éditeur, puis la fondre sur la page finale sans saut visuel.
-        const preview = document.getElementById('notes-swipe-preview');
-        if (preview) {
-          preview.id = 'notes-swipe-handoff';
-          preview.classList.add('notes-swipe-handoff');
-        }
-        clearGesture();
-        skipNoteBackAnimation = true;
-        location.hash = '#/notes';
-        if (preview) {
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            preview.classList.add('notes-swipe-handoff-done');
-          }));
-          setTimeout(() => preview.remove(), 240);
-        }
-      }, duration);
-    } else {
-      document.documentElement.style.setProperty('--gesture-x', '0px');
-      gestureFinishTimer = setTimeout(clearGesture, duration);
-    }
-  }
-  gesture = null;
-}
-document.addEventListener('touchend', e => {
-  if (!gesture || ![...e.changedTouches].some(t => t.identifier === gesture.id)) return;
-  finishGesture();
-}, { passive: true });
-document.addEventListener('touchcancel', () => finishGesture(true), { passive: true });
-
 function buildShell() {
   const menuBtn = h('button', {
     class: 'icon-btn', type: 'button', 'aria-label': 'Accueil',

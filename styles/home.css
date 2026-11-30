@@ -220,3 +220,7 @@ body.note-editor-layout #app .topbar{background:transparent;}
 #app .head .sub:empty,#notes-swipe-preview .head .sub:empty{display:none;}
 
 body.note-editor-layout #app .global-home-btn{display:none!important;}
+
+/* Keep note gestures inside the editor, without horizontal navigation. */
+body.note-editor-layout #app{overscroll-behavior-x:none;}
+.notes-folder-toggle .ti:last-child{margin-left:auto;}

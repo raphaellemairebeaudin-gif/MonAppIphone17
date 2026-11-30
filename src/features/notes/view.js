@@ -823,41 +823,31 @@ function editor(ctx, id) {
   titleIn.addEventListener('focus', followKeyboard);
   titleIn.addEventListener('blur', followKeyboard);
 
-  async function addToFolder(folderId,close){
-    const ids=[...new Set([...noteFolders(data),folderId])];
-    data.folderIds=ids;data.folderId=ids[0]||null;data.categoryId=null;
-    changed();await flush();if(!record || !noteFolders(record.data).includes(folderId) || !status.hidden)throw Error('La note n’a pas été enregistrée. Réessaie.');close();toast('Note ajoutée au dossier.');
-  }
-  async function removeFromFolder(folderId,close){
-    const ids=noteFolders(data).filter(id=>id!==folderId);
+  async function setFolderMembership(folderId,include){
+    const previous={folderIds:data.folderIds,folderId:data.folderId,categoryId:data.categoryId};
+    const ids=include?[...new Set([...noteFolders(data),folderId])]:noteFolders(data).filter(id=>id!==folderId);
     data.folderIds=ids;data.folderId=ids[0]||null;data.categoryId=null;
     changed();await flush();
-    await pruneEmptyFolder(folderId);
-    close();toast('Note retirée du dossier.');
-  }
-  function openFolderPicker(){
-    sheet('Ajouter à un dossier',close=>h('div',{class:'notes-folder-picker'},
-      ...db.all('note_folder').filter(f=>!noteFolders(data).includes(f.id)).map(f=>
-        h('button',{class:'notes-folder-picker-row',onclick:async()=>{
-          try{await addToFolder(f.id,close);}catch(e){toast(errMsg(e));}
-        }},icon(f.data.icon||'folder'),h('span',{},f.data.title),icon('chevron-right'))),
-      h('button',{class:'notes-folder-picker-row',onclick:()=>editFolder(null,async created=>{
-        await addToFolder(created.id,close);
-      })},icon('folder-plus'),h('span',{},'Créer un nouveau dossier'),icon('plus'))));
-  }
-  function openFolderOptions(folder){
-    sheet(folder.data.title,close=>h('div',{class:'notes-options'},
-      h('button',{class:'notes-option-row',onclick:async()=>{
-        try{await removeFromFolder(folder.id,close);}catch(e){toast(errMsg(e));}
-      }},icon('folder-minus'),'Retirer la note du dossier')));
+    if(!record || !status.hidden || noteFolders(record.data).includes(folderId)!==include){
+      Object.assign(data,previous);
+      throw Error('La modification du dossier n’a pas été enregistrée. Réessaie.');
+    }
   }
   function openFolderMenu(){
-    sheet('Ajouter au dossier',close=>h('div',{class:'notes-options'},
-      h('button',{class:'notes-option-row',onclick:()=>{close();editFolder(null,async created=>{await addToFolder(created.id,()=>{});});}},
-        icon('folder-plus'),'Créer un nouveau dossier'),
-      ...db.all('note_folder').sort((a,b)=>String(a.data.title).localeCompare(String(b.data.title),'fr')).map(f=>
-        h('button',{class:'notes-option-row',onclick:async e=>{const b=e.currentTarget;if(b.disabled)return;if(noteFolders(data).includes(f.id)){close();openFolderOptions(f);return;}b.disabled=true;try{await addToFolder(f.id,close);}catch(err){toast(errMsg(err));}finally{b.disabled=false;}}},
-          icon(f.data.icon||'folder'),h('span',{style:f.data.color?{color:f.data.color}:null},f.data.title),noteFolders(data).includes(f.id)?icon('check'):icon('chevron-right')))));
+    sheet('Ajouter au dossier',close=>{
+      const list=h('div',{class:'notes-options'});
+      let busy=false;
+      const draw=()=>list.replaceChildren(
+        h('button',{class:'notes-option-row',type:'button',disabled:busy,onclick:()=>{if(busy)return;close();editFolder(null,async created=>{await setFolderMembership(created.id,true);toast('Note ajoutée au dossier.');});}},icon('folder-plus'),'Créer un nouveau dossier'),
+        ...db.all('note_folder').sort((a,b)=>String(a.data.title).localeCompare(String(b.data.title),'fr')).map(f=>{
+          const checked=noteFolders(data).includes(f.id);
+          return h('button',{class:'notes-option-row notes-folder-toggle',type:'button','aria-pressed':String(checked),disabled:busy,onclick:async()=>{
+            if(busy)return;busy=true;draw();
+            try{await setFolderMembership(f.id,!checked);}catch(err){toast(errMsg(err));}finally{busy=false;draw();}
+          }},icon(f.data.icon||'folder'),h('span',{style:f.data.color?{color:f.data.color}:null},f.data.title),icon(checked?'check':'circle'));
+        }));
+      draw();return list;
+    });
   }
   function drawActions(){
     if(!titleIn.isConnected)return;
