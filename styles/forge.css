@@ -226,3 +226,12 @@ html[data-art-theme=dark-ascension] #app .app-tabs a[data-tab=home]{--nav-art:ur
 html[data-art-theme=dark-ascension] #app .app-tabs a[data-tab=gym]{--nav-art:url('../assets/dark-ascension/nav-gym.svg')}
 html[data-art-theme=dark-ascension] #app .app-tabs a[data-tab=organisation]{--nav-art:url('../assets/dark-ascension/nav-organisation.svg')}
 html[data-art-theme=dark-ascension] #app .app-tabs a[data-tab=budget]{--nav-art:url('../assets/dark-ascension/nav-budget.svg')}
+
+/* Continuous home artwork, independent of live controls. */
+html[data-art-theme=dark-ascension] #app[data-route=home]{background:#090909}
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{background-image:url('../assets/dark-ascension/home-continuous.webp'),url('../home-continuous.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,100% auto;background-position:center;background-repeat:no-repeat}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{min-height:clamp(390px,121vw,680px)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{background-color:#09090965;background-image:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{display:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training::before,html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement::before{display:block;opacity:.7}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:36vw;background:none}
