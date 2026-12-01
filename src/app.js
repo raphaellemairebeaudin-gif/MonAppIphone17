@@ -11,7 +11,7 @@ const views={home,tasks,gym:hub('Gym','Force · Volume · Progression',[
  ['checklist','Tâches','À faire et terminées','tasks'],['notes','Notes','Idées, listes, projets','notes/all']]),
  finance:hub('Budget','Contrôle · Épargne · Objectifs',[
  ['wallet','Patrimoine','Vue d’ensemble','budget/overview'],['credit-card','Cartes','Débit et crédit','budget/accounts'],['receipt','Transactions','Ajouter une transaction','budget/transactions'],['coins','Investissements','Suivi des placements','budget/placements']])};
-const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=288')};
+const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=290')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -125,7 +125,7 @@ function buildShell() {
   const homeBtn = h('button',{class:'icon-btn global-home-btn',type:'button','aria-label':'Réglages',onclick:()=>{settingsReturn=location.hash||'#/home';window.appNavigate('#/settings');}},icon('settings'));
   const tabs=h('nav',{class:'app-tabs','aria-label':'Navigation principale'},...[
  ['home','calendar','Aujourd’hui'],['gym','barbell','Gym'],['organisation','checklist','Organisation'],['budget','wallet','Budget']
- ].map(([id,ico,label])=>h('a',{href:'#/'+(lastSection[id]||id),'data-tab':id},icon(ico),h('span',{},label))));
+ ].map(([id,ico,label])=>h('a',{href:'#/'+(lastSection[id]||id),'data-tab':id},icon(ico),h('span',{class:'reference-nav-icon','aria-hidden':'true'}),h('span',{},label))));
   root.replaceChildren(h('header', { class: 'topbar' }, h('div', { class: 'bar' }, menuBtn, actions, homeBtn)), head, main, fab, tabs);
 
   const ctx = {
