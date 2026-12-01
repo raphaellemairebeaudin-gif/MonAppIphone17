@@ -229,7 +229,7 @@ html[data-art-theme=dark-ascension] #app .app-tabs a[data-tab=budget]{--nav-art:
 
 /* Continuous home artwork, independent of live controls. */
 html[data-art-theme=dark-ascension] #app[data-route=home]{background:#090909}
-html[data-art-theme=dark-ascension] #app[data-route=home]::before{background-image:url('../assets/dark-ascension/home-continuous.webp'),url('../home-continuous.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,100% auto;background-position:center;background-repeat:no-repeat}
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{background-image:url('../assets/dark-ascension/home/background.webp'),url('../assets/dark-ascension/home/background.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,100% auto;background-position:center;background-repeat:no-repeat}
 html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{min-height:clamp(390px,121vw,680px)}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{background-color:#09090965;background-image:none}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{display:none}
@@ -241,7 +241,7 @@ html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]{
  --home-nav:calc(66px + env(safe-area-inset-bottom,0px));height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;
 }
 html[data-art-theme=dark-ascension] #app[data-route=home]::before{
- inset:0 0 var(--home-nav) 0;background-image:url('../home-continuous.webp'),url('../assets/dark-ascension/home-continuous.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,cover;background-position:center top; 
+ inset:0 0 var(--home-nav) 0;background-image:url('../assets/dark-ascension/home/background.webp'),url('../assets/dark-ascension/home/background.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,cover;background-position:center top; 
 }
 html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.topbar{position:absolute;inset:0 0 auto;margin:0;padding-top:env(safe-area-inset-top,0px);background:none}
 html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{flex:0 0 43%;height:43%;min-height:0;width:100%;padding:0 8px 10px;justify-content:flex-end;background:linear-gradient(0deg,#080808b0,transparent 40%)}
@@ -309,16 +309,16 @@ html[data-art-theme=dark-ascension] #app[data-route=home] .today-content{grid-te
 
 /* 295: four independent, full-width illustrations. */
 html[data-art-theme=dark-ascension] #app[data-route=home]::before{
- inset:0 0 var(--home-nav) 0;background-image:url('../home-final.webp'),var(--forge-grain);background-size:cover,auto;background-position:center center;background-repeat:no-repeat,repeat;
+ inset:0 0 var(--home-nav) 0;background-image:url('../assets/dark-ascension/home/background.webp'),var(--forge-grain);background-size:cover,auto;background-position:center center;background-repeat:no-repeat,repeat;
 }
 html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head::before{display:none}
 html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{background:none;flex-basis:42%;height:42%}
-html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--new-card:url('../home-tasks-final.webp')}
-html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--new-card:url('../home-training-final.webp')}
-html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--new-card:url('../home-supplements-final.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--new-card:url('../assets/dark-ascension/home/tasks.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--new-card:url('../assets/dark-ascension/home/training.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--new-card:url('../assets/dark-ascension/home/supplements.webp')}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{background-image:linear-gradient(90deg,#0004,transparent 80%),var(--new-card),var(--card-art);background-size:100% 100%,cover,cover;background-position:center,right center,right center;background-repeat:no-repeat;opacity:1;mask-image:none;-webkit-mask-image:none}
 html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{background:none}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-content{grid-template-rows:minmax(0,1.4fr) minmax(48px,.85fr) minmax(48px,.85fr) minmax(12px,1.1fr)}
 
 /* 296: safe-area framing, preserve complete artwork. */
-html[data-art-theme=dark-ascension] #app[data-route=home]::before{background-image:url('../home-final-296.webp'),url('../home-final.webp'),var(--forge-grain);background-size:100% 100%,100% 100%,auto;background-position:center top;background-repeat:no-repeat,no-repeat,repeat}
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{background-image:url('../assets/dark-ascension/home/background.webp'),var(--forge-grain);background-size:100% 100%,auto;background-position:center top;background-repeat:no-repeat,repeat}
