@@ -6,7 +6,7 @@ export function render(ctx){
  ctx.setHead("Aujourd’hui",longDate());
  ctx.setActions([]);ctx.setFab(null);
  const root=h('section',{class:'today-content'});
- const row=(ico,label,detail,route)=>h('button',{class:'today-row',type:'button',onclick:typeof route==='function'?route:()=>window.appNavigate('#/'+route)},h('span',{class:'today-icon'},icon(ico)),h('span',{class:'grow'},h('strong',{},label),h('small',{},detail)),icon('chevron-right'));
+ const row=(ico,label,detail,route)=>h('button',{class:'today-row '+(ico==='barbell'?'today-training':ico==='pill'?'today-supplement':''),type:'button',onclick:typeof route==='function'?route:()=>window.appNavigate('#/'+route)},h('span',{class:'today-icon'},icon(ico)),h('span',{class:'grow'},h('strong',{},label),h('small',{},detail)),icon('chevron-right'));
  const draw=()=>{
  const workouts=db.all('workout').filter(w=>(w.data.status==='planned'&&w.data.date===today())).sort((a,b)=>String(a.data.date).localeCompare(String(b.data.date)));
  const next=workouts[0],notes=db.all('note').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))),low=db.all('supp').filter(s=>num(s.data.remaining)<=10);

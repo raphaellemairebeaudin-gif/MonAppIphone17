@@ -1,6 +1,6 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets, sheet } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=283';
+import * as home from './features/home/view.js?v=285';
 
 import * as tasks from './features/tasks/view.js?v=273';
 const tile=(ico,label,desc,route)=>h('a',{class:'ascension-tile',href:'#/'+route},icon(ico),h('strong',{},label),h('small',{},desc));
@@ -11,7 +11,7 @@ const views={home,tasks,gym:hub('Gym','Force · Volume · Progression',[
  ['checklist','Tâches','À faire et terminées','tasks'],['notes','Notes','Idées, listes, projets','notes/all']]),
  finance:hub('Budget','Contrôle · Épargne · Objectifs',[
  ['wallet','Patrimoine','Vue d’ensemble','budget/overview'],['credit-card','Cartes','Débit et crédit','budget/accounts'],['receipt','Transactions','Ajouter une transaction','budget/transactions'],['coins','Investissements','Suivi des placements','budget/placements']])};
-const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=284')};
+const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=285')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 

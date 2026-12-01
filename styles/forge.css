@@ -150,3 +150,17 @@ html[data-art-theme=dark-ascension] #app .app-tabs{background:#0b0b0b var(--forg
 html[data-art-theme=dark-ascension] #app .app-tabs a{font-family:var(--forge-title);font-weight:600;font-size:12px}
 html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{background:none;height:12px}
 html[data-art-theme=dark-ascension] #app :is(.card,.group,.dedicated-summary,.dedicated-settings-group,.muscle-panel){background-image:var(--forge-grain);background-color:#111;border-color:#494641}
+
+/* Illustrated cards: artwork never receives input. */
+html[data-art-theme=dark-ascension]{--forge-title:"Pirata One","Bebas Neue","Avenir Next Condensed",serif}
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head h1{font-family:var(--forge-title);font-weight:400;letter-spacing:.6px;text-shadow:1px 2px 2px #000}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head h1{font-size:clamp(43px,13vw,75px)}
+html[data-art-theme=dark-ascension] #app .ascension-tile strong,html[data-art-theme=dark-ascension] #app[data-route=home] .today-row strong{font-family:var(--forge-title);font-weight:400;letter-spacing:.4px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-items strong{font-family:system-ui,sans-serif;font-size:16px;text-transform:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{background-image:var(--ascension-stone),var(--forge-grain)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:6px;background-image:linear-gradient(90deg,#101010 0%,#101010e8 36%,#10101022 100%),var(--card-art);background-position:center,right center;background-size:cover,auto 115%;background-repeat:no-repeat}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--card-art:url('../assets/dark-ascension/temple.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--card-art:url('../assets/dark-ascension/gym-clean.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--card-art:url('../assets/dark-ascension/supplement.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:clamp(105px,34vw,200px);margin:0 -12px;background:linear-gradient(180deg,#090909,transparent 30%,transparent 75%,#090909),url('../assets/dark-ascension/landscape.svg') center/cover no-repeat;pointer-events:none}
+html[data-art-theme=dark-ascension] #app .app-tabs a{font-family:var(--forge-title);font-weight:400;font-size:14px}
