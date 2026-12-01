@@ -235,3 +235,34 @@ html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{background-
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{display:none}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-training::before,html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement::before{display:block;opacity:.7}
 html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:36vw;background:none}
+
+/* Home: viewport-sized composition, independent of content and artwork dimensions. */
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]{
+ --home-nav:calc(66px + env(safe-area-inset-bottom,0px));height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{
+ inset:0 0 var(--home-nav) 0;background-image:url('../home-continuous.webp'),url('../assets/dark-ascension/home-continuous.webp'),url('../assets/dark-ascension/reference-home.webp');background-size:100% 100%,100% 100%,cover;background-position:center top; 
+}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.topbar{position:absolute;inset:0 0 auto;margin:0;padding-top:env(safe-area-inset-top,0px);background:none}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{flex:0 0 43%;height:43%;min-height:0;width:100%;padding:0 8px 10px;justify-content:flex-end;background:linear-gradient(0deg,#080808b0,transparent 40%)}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head h1{font-size:clamp(34px,min(12vw,6.8dvh),66px);line-height:1;transform:scaleX(.94)}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head .sub{font-size:clamp(11px,1.65dvh,15px);letter-spacing:3px}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head .sub::after{margin-top:clamp(6px,1.5dvh,15px);font-size:9px;letter-spacing:1.4px}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head::after{margin:4px 0;height:5px}
+html[data-art-theme=dark-ascension] #app[data-route=home].has-tabs>main{flex:1;min-height:0;width:100%;padding:0 10px var(--home-nav);margin:0 auto;overflow:hidden}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-content{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1.65fr) minmax(48px,.85fr) minmax(48px,.85fr) minmax(12px,.65fr);gap:clamp(4px,1dvh,10px)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{min-height:0;margin:0;padding:5px 10px;background-color:#090909b8;border-radius:9px;overflow:hidden}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row strong{font-size:clamp(17px,2.6dvh,23px)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row small{font-size:12px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{display:flex;align-items:stretch}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-body{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-title{flex:none;min-height:24px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-items{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-items .task-row{min-height:36px;flex:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-items .task-check{min-height:36px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-items .task-info strong{font-size:14px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:auto;min-height:0;margin:0;background:none}
+html[data-art-theme=dark-ascension] #app[data-route=home].has-tabs>.app-tabs:not([hidden]){height:var(--home-nav);padding:4px 0 env(safe-area-inset-bottom,0px)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .app-tabs a{min-height:0;font-size:13px;gap:3px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .app-tabs a>.reference-nav-icon{width:26px;height:26px}
+@media(max-height:700px){html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{flex-basis:36%;height:36%}}
