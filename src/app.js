@@ -14,7 +14,7 @@ const views={home,tasks,organisation:{render(ctx){
  ctx.setFab(()=>sheet('Ajouter',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{close();tasks.edit();}},icon('checklist'),'Nouvelle tâche'),h('button',{class:'notes-option-row',onclick:()=>{close();window.appNavigate('#/notes/new~~');}},icon('notes'),'Nouvelle note'),h('button',{class:'notes-option-row',onclick:async()=>{close();const m=await loaders.notes();m.quickFolder();}},icon('folder'),'Nouveau dossier'))));
  ctx.onData(draw);draw();const timer=setInterval(draw,60000);ctx.onLeave(()=>clearInterval(timer));
 }}};
-const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=279')};
+const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=280')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 

@@ -1,10 +1,10 @@
 
-const CACHE = 'mon-app-safearea-v279';
+const CACHE = 'mon-app-safearea-v280';
 const SHELL = [
  'src/features/tasks/view.js?v=273',
-  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=273', 'styles/base.css', 'styles/base.css?v=273', 'src/core/config.js?v=246', 'src/core/db.js?v=246', 'src/core/ui.js?v=246', 'src/app.js?v=279',
-  'src/features/training/view.js?v=276', 'src/features/notes/view.js?v=276', 'src/features/budget/view.js?v=260', 'src/features/budget/investments-salary.js?v=246', 'src/features/budget/banks.js?v=246', 'src/features/supplements/view.js?v=252', 'src/features/home/view.js?v=277', 'src/features/home/widgets.js?v=246', 'src/features/home/layout.js?v=246', 'src/features/home/widget-face.js?v=246', 'src/features/home/drag.js?v=246', 'src/features/home/gallery.js?v=246', 'styles/home.css', 'styles/home.css?v=276', 'styles/forge.css?v=279', 'src/features/settings/view.js?v=279',
-  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
+  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=273', 'styles/base.css', 'styles/base.css?v=273', 'src/core/config.js?v=246', 'src/core/db.js?v=246', 'src/core/ui.js?v=246', 'src/app.js?v=280',
+  'src/features/training/view.js?v=276', 'src/features/notes/view.js?v=276', 'src/features/budget/view.js?v=260', 'src/features/budget/investments-salary.js?v=246', 'src/features/budget/banks.js?v=246', 'src/features/supplements/view.js?v=252', 'src/features/home/view.js?v=277', 'src/features/home/widgets.js?v=246', 'src/features/home/layout.js?v=246', 'src/features/home/widget-face.js?v=246', 'src/features/home/drag.js?v=246', 'src/features/home/gallery.js?v=246', 'styles/home.css', 'styles/home.css?v=276', 'styles/forge.css?v=279', 'src/features/settings/view.js?v=280',
+  'assets/dark-ascension/home.webp', 'assets/dark-ascension/gym.webp', 'assets/dark-ascension/organisation.webp', 'assets/dark-ascension/budget.webp', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {
