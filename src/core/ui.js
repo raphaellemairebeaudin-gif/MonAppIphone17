@@ -138,25 +138,15 @@ export function sheet(title, build) {
   return close;
 }
 
-export const getTheme = () => {
-  try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; }
-};
-
-export function applyTheme() {
-  document.documentElement.style.setProperty('--glass-tint', '#ffffff');
-  const t = getTheme();
-  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = dark ? '#000000' : '#f2f2f7';
+export const THEMES=Object.freeze([{id:'dark-ascension',name:'Dark Ascension',description:'Dark fantasy · Manga · Métal brut',scheme:'dark',color:'#0b0c0c'}]);
+export const getTheme=()=>{try{const id=localStorage.getItem('theme');return THEMES.some(t=>t.id===id)?id:THEMES[0].id;}catch{return THEMES[0].id;}};
+export function applyTheme(){
+ const t=THEMES.find(t=>t.id===getTheme())||THEMES[0];
+ document.documentElement.dataset.theme=t.scheme;
+ document.documentElement.dataset.artTheme=t.id;
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.color;
 }
-
-export function setTheme(t) {
-  try { localStorage.setItem('theme', t); } catch (e) { /* stockage indisponible */ }
-  applyTheme();
-}
-
-
+export function setTheme(id){if(!THEMES.some(t=>t.id===id))return;try{localStorage.setItem('theme',id);}catch{}applyTheme();}
 window.addEventListener('hashchange', applyTheme);
 
 // Retour visuel explicite sur écran tactile, annulé dès un défilement.

@@ -1,5 +1,5 @@
 import * as db from '../../core/db.js?v=246';
-import { h, toast, icon, setTheme, getTheme } from '../../core/ui.js?v=246';
+import { h, toast, icon, setTheme, getTheme, THEMES } from '../../core/ui.js?v=246';
 
 export const meta = { label: 'Réglages', icon: 'settings' };
 
@@ -54,10 +54,10 @@ export function render(ctx){
  const action=(label,ico,fn)=>h('button',{type:'button',class:'dedicated-settings-action',onclick:fn},icon(ico),h('span',{},label),icon('chevron-right'));
  ctx.main.replaceChildren(h('section',{class:'dedicated-content settings-content'},
   h('div',{class:'dedicated-summary'},h('h2',{},'Synchronisation'),status,h('button',{type:'button',class:'btn',onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{if(!await db.refresh())throw Error('Synchronisation indisponible.');toast('Synchronisation terminée.');}catch(error){toast(error.message||'Synchronisation impossible.');}finally{b.disabled=false;draw();}}},'Synchroniser maintenant')),
-  h('div',{class:'dedicated-section-heading'},h('h2',{},'Apparence')),h('div',{class:'dedicated-settings-group'},h('label',{class:'theme-setting'},'Thème',h('select',{value:getTheme(),onchange:e=>setTheme(e.target.value)},h('option',{value:'auto'},'Système'),h('option',{value:'light'},'Clair'),h('option',{value:'dark'},'Sombre')))),h('div',{class:'dedicated-section-heading'},h('h2',{},'Application')),
+  h('div',{class:'dedicated-section-heading'},h('h2',{},'Thèmes')),h('div',{class:'theme-collection'},...THEMES.map(t=>h('button',{type:'button',class:'theme-art-card','aria-pressed':String(getTheme()===t.id),onclick:e=>{setTheme(t.id);for(const b of e.currentTarget.parentElement.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===e.currentTarget));}},h('span',{class:'theme-art-preview'},icon('flame')),h('span',{class:'theme-art-info'},h('strong',{},t.name),h('small',{},t.description),h('span',{class:'theme-active-label'},'Thème actif')),icon('circle-check')))),h('div',{class:'dedicated-section-heading'},h('h2',{},'Application')),
   h('div',{class:'dedicated-settings-group'},action('Actualiser l’application','refresh',e=>refreshApp(e.currentTarget))),
   h('div',{class:'dedicated-section-heading'},h('h2',{},'Données')),
   h('div',{class:'dedicated-settings-group'},action('Données supprimées','history',()=>showRecovery(panel))),panel,
-  h('p',{class:'settings-version'},'Version 272')));
+  h('p',{class:'settings-version'},'Version 278')));
  ctx.onData(draw);draw();
 }
