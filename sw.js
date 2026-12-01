@@ -1,9 +1,9 @@
 
-const CACHE = 'mon-app-safearea-v285';
+const CACHE = 'mon-app-safearea-v286';
 const SHELL = [
  'src/features/tasks/view.js?v=273',
-  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=273', 'styles/base.css', 'styles/base.css?v=273', 'src/core/config.js?v=246', 'src/core/db.js?v=246', 'src/core/ui.js?v=246', 'src/app.js?v=285',
-  'src/features/training/view.js?v=281', 'src/features/notes/view.js?v=276', 'src/features/budget/view.js?v=281', 'src/features/budget/investments-salary.js?v=246', 'src/features/budget/banks.js?v=246', 'src/features/supplements/view.js?v=252', 'src/features/home/view.js?v=285', 'src/features/home/widgets.js?v=246', 'src/features/home/layout.js?v=246', 'src/features/home/widget-face.js?v=246', 'src/features/home/drag.js?v=246', 'src/features/home/gallery.js?v=246', 'styles/home.css', 'styles/home.css?v=276', 'styles/forge.css?v=285', 'src/features/settings/view.js?v=285',
+  './', 'index.html', 'manifest.json', 'styles/tokens.css?v=273', 'styles/base.css', 'styles/base.css?v=273', 'src/core/config.js?v=246', 'src/core/db.js?v=246', 'src/core/ui.js?v=246', 'src/app.js?v=286',
+  'src/features/training/view.js?v=281', 'src/features/notes/view.js?v=276', 'src/features/budget/view.js?v=281', 'src/features/budget/investments-salary.js?v=246', 'src/features/budget/banks.js?v=246', 'src/features/supplements/view.js?v=252', 'src/features/home/view.js?v=285', 'src/features/home/widgets.js?v=246', 'src/features/home/layout.js?v=246', 'src/features/home/widget-face.js?v=246', 'src/features/home/drag.js?v=246', 'src/features/home/gallery.js?v=246', 'styles/home.css', 'styles/home.css?v=276', 'styles/forge.css?v=286', 'src/features/settings/view.js?v=286',
   'assets/dark-ascension/home-clean.svg', 'assets/dark-ascension/gym-clean.svg', 'assets/dark-ascension/organisation-clean.svg', 'assets/dark-ascension/budget-clean.svg', 'assets/dark-ascension/stone.svg', 'assets/dark-ascension/landscape.svg', 'assets/dark-ascension/temple.svg', 'assets/dark-ascension/supplement.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 

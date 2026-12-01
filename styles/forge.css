@@ -164,3 +164,21 @@ html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--card
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--card-art:url('../assets/dark-ascension/supplement.svg')}
 html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:clamp(105px,34vw,200px);margin:0 -12px;background:linear-gradient(180deg,#090909,transparent 30%,transparent 75%,#090909),url('../assets/dark-ascension/landscape.svg') center/cover no-repeat;pointer-events:none}
 html[data-art-theme=dark-ascension] #app .app-tabs a{font-family:var(--forge-title);font-weight:400;font-size:14px}
+
+/* Reference artwork, with existing artwork as fallback until assets are installed. */
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]{--reference-art:url('../assets/dark-ascension/reference-home.webp')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=train]{--reference-art:url('../assets/dark-ascension/reference-gym.webp')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=organisation]{--reference-art:url('../assets/dark-ascension/reference-organisation.webp')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=budget]{--reference-art:url('../assets/dark-ascension/reference-budget.webp')}
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head::before{background-image:linear-gradient(0deg,#090909 0%,transparent 32%),var(--reference-art),var(--hero-art);background-size:cover,cover,cover;background-position:center,center top,center top}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head{min-height:clamp(380px,122vw,650px)}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head::before{background-size:cover,100% auto,cover;background-repeat:no-repeat}
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""]):not([data-art-hero=home])>.head{min-height:clamp(230px,69vw,410px)}
+html[data-art-theme=dark-ascension] #app .ascension-tile{min-height:clamp(120px,36vw,190px);gap:6px}
+html[data-art-theme=dark-ascension] #app .ascension-tile strong{font-size:clamp(20px,6vw,30px)}
+html[data-art-theme=dark-ascension] #app .ascension-tile small{font-size:12px}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--card-art:url('../assets/dark-ascension/reference-temple.webp'),url('../assets/dark-ascension/temple.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--card-art:url('../assets/dark-ascension/reference-training.webp'),url('../assets/dark-ascension/gym-clean.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--card-art:url('../assets/dark-ascension/reference-supplement.webp'),url('../assets/dark-ascension/supplement.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{background-size:cover,auto 100%,auto 100%;background-position:center,right center,right center}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:37vw;background:linear-gradient(180deg,#090909,transparent 18%,transparent 88%,#090909),url('../assets/dark-ascension/reference-landscape.webp') center/cover no-repeat,url('../assets/dark-ascension/landscape.svg') center/cover no-repeat}
