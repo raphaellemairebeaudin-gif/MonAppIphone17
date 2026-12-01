@@ -15,7 +15,7 @@ export function render(ctx, param) {
     renderCardDetail(ctx, decodeURIComponent(location.hash.split('/')[3] || ''));
     return;
   }
-  ctx.setHead('Budget', '');
+  ctx.setHead(({overview:'Patrimoine',accounts:'Mes cartes',transactions:'Transactions',placements:'Investissements'}[param]||'Budget'),'',{back:'#/finance'});
   ctx.setActions([]);
   ctx.setFab(openAddMenu);
   const overview = h('section', { class: 'budget-overview' });
@@ -113,7 +113,7 @@ export function render(ctx, param) {
     );
   };
   draw();
-  ctx.main.replaceChildren(overview,section,investmentsSection);
+  ctx.main.replaceChildren(...(param==='overview'?[overview]:param==='accounts'?[section]:param==='placements'?[investmentsSection]:param==='transactions'?[h('button',{class:'btn primary',type:'button',onclick:openAddMenu},'Nouvelle transaction'),section]:[overview,section,investmentsSection]));
   ctx.onData(draw);
 }
 

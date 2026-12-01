@@ -49,11 +49,11 @@ async function cleanupExpired() {
 }
 export function render(ctx,param) {
   if(param==='live'||param?.startsWith('live-'))return liveSession(ctx,param==='live'?null:param.slice(5));
-  ctx.setHead('Gym', longDate());
+  ctx.setHead(({session:'Séance',history:'Historique',progress:'Progrès'}[param]||'Entraînement'),longDate(),{back:'#/gym'});
 
   ctx.setActions([]);
   ctx.setFab(addMenu);
-  let showHistory=false;
+  let showHistory=param==='history';
 
   const body = h('div',{class:'dedicated-content training-content'});
   ctx.main.append(body);
@@ -173,7 +173,10 @@ export function render(ctx,param) {
       const supps=db.all('supp').sort((a,b)=>Number(a.data.remaining||0)-Number(b.data.remaining||0));
       const preview=h('section',{class:'integrated-supp'},h('div',{class:'integrated-heading'},h('h2',{},'Mes suppléments'),h('a',{href:'#/supp'},'Tout voir',icon('chevron-right'))),h('div',{class:'today-list'},...(supps.length?supps.slice(0,3).map(s=>h('a',{class:'integrated-supp-row',href:'#/supp'},icon('pill'),h('span',{class:'grow'},h('strong',{},s.data.name||'Supplément'),h('small',{},'Quantité restante')),h('strong',{class:'integrated-count'+(Number(s.data.remaining)<=10?' low':'')},String(s.data.remaining??0)))):[h('a',{class:'integrated-supp-row',href:'#/supp'},icon('pill'),'Gérer mes suppléments',icon('chevron-right'))])));
       sections.splice(Math.min(2,sections.length),0,preview);
-      body.replaceChildren(...sections);
+      if(param==='progress')body.replaceChildren(...sections.slice(0,2).filter(x=>!x.querySelector('h3')));
+      else if(param==='history'){const history=sections.find(x=>x.querySelector('.dedicated-section-heading h2')?.textContent==='Historique');body.replaceChildren(history||empty('Aucune séance terminée','Tes séances apparaîtront ici.'));}
+      else if(param==='session')body.replaceChildren(...sections.filter(x=>x!==preview&&!x.classList.contains('muscle-panel')&&x!==sections[0]&&x.querySelector('.dedicated-section-heading h2')?.textContent!=='Historique'));
+      else body.replaceChildren(...sections);
     } catch (err) {
       body.replaceChildren(
         h('p', {

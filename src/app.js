@@ -1,20 +1,17 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets, sheet } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=277';
+import * as home from './features/home/view.js?v=281';
 
 import * as tasks from './features/tasks/view.js?v=273';
-const views={home,tasks,organisation:{render(ctx){
- ctx.setHead('Organisation','');
- const root=h('section',{class:'today-content integrated-page'});ctx.main.append(root);
- const heading=(label,route)=>h('div',{class:'integrated-heading'},h('h2',{},label),h('a',{href:route},'Tout voir',icon('chevron-right')));
- const draw=()=>{
-  const list=tasks.todayTasks(),notes=db.all('note').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,4);
-  root.replaceChildren(heading('Mes tâches','#/tasks'),h('div',{class:'today-list'},h('p',{class:'integrated-caption'},'Aujourd’hui'),...(list.length?list.map(t=>tasks.taskRow(t,{compact:true})):[h('p',{class:'integrated-caption'},'Tout est à jour')])),heading('Mes notes','#/notes/all'),h('div',{class:'integrated-notes'},...(notes.length?notes.map(n=>h('a',{class:'integrated-note',href:'#/notes/'+n.id},icon('notes'),h('strong',{},n.data.title||'Sans titre'),h('small',{},'Ouvrir la note'))):[h('p',{class:'integrated-caption'},'Aucune note')])));
- };
- ctx.setFab(()=>sheet('Ajouter',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{close();tasks.edit();}},icon('checklist'),'Nouvelle tâche'),h('button',{class:'notes-option-row',onclick:()=>{close();window.appNavigate('#/notes/new~~');}},icon('notes'),'Nouvelle note'),h('button',{class:'notes-option-row',onclick:async()=>{close();const m=await loaders.notes();m.quickFolder();}},icon('folder'),'Nouveau dossier'))));
- ctx.onData(draw);draw();const timer=setInterval(draw,60000);ctx.onLeave(()=>clearInterval(timer));
-}}};
-const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=280')};
+const tile=(ico,label,desc,route)=>h('a',{class:'ascension-tile',href:'#/'+route},icon(ico),h('strong',{},label),h('small',{},desc));
+const hub=(title,tag,items)=>({render(ctx){ctx.setHead(title,tag);ctx.setActions([]);ctx.setFab(null);ctx.main.replaceChildren(h('section',{class:'ascension-grid'},...items.map(x=>tile(...x))));}});
+const views={home,tasks,gym:hub('Gym','Force · Volume · Progression',[
+ ['calendar','Séance','Démarrer / Planifier','train/session'],['layers','Historique','Mes séances','train/history'],['chart-bar','Progrès','Stats et récupération','train/progress'],['pill','Suppléments','Inventaire et prises','supp']]),
+ organisation:hub('Organisation','Discipline · Gestion · Productivité',[
+ ['checklist','Tâches','À faire et terminées','tasks'],['notes','Notes','Idées, listes, projets','notes/all']]),
+ finance:hub('Budget','Contrôle · Épargne · Objectifs',[
+ ['wallet','Patrimoine','Vue d’ensemble','budget/overview'],['credit-card','Cartes','Débit et crédit','budget/accounts'],['receipt','Transactions','Ajouter une transaction','budget/transactions'],['coins','Investissements','Suivi des placements','budget/placements']])};
+const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=280')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -53,8 +50,8 @@ if ('serviceWorker' in navigator) {
 let session = null;
 let ui = null;
 let current = 'home';
-const groupFor=name=>['train','supp'].includes(name)?'gym':['tasks','notes'].includes(name)?'organisation':name;
-const lastSection={gym:'train',organisation:'organisation'};
+const groupFor=name=>['gym','train','supp'].includes(name)?'gym':['tasks','notes'].includes(name)?'organisation':name==='finance'?'budget':name;
+const lastSection={gym:'gym',organisation:'organisation',budget:'finance'};
 let backHref = null;
 let settingsReturn='#/home';
 let dataHandler = null;
@@ -139,7 +136,7 @@ function buildShell() {
       title.textContent = t || '';
       sub.textContent = ['train','notes','supp'].includes(current) ? '' : (s || '');
       head.hidden = !t && !s;
-      backHref = opts.back || ({supp:'#/train',tasks:'#/organisation',notes:'#/organisation'}[current]) || null;
+      backHref = opts.back || ({train:'#/gym',supp:'#/gym',budget:'#/finance',tasks:'#/organisation',notes:'#/organisation'}[current]) || null;
       menuBtn.replaceChildren(icon(backHref ? (opts.close ? 'x' : 'chevron-left') : 'home'));
       menuBtn.setAttribute('aria-label', backHref ? (opts.close ? 'Fermer les réglages' : 'Retour') : 'Accueil');
       homeBtn.hidden=current==='settings'; menuBtn.hidden=!backHref; tabs.hidden=!!backHref; root.classList.toggle('has-tabs',!backHref);
@@ -172,7 +169,7 @@ async function renderRoute({animate=false}={}) {
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
   root.dataset.route = current;
-  root.dataset.artHero = !param && ['home','train','organisation','budget'].includes(current) ? current : '';
+  root.dataset.artHero = !param && ['home','gym','organisation','finance'].includes(current) ? ({gym:'train',finance:'budget'}[current]||current) : '';
   const group=groupFor(current);
   for(const tab of root.querySelectorAll('[data-tab]')){const id=tab.dataset.tab;tab.href='#/'+(lastSection[id]||id);if(id===group)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   ui.ctx.setHead('', '');
