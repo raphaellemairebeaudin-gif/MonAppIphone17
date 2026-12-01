@@ -306,3 +306,16 @@ html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group::bef
 }
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{border-color:#88847d;box-shadow:inset 0 0 0 1px #ffffff20,inset 0 0 12px #0008}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-content{grid-template-rows:minmax(0,1.45fr) minmax(48px,.85fr) minmax(48px,.85fr) minmax(12px,.95fr)}
+
+/* 295: four independent, full-width illustrations. */
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{
+ inset:0 0 var(--home-nav) 0;background-image:url('../home-final.webp'),var(--forge-grain);background-size:cover,auto;background-position:center center;background-repeat:no-repeat,repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head::before{display:none}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{background:none;flex-basis:42%;height:42%}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--new-card:url('../home-tasks-final.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--new-card:url('../home-training-final.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--new-card:url('../home-supplements-final.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{background-image:linear-gradient(90deg,#0004,transparent 80%),var(--new-card),var(--card-art);background-size:100% 100%,cover,cover;background-position:center,right center,right center;background-repeat:no-repeat;opacity:1;mask-image:none;-webkit-mask-image:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{background:none}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-content{grid-template-rows:minmax(0,1.4fr) minmax(48px,.85fr) minmax(48px,.85fr) minmax(12px,1.1fr)}
