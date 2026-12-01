@@ -266,3 +266,24 @@ html[data-art-theme=dark-ascension] #app[data-route=home].has-tabs>.app-tabs:not
 html[data-art-theme=dark-ascension] #app[data-route=home] .app-tabs a{min-height:0;font-size:13px;gap:3px}
 html[data-art-theme=dark-ascension] #app[data-route=home] .app-tabs a>.reference-nav-icon{width:26px;height:26px}
 @media(max-height:700px){html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{flex-basis:36%;height:36%}}
+
+/* Home artwork: separate, proportion-preserving layers. */
+html[data-art-theme=dark-ascension] #app[data-route=home]::before{
+ inset:0;background-image:var(--forge-grain),linear-gradient(180deg,#090909 0%,#090909 72%,#242424 94%,#101010 100%);background-size:auto,100% 100%;background-repeat:repeat,no-repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head{
+ isolation:isolate;background:none;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home][data-art-hero=home]>.head::before{
+ display:block;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(180deg,transparent 55%,#09090955 72%,#090909 100%),url('../assets/dark-ascension/reference-home.webp');
+ background-size:100% 100%,contain;background-position:center,center top;background-repeat:no-repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{
+ isolation:isolate;position:relative;background-color:#111;background-image:var(--forge-grain);border-color:#777168;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{
+ display:block;position:absolute;inset:1px;z-index:-1;pointer-events:none;content:"";background-image:var(--card-art);background-repeat:no-repeat;background-size:auto 100%;background-position:right center;mask-image:linear-gradient(90deg,transparent 12%,#000 75%);opacity:.9;
+}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group::before{background-size:cover;background-position:center right;mask-image:linear-gradient(90deg,transparent 10%,#000 85%)}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{background:linear-gradient(180deg,transparent,#22222266);border:0}
