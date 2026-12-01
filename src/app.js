@@ -6,12 +6,12 @@ import * as tasks from './features/tasks/view.js?v=273';
 const tile=(ico,label,desc,route)=>h('a',{class:'ascension-tile',href:'#/'+route},icon(ico),h('strong',{},label),h('small',{},desc));
 const hub=(title,tag,items)=>({render(ctx){ctx.setHead(title,tag);ctx.setActions([]);ctx.setFab(null);ctx.main.replaceChildren(h('section',{class:'ascension-grid'},...items.map(x=>tile(...x))));}});
 const views={home,tasks,gym:hub('Gym','Force · Volume · Progression',[
- ['calendar','Séance','Démarrer / Planifier','train/session'],['layers','Historique','Mes séances','train/history'],['chart-bar','Progrès','Stats et récupération','train/progress'],['pill','Suppléments','Inventaire et prises','supp']]),
+ ['calendar','Séance','Démarrer / Planifier','train/session'],['notes','Historique','Mes séances','train/history'],['chart-bar','Progrès','Stats et récupération','train/progress'],['pill','Suppléments','Inventaire et prises','supp']]),
  organisation:hub('Organisation','Discipline · Gestion · Productivité',[
  ['checklist','Tâches','À faire et terminées','tasks'],['notes','Notes','Idées, listes, projets','notes/all']]),
  finance:hub('Budget','Contrôle · Épargne · Objectifs',[
  ['wallet','Patrimoine','Vue d’ensemble','budget/overview'],['credit-card','Cartes','Débit et crédit','budget/accounts'],['receipt','Transactions','Ajouter une transaction','budget/transactions'],['coins','Investissements','Suivi des placements','budget/placements']])};
-const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=280')};
+const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=284')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
