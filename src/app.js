@@ -14,7 +14,7 @@ const views={home,tasks,organisation:{render(ctx){
  ctx.setFab(()=>sheet('Ajouter',close=>h('div',{class:'notes-options'},h('button',{class:'notes-option-row',onclick:()=>{close();tasks.edit();}},icon('checklist'),'Nouvelle tâche'),h('button',{class:'notes-option-row',onclick:()=>{close();window.appNavigate('#/notes/new~~');}},icon('notes'),'Nouvelle note'),h('button',{class:'notes-option-row',onclick:async()=>{close();const m=await loaders.notes();m.quickFolder();}},icon('folder'),'Nouveau dossier'))));
  ctx.onData(draw);draw();const timer=setInterval(draw,60000);ctx.onLeave(()=>clearInterval(timer));
 }}};
-const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=278')};
+const loaders={train:()=>import('./features/training/view.js?v=276'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=260'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=279')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
@@ -172,6 +172,7 @@ async function renderRoute({animate=false}={}) {
   current = (Object.hasOwn(views,name)||Object.hasOwn(loaders,name)) ? name : 'home';
   const target=current;
   root.dataset.route = current;
+  root.dataset.artHero = !param && ['home','train','organisation','budget'].includes(current) ? current : '';
   const group=groupFor(current);
   for(const tab of root.querySelectorAll('[data-tab]')){const id=tab.dataset.tab;tab.href='#/'+(lastSection[id]||id);if(id===group)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   ui.ctx.setHead('', '');
