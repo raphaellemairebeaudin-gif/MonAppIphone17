@@ -1,6 +1,6 @@
 import * as db from './core/db.js?v=246';
 import { h, icon, applyTheme, disposeSheets, sheet } from './core/ui.js?v=246';
-import * as home from './features/home/view.js?v=282';
+import * as home from './features/home/view.js?v=283';
 
 import * as tasks from './features/tasks/view.js?v=273';
 const tile=(ico,label,desc,route)=>h('a',{class:'ascension-tile',href:'#/'+route},icon(ico),h('strong',{},label),h('small',{},desc));

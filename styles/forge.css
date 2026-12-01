@@ -60,10 +60,10 @@ body.note-editor-layout #app .head::after{display:none}
 .theme-collection{display:grid;gap:12px}.theme-art-card{display:flex;align-items:center;text-align:left;gap:14px;width:100%;min-height:110px;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px}.theme-art-card[aria-pressed=true]{border-color:#e5c36f}.theme-art-preview{width:76px;height:82px;flex:none;display:grid;place-items:center;background-image:var(--forge-grain),var(--forge-cracks),linear-gradient(135deg,#361719,#101111 60%,#283d22);border:1px solid #6e6250;color:#e5c36f;font-size:36px}.theme-art-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}.theme-art-info strong{font-family:var(--forge-title);font-size:22px;text-transform:uppercase}.theme-art-info small{color:var(--sec);font-size:12px}.theme-active-label{display:none;color:#e5c36f;font-size:12px}.theme-art-card[aria-pressed=true] .theme-active-label{display:block}.theme-art-card>.ti{visibility:hidden;color:#e5c36f;font-size:23px}.theme-art-card[aria-pressed=true]>.ti{visibility:visible}
 
 /* Dark Ascension illustrated headers. Artwork is independent of live controls. */
-html[data-art-theme=dark-ascension] #app[data-art-hero=home]{--hero-art:url('../assets/dark-ascension/home.webp');--accent:#ff7772}
-html[data-art-theme=dark-ascension] #app[data-art-hero=train]{--hero-art:url('../assets/dark-ascension/gym.webp')}
-html[data-art-theme=dark-ascension] #app[data-art-hero=organisation]{--hero-art:url('../assets/dark-ascension/organisation.webp')}
-html[data-art-theme=dark-ascension] #app[data-art-hero=budget]{--hero-art:url('../assets/dark-ascension/budget.webp')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]{--hero-art:url('../assets/dark-ascension/home-clean.svg');--accent:#ff7772}
+html[data-art-theme=dark-ascension] #app[data-art-hero=train]{--hero-art:url('../assets/dark-ascension/gym-clean.svg')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=organisation]{--hero-art:url('../assets/dark-ascension/organisation-clean.svg')}
+html[data-art-theme=dark-ascension] #app[data-art-hero=budget]{--hero-art:url('../assets/dark-ascension/budget-clean.svg')}
 html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head{min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;background-image:linear-gradient(0deg,var(--bg) 0%,transparent 70%),linear-gradient(90deg,#0b0c0cee 0%,#0b0c0c55 50%,transparent 100%),var(--hero-art),var(--forge-cracks);background-size:cover,cover,auto 100%,cover;background-repeat:no-repeat;background-position:center,right,right top,center;padding:24px 20px 16px}
 html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head{min-height:270px;background-size:cover,cover,cover,cover;background-position:center,center,center top,center}
 html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head[hidden]{display:none}
@@ -71,7 +71,7 @@ html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>
 html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head .sub{order:2;color:#d0cbc0}
 html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head::after{order:1;margin:8px 0}
 html[data-art-theme=dark-ascension] #app :is(.today-list,.integrated-note,.dedicated-summary,.muscle-panel,.budget-overview-hero){background-image:var(--forge-grain),var(--forge-cracks);background-size:auto,cover;border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
-html[data-art-theme=dark-ascension] .theme-art-preview{background-image:linear-gradient(0deg,#0008,transparent),url('../assets/dark-ascension/home.webp'),var(--forge-grain);background-size:cover;background-position:center}
+html[data-art-theme=dark-ascension] .theme-art-preview{background-image:linear-gradient(0deg,#0008,transparent),url('../assets/dark-ascension/home-clean.svg'),var(--forge-grain);background-size:cover;background-position:center}
 html[data-art-theme=dark-ascension] .theme-art-preview>.ti{display:none}
 
 /* 281 — composition based on the approved concept, not a split banner. */
@@ -124,3 +124,12 @@ html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head .sub::after{c
 #app .app-tabs a[aria-current=page]::before{height:5px;clip-path:polygon(0 55%,30% 0,100% 50%,65% 100%)}
 html[data-art-theme=dark-ascension] .sheet{background-image:var(--forge-grain);border-top:1px solid var(--accent)}
 html[data-art-theme=dark-ascension] .sheet-head h2{font-family:var(--forge-title);font-weight:800}
+
+/* 283: artwork layer contains no visible mockup controls. */
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.head::before{background-image:linear-gradient(0deg,#0b0c0c 0%,transparent 42%),linear-gradient(180deg,#0b0c0c66,transparent 30%),var(--hero-art);background-size:cover,cover,cover;background-position:center,center,center top;pointer-events:none}
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.topbar{margin-bottom:-48px;position:relative;background:transparent}
+html[data-art-theme=dark-ascension] #app[data-art-hero]:not([data-art-hero=""])>.topbar .icon-btn{color:#eee;min-width:44px;min-height:44px}
+#app[data-route=home] .today-task-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#app[data-route=home] .today-task-title a{color:var(--text);font-size:12px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#app[data-route=home] .ascension-home-end{height:100px;background:linear-gradient(0deg,#0b0c0c,transparent),var(--forge-grain)}
+.ascension-tile:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
