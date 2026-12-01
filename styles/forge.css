@@ -182,3 +182,20 @@ html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--card
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--card-art:url('../assets/dark-ascension/reference-supplement.webp'),url('../assets/dark-ascension/supplement.svg')}
 html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{background-size:cover,auto 100%,auto 100%;background-position:center,right center,right center}
 html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{height:37vw;background:linear-gradient(180deg,#090909,transparent 18%,transparent 88%,#090909),url('../assets/dark-ascension/reference-landscape.webp') center/cover no-repeat,url('../assets/dark-ascension/landscape.svg') center/cover no-repeat}
+
+/* 288: single artwork layer, dark engraved surfaces, continuous composition. */
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head{min-height:clamp(440px,132vw,720px);padding-bottom:20px}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head::before{background-image:linear-gradient(0deg,#090909 0%,#090909 12%,transparent 40%),var(--reference-art);background-size:cover,100% auto;background-position:center,center top}
+html[data-art-theme=dark-ascension] #app[data-art-hero=home]>.head h1{font-size:clamp(48px,15vw,85px);transform:scaleX(.87)}
+html[data-art-theme=dark-ascension] #app .ascension-tile,html[data-art-theme=dark-ascension] #app[data-route=home] .today-row{background-image:var(--forge-grain),linear-gradient(135deg,#191919,#080808 55%,#151515);background-size:auto,cover;border:1px solid #625d54;box-shadow:inset 0 0 0 2px #080808,inset 0 0 0 3px #ffffff12;border-radius:9px}
+html[data-art-theme=dark-ascension] #app .ascension-tile::after,html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::after{background:linear-gradient(135deg,var(--accent),transparent 13%,transparent 87%,var(--accent));opacity:.42;mask-image:linear-gradient(#000,transparent 7%,transparent 93%,#000);mix-blend-mode:normal}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-task-group{--card-art:url('../assets/dark-ascension/reference-temple.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training{--card-art:url('../assets/dark-ascension/reference-gym.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement{--card-art:url('../assets/dark-ascension/reference-supplement.webp')}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-row::before{inset:1px 1px 1px 34%;background-image:var(--card-art);background-size:cover;background-position:right center;mask-image:linear-gradient(90deg,transparent 0%,#000 60%);opacity:.78}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-training::before{background-size:auto 155%;background-position:right 20%;left:48%}
+html[data-art-theme=dark-ascension] #app[data-route=home] .today-supplement::before{background-size:auto 115%;background-repeat:no-repeat;left:52%}
+html[data-art-theme=dark-ascension] #app[data-route=home] .ascension-home-end{margin:0 -16px;height:40vw;background:linear-gradient(180deg,#090909,transparent 24%,transparent 80%,#090909),url('../assets/dark-ascension/reference-landscape.webp') center/cover no-repeat}
+html[data-art-theme=dark-ascension] #app .app-tabs{background-image:var(--forge-grain),linear-gradient(#161616,#080808);background-color:#090909}
+html[data-art-theme=dark-ascension] #app .app-tabs a[aria-current=page]::before{background:var(--accent)}
+html[data-art-theme=dark-ascension] #app .ascension-tile strong{font-size:clamp(19px,5.8vw,29px)}

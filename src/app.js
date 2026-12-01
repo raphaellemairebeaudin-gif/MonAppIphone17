@@ -11,7 +11,7 @@ const views={home,tasks,gym:hub('Gym','Force · Volume · Progression',[
  ['checklist','Tâches','À faire et terminées','tasks'],['notes','Notes','Idées, listes, projets','notes/all']]),
  finance:hub('Budget','Contrôle · Épargne · Objectifs',[
  ['wallet','Patrimoine','Vue d’ensemble','budget/overview'],['credit-card','Cartes','Débit et crédit','budget/accounts'],['receipt','Transactions','Ajouter une transaction','budget/transactions'],['coins','Investissements','Suivi des placements','budget/placements']])};
-const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=287')};
+const loaders={train:()=>import('./features/training/view.js?v=281'),notes:()=>import('./features/notes/view.js?v=276'),budget:()=>import('./features/budget/view.js?v=281'),supp:()=>import('./features/supplements/view.js?v=252'),settings:()=>import('./features/settings/view.js?v=288')};
 let routeGeneration=0;
 const root = document.getElementById('app');
 
