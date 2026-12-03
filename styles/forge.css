@@ -347,3 +347,58 @@ html[data-art-theme=dark-ascension] #app[data-route=home].has-tabs>.app-tabs:not
 html[data-art-theme=dark-ascension] #app .app-tabs a[aria-current=page]{background:radial-gradient(ellipse at 18% 0,#74171c38,transparent 55%);color:#eee}
 html[data-art-theme=dark-ascension] #app .app-tabs a[aria-current=page]::before{height:7px;bottom:2px}
 html[data-art-theme=dark-ascension] #app .app-tabs a:not(:last-child)::after{background:linear-gradient(transparent,#7773,transparent)}
+
+/* Gym — standalone artwork and live tiles, scoped to the gym hub only. */
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]{
+ --gym-nav-space:calc(70px + env(safe-area-inset-bottom,0px));--gym-red:#b92527;
+ height:100dvh;max-height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;background:#090909;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]::before{
+ content:"";position:absolute;inset:0 0 var(--gym-nav-space);pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,transparent 0%,#090909 46%,#090909 75%,#140c0c 100%),var(--forge-grain);
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.topbar{
+ position:absolute;inset:0 0 auto;margin:0;padding-top:env(safe-area-inset-top,0px);background:transparent;border:0;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head{
+ box-sizing:border-box;flex:0 0 45%;height:45%;min-height:0;width:100%;max-width:none;margin:0;
+ padding:0 16px 16px;justify-content:flex-end;align-items:flex-start;background:none;isolation:isolate;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head::before{
+ display:block;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;clip-path:none;mask-image:none;
+ background-image:linear-gradient(0deg,#090909 0%,#09090955 22%,transparent 46%),linear-gradient(90deg,#09090955,transparent 45%),url('../assets/dark-ascension/gym/hero.webp');
+ background-size:100% 100%,100% 100%,auto 100%;background-position:center,center,right top;background-repeat:no-repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head h1{
+ font-family:"Pirata One","Bebas Neue",serif;font-size:clamp(44px,13vw,70px);font-weight:400;letter-spacing:1px;line-height:1.02;text-shadow:1px 2px 5px #000;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head .sub{
+ font-family:"Bebas Neue","Avenir Next Condensed",sans-serif;font-size:clamp(11px,3.2vw,15px);letter-spacing:2.5px;margin:0;color:#dedad3;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head::after{
+ width:88px;height:7px;margin:7px 0 9px;transform:none;clip-path:none;background:url('../assets/dark-ascension/navigation/brush.svg') center/100% 100% no-repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym].has-tabs>main{
+ flex:1;min-height:0;width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;overflow:hidden;padding:0 10px var(--gym-nav-space);
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-grid{
+ height:100%;min-height:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px;padding:0 0 10px;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile{
+ min-height:0;min-width:0;box-sizing:border-box;gap:5px;padding:6px 4px;clip-path:none;border:0;border-radius:10px;
+ background:#090909 url('../assets/dark-ascension/gym/tile.svg') center/100% 100% no-repeat;box-shadow:none;justify-content:center;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile::after{display:none}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile strong{
+ font-family:"Bebas Neue","Avenir Next Condensed",sans-serif;font-size:clamp(19px,6vw,29px);font-weight:400;line-height:1.05;letter-spacing:.5px;color:#eae6dd;text-transform:uppercase;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile small{font:400 clamp(10px,3vw,13px)/1.2 system-ui,sans-serif;color:#c3bfb9;text-align:center}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile>.ti{
+ display:block;flex:none;width:clamp(25px,8vw,36px);height:clamp(25px,8vw,36px);background:currentColor;color:#e9e6e1;mask:var(--gym-icon) center/contain no-repeat;-webkit-mask:var(--gym-icon) center/contain no-repeat;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile>.ti::before{content:none}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(1){--gym-icon:url('../assets/dark-ascension/gym/session.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(2){--gym-icon:url('../assets/dark-ascension/gym/history.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(3){--gym-icon:url('../assets/dark-ascension/gym/progress.svg')}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(4){--gym-icon:url('../assets/dark-ascension/gym/supplements.svg')}
+@media(max-height:650px){html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head{flex-basis:38%;height:38%;padding-bottom:8px}html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile{gap:3px}}
