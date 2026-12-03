@@ -402,3 +402,24 @@ html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-chi
 html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(3){--gym-icon:url('../assets/dark-ascension/gym/progress.svg')}
 html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:nth-child(4){--gym-icon:url('../assets/dark-ascension/gym/supplements.svg')}
 @media(max-height:650px){html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head{flex-basis:38%;height:38%;padding-bottom:8px}html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile{gap:3px}}
+
+/* 301 — Gym: continuous dark artwork below the existing hero, recessed live panels. */
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]::before{
+ background:linear-gradient(180deg,#090909 0%,#090909 28%,transparent 49%,transparent 83%,#090909 100%),url('../assets/dark-ascension/gym/ambient.svg') center bottom/100% 70% no-repeat,#090909;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym][data-art-hero=train]>.head::before{
+ background-image:linear-gradient(0deg,#090909 0%,#09090955 22%,transparent 46%),linear-gradient(90deg,#09090955,transparent 45%),url('../assets/dark-ascension/gym/hero.webp');
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym].has-tabs>main{padding-left:10px;padding-right:10px;background:transparent}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-grid{gap:9px;padding-top:4px;padding-bottom:14px}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile{
+ background:linear-gradient(145deg,#08080855,#08080880);border:1px solid #89837c99;border-radius:9px;
+ box-shadow:inset 0 0 0 1px #ffffff12,inset 0 0 16px #0009;isolation:isolate;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile::after{
+ display:block;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 0 0,#aa25264d,transparent 28%),radial-gradient(ellipse at 100% 100%,#a3202440,transparent 28%);
+ opacity:1;mask-image:none;-webkit-mask-image:none;mix-blend-mode:normal;
+}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile :is(strong,small){text-shadow:0 1px 4px #000,0 0 8px #000}
+html[data-art-theme=dark-ascension] #app[data-route=gym] .ascension-tile:active{filter:none;background-color:#ffffff12}
