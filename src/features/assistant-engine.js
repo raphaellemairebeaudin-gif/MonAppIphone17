@@ -1,5 +1,6 @@
 import {data} from '../core/data.js';
 import {dateKey} from '../core/dom.js';
+import {reviewDomain} from './review-engine.js';
 import {interpret,normalize} from './intent.js';
 const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 export function classify(text){return interpret(text).kind;}
@@ -44,7 +45,7 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
  if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
  if(kind==='taskCreateHelp')return 'Quelle tâche veux-tu ajouter ? Écris « Ajoute une tâche : » suivi du nom, et éventuellement de la date entre crochets.';
  if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
- if(kind==='taskAdvice')return 'Pour mieux gérer tes tâches, choisis une à trois priorités par jour, découpe les tâches longues en petites étapes et réserve un moment précis pour les réaliser. Tu peux me demander un bilan de ta journée pour appliquer ces conseils à tes tâches.';
+ if(kind==='taskAdvice')return reviewDomain('tasks');
  if(kind==='overdue'){
   const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
   return rows.length?summarizeTasks(rows,'en retard',dateKey(),truncated):'Tu n’as aucune tâche en retard.';
@@ -74,20 +75,16 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
   const all=[...rows,...old.rows].filter(x=>x.content!==text&&(!term||normalize(x.content).includes(normalize(term))));
   return all.length?'Voici des éléments enregistrés'+(term?' correspondant à ta recherche':' récemment')+' :\n\n'+all.slice(0,5).map(x=>'• '+x.content.slice(0,500)).join('\n')+(truncated||old.truncated?'\nRecherche limitée aux éléments consultés.':''):'Je n’ai trouvé aucun élément correspondant.';
  }
- if(kind==='domainQuery'&&topic==='finance')return 'Le module Budget n’est pas encore relié à mon moteur. Je ne peux pas analyser tes dépenses réelles pour l’instant. Une fois tes revenus et dépenses disponibles, je pourrai calculer ton solde, repérer les catégories qui augmentent et proposer des économies.';
- if(kind==='domainQuery'&&topic==='health')return 'Le suivi santé et entraînement reste à intégrer. Je pourrai ensuite utiliser tes séances et habitudes enregistrées pour te proposer des améliorations.';
- if(kind==='domainQuery'&&topic==='goals')return 'Le suivi des objectifs reste à intégrer. Je pourrai ensuite calculer ta progression et te proposer les prochaines étapes.';
+ if(kind==='domainQuery'&&topic)return reviewDomain(topic);
  if(kind==='thanks')return 'Avec plaisir !';
  if(kind==='negative')return 'D’accord. Je ne vais pas lancer cette action. Dis-moi ce que tu préfères.';
  if(kind==='ambiguousConfirmation')return 'À quoi veux-tu répondre exactement ? Je préfère vérifier avant de faire une action.';
  if(kind==='multi')return 'Tu évoques plusieurs sujets. Lequel veux-tu traiter en premier, ou souhaites-tu comparer les deux ?';
  if(kind==='noteAction')return 'Tu veux créer ou modifier une note ? Pour créer une note, écris « Ajoute une note : titre | contenu ». Pour modifier une note existante, ouvre l’espace Notes.';
- if(kind==='noteAdvice')return 'Je te conseille de donner un titre précis à chaque note, puis de regrouper les idées par sujet. Tu peux rechercher les notes d’un sujet en écrivant « Notes sur : sujet ».';
+ if(kind==='noteAdvice')return reviewDomain('notes');
  if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?';}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
- if(kind==='domainAdvice'){
-  const advice={finance:'Pour améliorer ton budget, commence par distinguer les dépenses fixes des dépenses variables, puis fixe une somme d’épargne réaliste. Je ne peux pas encore calculer tes dépenses réelles.',health:'Commence par un objectif réaliste et une routine progressive. Le suivi santé n’est pas encore connecté, donc je ne peux pas personnaliser ce conseil à partir de tes données.',goals:'Définis un résultat mesurable, une échéance réaliste et une prochaine action concrète. Le suivi automatique des objectifs reste à connecter.',mail:'Sépare les courriels qui demandent une action de ceux qui sont informatifs. Je n’ai pas encore accès à tes boîtes courriel.',interests:'Choisis une activité qui t’intéresse et réserve un moment régulier pour la pratiquer.',daily:'Commence par une petite routine réaliste et transforme les actions précises en tâches datées.'};return advice[topic]||'Quel résultat souhaites-tu obtenir ?';
- }
+ if(kind==='domainAdvice'&&topic)return reviewDomain(topic);
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
  if(kind==='hello')return 'Salut ! Je peux consulter tes tâches, préparer ta journée, retrouver tes notes et enregistrer de nouvelles tâches ou notes.';
  return 'Je ne reconnais pas encore cette demande. Essaie « Mes tâches aujourd’hui », « Mes tâches cette semaine », « Bilan de ma journée », « Mes notes », « Notes sur : budget », « Ajoute une tâche : Épicerie » ou « Ajoute une note : Idée | contenu ».';

@@ -6,3 +6,6 @@ Moteur déterministe en JavaScript, sans API IA, avec lecture authentifiée des 
 
 ## 1.7
 Analyse d'intention centralisée : sujet, demande, négation, ambiguïté. Contexte court en mémoire volatile pour les suivis de consultation des tâches. Les autres domaines distinguent discussion, conseil et action; aucune donnée non connectée n'est inventée. Les commandes de création explicites et confirmations restent nécessaires. Pas de modèle de langage ni de service externe. Les tests de classification ne remplacent pas les tests navigateur.
+
+## 1.8
+Moteur d'analyse commun : priorités essentielles, importantes, flexibles ou inconnues par domaine, budget mensuel déclaré en CAD, simulation 10 % des dépenses flexibles, tâches ouvertes et notes récentes. Les données restent dans Supabase et les calculs sont locaux. Les liens de recherche contiennent exclusivement une requête générique fixe par domaine; pas de recherche automatisée ni de transmission du contexte. Pas de liaison bancaire, santé ou courriel. Les sources sont des liens publics, pas des résultats récupérés automatiquement. Aucune action financière automatique.

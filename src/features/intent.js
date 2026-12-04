@@ -3,7 +3,7 @@ export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const topics={
  tasks:/\b(?:taches?|agenda|planning|productivite)\b/,
  notes:/\bnotes?\b/,
- finance:/\b(?:budget|finances?|depenses?|epargne|argent|revenus?|salaire)\b/,
+ finance:/\b(?:budget|finances?|depenses?|epargne|argent|revenus?|salaire|economis\w*)\b/,
  health:/\b(?:entrainements?|sante|nutrition|repas|sport|sommeil)\b/,
  goals:/\bobjectifs?\b/,
  mail:/\b(?:courriels?|emails?|mails?)\b/,
@@ -46,8 +46,8 @@ export function interpret(text,context=null){
   if(advice)return result('noteAdvice');
   return result('topicClarify');
  }
- if(action)return result('domainAction');
  if(advice)return result('domainAdvice');
+ if(action)return result('domainAction');
  if(query)return result('domainQuery');
  return result('topicClarify');
 }
