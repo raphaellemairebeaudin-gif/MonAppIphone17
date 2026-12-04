@@ -3,17 +3,32 @@ import {dateKey} from '../core/dom.js';
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 export function classify(text){
- const n=normalize(text);
- if(/^(?:ajoute|cree|planifie) (?:une |la )?tache\s*:/i.test(n))return 'addTask';
- if(/^(?:ajoute|cree|ecris) (?:une |la )?note\s*:/i.test(n))return 'addNote';
+ const n=normalize(text).replace(/[?!.,]+$/,'').trim();
+ const task=/\btaches?\b/.test(n);
+ const note=/\bnotes?\b/.test(n);
+ if(/\b(?:ne|n)\s+.{0,40}\bpas\b|\b(?:sans|pas besoin de)\b/.test(n))return 'unknown';
+ if(/^(?:ajoute|cree|planifie|rajoute|enregistre) (?:une |la )?tache\s*:/.test(n))return 'addTask';
+ if(/^(?:ajoute|cree|ecris) (?:une |la )?note\s*:/.test(n))return 'addNote';
+ if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return 'memory';
+ if(task){
+  if(/\b(?:supprim\w*|effac\w*|modifi\w*|deplac\w*|report\w*|terminer|coch\w*|decoch\w*|annul\w*|chang\w*)\b/.test(n))return 'taskEdit';
+  if(/\b(?:ajout\w*|cre\w*|planifi\w*|rajout\w*|enregistr\w*)\b/.test(n))return 'taskCreateHelp';
+  if(/\b(?:conseils?|prioris\w*|organis\w*|amelior\w*|gerer|gestion|productivite)\b/.test(n))return 'taskAdvice';
+  if(/\b(?:en retard|retard|en souffrance)\b/.test(n))return 'overdue';
+  if(/^(?:mes |les |quelles sont mes |quelles sont les |quelles |montre(?: moi)? (?:mes |les )?|affiche(?: moi)? (?:mes |les )?|liste(?: moi)? (?:mes |les )?|donne(?: moi)? (?:mes |les )?|dis(?: moi)? (?:mes |les )?|combien (?:de |j ai de )?|ai je des |est ce que j ai des )?taches?(?:\s+(?:du jour|de la journee|d aujourd hui|aujourd hui|pour aujourd hui|demain|pour demain|cette semaine|de la semaine|pour cette semaine|de demain|restantes|a faire|terminees|en cours))*$/.test(n)
+    || /^(?:peux tu|pourrais tu|est ce que tu peux) (?:me )?(?:montrer|afficher|lister|donner|dire) (?:mes |les )?taches?\b/.test(n))return 'tasks';
+  return 'taskClarify';
+ }
+ if(note){
+  if(/^(?:mes notes|(?:montre|affiche|liste) (?:moi )?mes notes|notes?(?: sur| contenant)\s*[: ]|recherche\s*:)/.test(n))return 'notes';
+  return 'unknown';
+ }
  if(/\b(budget|finances?|depenses?|epargne|argent)\b/.test(n))return 'finance';
- if(/\b(entrainement|sante|nutrition|repas|sport)\b/.test(n)&&!/\btaches?\b/.test(n))return 'health';
- if(/\b(objectifs?)\b/.test(n)&&!/\btaches?\b/.test(n))return 'goals';
- if(/\b(notes?)\b/.test(n))return 'notes';
- if(/\b(souviens|souvenir|memoire|retenu|rappelle moi ce que)\b/.test(n))return 'memory';
- if(/\b(taches?|agenda|planning|priorites?)\b/.test(n))return 'tasks';
- if(/\b(bilan|journee|organiser|conseils?|ameliorer|programme|productivite)\b/.test(n))return 'brief';
- if(/^(salut|bonjour|bonsoir|hello|allo|coucou)[ !?.]*$/.test(n))return 'hello';
+ if(/\b(entrainement|sante|nutrition|repas|sport)\b/.test(n))return 'health';
+ if(/\b(objectifs?)\b/.test(n))return 'goals';
+ if(/^(?:fais(?: moi)? (?:un |le )?|prepare(?: moi)? (?:ma |la )?|organise(?: moi)? (?:ma |la )?)?(?:bilan(?: de)? (?:ma |la )?journee|journee|bilan du jour|planning du jour)$/.test(n))return 'brief';
+ if(/^(?:qu est ce que|que) (?:j ai|dois je) (?:a )?faire\b/.test(n))return 'tasks';
+ if(/^(salut|bonjour|bonsoir|hello|allo|coucou)$/.test(n))return 'hello';
  return 'unknown';
 }
 export function taskRange(text,now=new Date()){
@@ -53,6 +68,14 @@ export async function answer(text,{history=[],privateMode=false,approve=()=>fals
   if(!approve('Créer la note « '+title+' » ?'))return 'Création annulée.';
   const rows=await data('personal_notes','','POST',{title,body});if(!rows?.length)throw Error('Création non confirmée');
   return 'Note ajoutée : '+title+'.';
+ }
+ if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
+ if(kind==='taskCreateHelp')return 'Quelle tâche veux-tu ajouter ? Écris « Ajoute une tâche : » suivi du nom, et éventuellement de la date entre crochets.';
+ if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
+ if(kind==='taskAdvice')return 'Pour mieux gérer tes tâches, choisis une à trois priorités par jour, découpe les tâches longues en petites étapes et réserve un moment précis pour les réaliser. Tu peux me demander un bilan de ta journée pour appliquer ces conseils à tes tâches.';
+ if(kind==='overdue'){
+  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
+  return rows.length?summarizeTasks(rows,'en retard',dateKey(),truncated):'Tu n’as aucune tâche en retard.';
  }
  if(kind==='tasks'||kind==='brief'){
   const [a,b,label]=taskRange(text);
