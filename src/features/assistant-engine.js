@@ -1,3 +1,6 @@
+import {extractPreferences,preferenceContext} from './personal-memory.js';
+import {loadGoals,goalSummary} from './goals.js';
+import {getInsights} from './insights.js';
 import {analysisPlan,budgetReview,combinedReview} from './reasoning.js';
 import {verifyUnderstanding} from './understanding-check.js';
 import {materialize,createTask} from './task-store.js';
@@ -30,9 +33,11 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
 }
 export async function answer(text,{history=[],context=null,resolvedIntent=null,knowledge=null,gaps=[],privateMode=false,approve=()=>false}={}){
  const intent=analysisPlan(text,resolvedIntent||verifyUnderstanding(text,interpret(text,context))),{kind,topic}=intent,n=normalize(text);
+ const preferences=privateMode?[]:preferenceContext(history,text);
+ const preferenceNote=preferences.length?'\n\nPréférences exprimées précédemment à prendre en compte : '+preferences.join(' ; ')+'. Vérifie qu’elles sont toujours valides.':'';
  const source=knowledge?.extract?'\n\nRepère public ('+(knowledge.provider||'Wikipédia')+', CC BY-SA) : '+knowledge.extract+'\nSource : '+knowledge.url:'';
- if(kind==='combinedReview')return (await combinedReview(intent))+source;
- if(kind==='budgetOptions')return (await budgetReview(text))+source;
+ if(kind==='combinedReview')return (await combinedReview(intent))+preferenceNote+source;
+ if(kind==='budgetOptions')return (await budgetReview(text))+preferenceNote+source;
  if(kind==='publicDefinition')return (knowledge?.hint||'Je ne dispose pas de définition vérifiée.')+(source||'\nLa recherche publique est indisponible.');
  if(kind==='uncertainAction')return intent.reason+' Je préfère vérifier ce détail plutôt que créer un élément incorrect. Quelle précision veux-tu que je respecte ?'+source;
  if(kind==='learning')return intent.valid?'Compris. Je retiens que « '+intent.phrase+' » signifie « '+intent.meaning+' ». Je pourrai réutiliser cette expression lorsqu’elle revient.':'Je peux apprendre une expression de consultation ou de conseil, mais pas une commande qui modifie ou supprime des données. Peux-tu préciser ce que tu souhaites consulter ?';
@@ -80,6 +85,8 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
   if(!found.length)return 'Aucune note correspondante'+(truncated?' dans les notes consultées.':'.');
   return (truncated?'Dans les notes consultées : ':'')+found.length+' note(s)'+(term?' correspondant à ta recherche':' enregistrée(s)')+'.\n\n'+found.slice(0,8).map(x=>'• '+x.title+(term&&x.body?' : '+x.body.slice(0,220):'')).join('\n')+(found.length>8?'\n… et d’autres.':'');
  }
+ if(kind==='insights'){const x=await getInsights();return (x.items.length?x.items.map(i=>i.title+' : '+i.body).join('\n\n'):'Aucune alerte détectée dans les données consultées.')+(x.partial?'\nAnalyse partielle.':'');}
+ if(kind==='preferences'){const p=extractPreferences(history);return p.length?'Voici les préférences que tu as exprimées :\n'+p.map(x=>'• '+x).join('\n'):'Je n’ai pas identifié de préférence explicite dans les messages consultés.';}
  if(kind==='memory'){
   const term=text.match(/(?:souviens[- ]toi de|souviens[- ]tu de|memoire\s*:|mémoire\s*:)\s*(.+?)\s*\??$/i)?.[1]?.trim();
   const {rows,truncated}=await readAll('agent_messages','?select=id,content,role,created_at&role=eq.user&order=created_at.desc,id.desc');
@@ -87,6 +94,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
   const all=[...rows,...old.rows].filter(x=>x.content!==text&&(!term||normalize(x.content).includes(normalize(term))));
   return all.length?'Voici des éléments enregistrés'+(term?' correspondant à ta recherche':' récemment')+' :\n\n'+all.slice(0,5).map(x=>'• '+x.content.slice(0,500)).join('\n')+(truncated||old.truncated?'\nRecherche limitée aux éléments consultés.':''):'Je n’ai trouvé aucun élément correspondant.';
  }
+ if(kind==='domainQuery'&&topic==='goals')return goalSummary(await loadGoals());
  if(kind==='domainQuery'&&topic)return reviewDomain(topic);
  if(kind==='cancel')return 'D’accord, je laisse cette demande de côté.';
  if(kind==='thanks')return 'Avec plaisir !';
@@ -97,7 +105,8 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
  if(kind==='noteAdvice')return (await reviewDomain('notes'))+source;
  if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?'+source;}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
- if(kind==='domainAdvice'&&topic)return (await reviewDomain(topic))+source;
+ if(kind==='domainAdvice'&&topic==='goals')return goalSummary(await loadGoals())+preferenceNote+source;
+ if(kind==='domainAdvice'&&topic)return (await reviewDomain(topic))+preferenceNote+source;
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
  if(kind==='hello')return 'Salut ! Je peux consulter tes tâches, préparer ta journée, retrouver tes notes et enregistrer de nouvelles tâches ou notes.';
  return 'Je ne suis pas certain de comprendre ce que tu souhaites.'+(gaps.length?' Certaines formes ne figurent pas dans mon lexique courant : '+gaps.join(', ')+'. Elles peuvent être des noms, des fautes ou des termes spécialisés.':'')+' Peux-tu préciser le résultat que tu veux obtenir ?'+source;
