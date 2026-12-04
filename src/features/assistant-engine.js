@@ -1,40 +1,12 @@
 import {data} from '../core/data.js';
 import {dateKey} from '../core/dom.js';
-const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
+import {interpret,normalize} from './intent.js';
 const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-export function classify(text){
- const n=normalize(text).replace(/[?!.,]+$/,'').trim();
- const task=/\btaches?\b/.test(n);
- const note=/\bnotes?\b/.test(n);
- if(/\b(?:ne|n)\s+.{0,40}\bpas\b|\b(?:sans|pas besoin de)\b/.test(n))return 'unknown';
- if(/^(?:ajoute|cree|planifie|rajoute|enregistre) (?:une |la )?tache\s*:/.test(n))return 'addTask';
- if(/^(?:ajoute|cree|ecris) (?:une |la )?note\s*:/.test(n))return 'addNote';
- if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return 'memory';
- if(task){
-  if(/\b(?:supprim\w*|effac\w*|modifi\w*|deplac\w*|report\w*|terminer|coch\w*|decoch\w*|annul\w*|chang\w*)\b/.test(n))return 'taskEdit';
-  if(/\b(?:ajout\w*|cre\w*|planifi\w*|rajout\w*|enregistr\w*)\b/.test(n))return 'taskCreateHelp';
-  if(/\b(?:conseils?|prioris\w*|organis\w*|amelior\w*|gerer|gestion|productivite)\b/.test(n))return 'taskAdvice';
-  if(/\b(?:en retard|retard|en souffrance)\b/.test(n))return 'overdue';
-  if(/^(?:mes |les |quelles sont mes |quelles sont les |quelles |montre(?: moi)? (?:mes |les )?|affiche(?: moi)? (?:mes |les )?|liste(?: moi)? (?:mes |les )?|donne(?: moi)? (?:mes |les )?|dis(?: moi)? (?:mes |les )?|combien (?:de |j ai de )?|ai je des |est ce que j ai des )?taches?(?:\s+(?:du jour|de la journee|d aujourd hui|aujourd hui|pour aujourd hui|demain|pour demain|cette semaine|de la semaine|pour cette semaine|de demain|restantes|a faire|terminees|en cours))*$/.test(n)
-    || /^(?:peux tu|pourrais tu|est ce que tu peux) (?:me )?(?:montrer|afficher|lister|donner|dire) (?:mes |les )?taches?\b/.test(n))return 'tasks';
-  return 'taskClarify';
- }
- if(note){
-  if(/^(?:mes notes|(?:montre|affiche|liste) (?:moi )?mes notes|notes?(?: sur| contenant)\s*[: ]|recherche\s*:)/.test(n))return 'notes';
-  return 'unknown';
- }
- if(/\b(budget|finances?|depenses?|epargne|argent)\b/.test(n))return 'finance';
- if(/\b(entrainement|sante|nutrition|repas|sport)\b/.test(n))return 'health';
- if(/\b(objectifs?)\b/.test(n))return 'goals';
- if(/^(?:fais(?: moi)? (?:un |le )?|prepare(?: moi)? (?:ma |la )?|organise(?: moi)? (?:ma |la )?)?(?:bilan(?: de)? (?:ma |la )?journee|journee|bilan du jour|planning du jour)$/.test(n))return 'brief';
- if(/^(?:qu est ce que|que) (?:j ai|dois je) (?:a )?faire\b/.test(n))return 'tasks';
- if(/^(salut|bonjour|bonsoir|hello|allo|coucou)$/.test(n))return 'hello';
- return 'unknown';
-}
+export function classify(text){return interpret(text).kind;}
 export function taskRange(text,now=new Date()){
  const n=normalize(text);const today=dateKey(now);
  if(/\bdemain\b/.test(n)){const d=dateKey(shift(now,1));return [d,d,'demain'];}
- if(/\bsemaine\b/.test(n)){const start=shift(now,-(now.getDay()+6)%7),end=shift(start,6);return [dateKey(start),dateKey(end),'cette semaine'];}
+ if(/\bsemaine\b/.test(n)){const next=/semaine prochaine/.test(n),start=shift(now,-(now.getDay()+6)%7+(next?7:0)),end=shift(start,6);return [dateKey(start),dateKey(end),next?'la semaine prochaine':'cette semaine'];}
  return [today,today,'aujourd’hui'];
 }
 async function readAll(table,query){const rows=[];for(let offset=0;offset<10000;offset+=500){const page=await data(table,query+'&limit=500&offset='+offset);rows.push(...page);if(page.length<500)return {rows,truncated:false};}return {rows,truncated:true};}
@@ -49,8 +21,8 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
  const first=pending.find(x=>x.due_date<=now)||pending[0];
  return out+'\n\nMon conseil : commence par « '+first.title+' »'+(first.due_date>now?' à la date prévue.':'.') ;
 }
-export async function answer(text,{history=[],privateMode=false,approve=()=>false}={}){
- const kind=classify(text),n=normalize(text);
+export async function answer(text,{history=[],context=null,privateMode=false,approve=()=>false}={}){
+ const intent=interpret(text,context),{kind,topic}=intent,n=normalize(text);
  if(kind==='addTask'||kind==='addNote'){
   if(privateMode)return 'Le mode temporaire ne crée pas de données permanentes. Réactive la mémoire pour enregistrer un élément.';
   const raw=text.slice(text.indexOf(':')+1).trim();
@@ -78,7 +50,7 @@ export async function answer(text,{history=[],privateMode=false,approve=()=>fals
   return rows.length?summarizeTasks(rows,'en retard',dateKey(),truncated):'Tu n’as aucune tâche en retard.';
  }
  if(kind==='tasks'||kind==='brief'){
-  const [a,b,label]=taskRange(text);
+  const [a,b,label]=taskRange(intent.query||text);
   const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&due_date=gte.'+a+'&due_date=lte.'+b+'&order=due_date.asc,id.asc');
   let out=summarizeTasks(rows,label,dateKey(),truncated);
   if(kind==='brief'){
@@ -102,9 +74,21 @@ export async function answer(text,{history=[],privateMode=false,approve=()=>fals
   const all=[...rows,...old.rows].filter(x=>x.content!==text&&(!term||normalize(x.content).includes(normalize(term))));
   return all.length?'Voici des éléments enregistrés'+(term?' correspondant à ta recherche':' récemment')+' :\n\n'+all.slice(0,5).map(x=>'• '+x.content.slice(0,500)).join('\n')+(truncated||old.truncated?'\nRecherche limitée aux éléments consultés.':''):'Je n’ai trouvé aucun élément correspondant.';
  }
- if(kind==='finance')return 'Le module Budget n’est pas encore relié à mon moteur. Je ne peux pas analyser tes dépenses réelles pour l’instant. Une fois tes revenus et dépenses disponibles, je pourrai calculer ton solde, repérer les catégories qui augmentent et proposer des économies.';
- if(kind==='health')return 'Le suivi santé et entraînement reste à intégrer. Je pourrai ensuite utiliser tes séances et habitudes enregistrées pour te proposer des améliorations.';
- if(kind==='goals')return 'Le suivi des objectifs reste à intégrer. Je pourrai ensuite calculer ta progression et te proposer les prochaines étapes.';
+ if(kind==='domainQuery'&&topic==='finance')return 'Le module Budget n’est pas encore relié à mon moteur. Je ne peux pas analyser tes dépenses réelles pour l’instant. Une fois tes revenus et dépenses disponibles, je pourrai calculer ton solde, repérer les catégories qui augmentent et proposer des économies.';
+ if(kind==='domainQuery'&&topic==='health')return 'Le suivi santé et entraînement reste à intégrer. Je pourrai ensuite utiliser tes séances et habitudes enregistrées pour te proposer des améliorations.';
+ if(kind==='domainQuery'&&topic==='goals')return 'Le suivi des objectifs reste à intégrer. Je pourrai ensuite calculer ta progression et te proposer les prochaines étapes.';
+ if(kind==='thanks')return 'Avec plaisir !';
+ if(kind==='negative')return 'D’accord. Je ne vais pas lancer cette action. Dis-moi ce que tu préfères.';
+ if(kind==='ambiguousConfirmation')return 'À quoi veux-tu répondre exactement ? Je préfère vérifier avant de faire une action.';
+ if(kind==='multi')return 'Tu évoques plusieurs sujets. Lequel veux-tu traiter en premier, ou souhaites-tu comparer les deux ?';
+ if(kind==='noteAction')return 'Tu veux créer ou modifier une note ? Pour créer une note, écris « Ajoute une note : titre | contenu ». Pour modifier une note existante, ouvre l’espace Notes.';
+ if(kind==='noteAdvice')return 'Je te conseille de donner un titre précis à chaque note, puis de regrouper les idées par sujet. Tu peux rechercher les notes d’un sujet en écrivant « Notes sur : sujet ».';
+ if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?';}
+ if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
+ if(kind==='domainAdvice'){
+  const advice={finance:'Pour améliorer ton budget, commence par distinguer les dépenses fixes des dépenses variables, puis fixe une somme d’épargne réaliste. Je ne peux pas encore calculer tes dépenses réelles.',health:'Commence par un objectif réaliste et une routine progressive. Le suivi santé n’est pas encore connecté, donc je ne peux pas personnaliser ce conseil à partir de tes données.',goals:'Définis un résultat mesurable, une échéance réaliste et une prochaine action concrète. Le suivi automatique des objectifs reste à connecter.',mail:'Sépare les courriels qui demandent une action de ceux qui sont informatifs. Je n’ai pas encore accès à tes boîtes courriel.',interests:'Choisis une activité qui t’intéresse et réserve un moment régulier pour la pratiquer.',daily:'Commence par une petite routine réaliste et transforme les actions précises en tâches datées.'};return advice[topic]||'Quel résultat souhaites-tu obtenir ?';
+ }
+ if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
  if(kind==='hello')return 'Salut ! Je peux consulter tes tâches, préparer ta journée, retrouver tes notes et enregistrer de nouvelles tâches ou notes.';
  return 'Je ne reconnais pas encore cette demande. Essaie « Mes tâches aujourd’hui », « Mes tâches cette semaine », « Bilan de ma journée », « Mes notes », « Notes sur : budget », « Ajoute une tâche : Épicerie » ou « Ajoute une note : Idée | contenu ».';
 }

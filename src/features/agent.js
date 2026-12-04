@@ -1,3 +1,4 @@
+import {interpret} from './intent.js';
 import {answer} from './assistant-engine.js';
 import {data} from '../core/data.js';
 import {memoryCommand,matchesMemory} from './memory-commands.js';
@@ -7,7 +8,7 @@ export function renderAgent(root){
  welcome.append(node('div','','orb'),node('h1','Comment vas-tu aujourd’hui ?'),node('p','Ton assistant personnel.'));
  log.setAttribute('aria-label','Historique des messages');log.setAttribute('role','log');status.setAttribute('role','status');input.placeholder='Écris un message…';input.setAttribute('aria-label','Message');input.maxLength=8000;input.required=true;input.rows=1;send.setAttribute('aria-label','Envoyer');send.disabled=true;
  form.append(input,send);composer.append(status,form);section.append(log,composer);root.append(section);
- let busy=false,paused=false,ready=false,saved=[],local=[];
+ let busy=false,paused=false,ready=false,saved=[],local=[],context=null;
  const active=()=>section.isConnected;
  function bubble(content,role='assistant'){log.append(node('div',content,'bubble '+role));}
  function redraw(){if(!active())return;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);log.scrollTop=log.scrollHeight;}
@@ -24,9 +25,10 @@ export function renderAgent(root){
  busy=true;send.disabled=true;input.disabled=true;
  try{
   const cmd=memoryCommand(text);
+  if(cmd.kind!=='normal')context=null;
   if(cmd.kind==='all'){
    if(!confirm('Supprimer définitivement tous les messages et souvenirs de ton agent ? Tes notes et tâches restent intactes.'))return;
-   await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];await load();reply('Historique et souvenirs supprimés.');
+   await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];context=null;await load();reply('Historique et souvenirs supprimés.');
   }else if(cmd.kind==='last'){
    const last=saved.slice().reverse().find(row=>row.role==='user');
    if(local.some(row=>row.role==='user')){const i=local.findLastIndex(row=>row.role==='user');local.splice(i,1);reply('Message temporaire retiré.');}
@@ -40,7 +42,7 @@ export function renderAgent(root){
   }else if(cmd.kind==='resume'){paused=false;reply('Mémoire automatique réactivée.');
   }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});redraw();reply(await answer(cmd.content,{privateMode:true}));
   }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
-  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{response=await answer(text,{history:saved,approve:question=>active()&&confirm(question)});}catch{response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
+  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{const next=interpret(text,context);response=await answer(text,{history:saved,context,approve:question=>active()&&confirm(question)});context=next.kind==='tasks'?next:null;}catch{response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
   input.value='';resize();hint();
  }catch{status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
  finally{busy=false;send.disabled=!ready;input.disabled=false;}

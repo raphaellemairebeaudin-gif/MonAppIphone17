@@ -3,3 +3,6 @@ L'historique des messages est la source de mémoire automatique. Aucun doublon n
 
 ## 1.5 — moteur maison
 Moteur déterministe en JavaScript, sans API IA, avec lecture authentifiée des tâches, notes et souvenirs; création de tâches et notes uniquement après confirmation. Les réponses normales sont sauvegardées, les réponses temporaires non. Les commandes de création utilisent les deux-points; une date explicite se place entre crochets. Budget, santé et objectifs non connectés : aucune donnée inventée. Analyse limitée aux demandes reconnues et à 10 000 éléments par lecture. Aucun changement de schéma ni accès externe. Les conseils ne sont pas un modèle de langage.
+
+## 1.7
+Analyse d'intention centralisée : sujet, demande, négation, ambiguïté. Contexte court en mémoire volatile pour les suivis de consultation des tâches. Les autres domaines distinguent discussion, conseil et action; aucune donnée non connectée n'est inventée. Les commandes de création explicites et confirmations restent nécessaires. Pas de modèle de langage ni de service externe. Les tests de classification ne remplacent pas les tests navigateur.
