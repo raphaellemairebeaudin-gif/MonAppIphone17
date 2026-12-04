@@ -6,6 +6,8 @@ const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 export function classify(text){return interpret(text).kind;}
 export function taskRange(text,now=new Date()){
  const n=normalize(text);const today=dateKey(now);
+ if(/\bapres demain\b/.test(n)){const d=dateKey(shift(now,2));return [d,d,'après-demain'];}
+ if(/\bhier\b/.test(n)){const d=dateKey(shift(now,-1));return [d,d,'hier'];}
  if(/\bdemain\b/.test(n)){const d=dateKey(shift(now,1));return [d,d,'demain'];}
  if(/\bsemaine\b/.test(n)){const next=/semaine prochaine/.test(n),start=shift(now,-(now.getDay()+6)%7+(next?7:0)),end=shift(start,6);return [dateKey(start),dateKey(end),next?'la semaine prochaine':'cette semaine'];}
  return [today,today,'aujourd’hui'];
@@ -51,7 +53,8 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
  if(kind==='tasks'||kind==='brief'){
   const [a,b,label]=taskRange(intent.query||text);
   const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&due_date=gte.'+a+'&due_date=lte.'+b+'&order=due_date.asc,id.asc');
-  let out=summarizeTasks(rows,label,dateKey(),truncated);
+  let out;
+  if(intent.filter){const filtered=rows.filter(x=>intent.filter==='done'?x.completed:!x.completed);out=filtered.length?filtered.length+' tâche(s) '+(intent.filter==='done'?'terminée(s)':'à faire')+' '+label+' :\n'+filtered.slice(0,12).map(x=>'• '+x.title+' — '+x.due_date).join('\n')+(filtered.length>12?'\n… et d’autres.':''):'Aucune tâche '+(intent.filter==='done'?'terminée':'à faire')+' '+label+'.';if(truncated)out+='\nAnalyse partielle.';}else out=summarizeTasks(rows,label,dateKey(),truncated);
   if(kind==='brief'){
    const overdue=await data('personal_tasks','?select=id,title,due_date&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc&limit=6');
    if(overdue.length)out+='\n\nEn retard :\n'+overdue.slice(0,5).map(x=>'• '+x.title+' — '+x.due_date).join('\n')+(overdue.length>5?'\n… et d’autres.':'');
@@ -74,6 +77,7 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
   return all.length?'Voici des éléments enregistrés'+(term?' correspondant à ta recherche':' récemment')+' :\n\n'+all.slice(0,5).map(x=>'• '+x.content.slice(0,500)).join('\n')+(truncated||old.truncated?'\nRecherche limitée aux éléments consultés.':''):'Je n’ai trouvé aucun élément correspondant.';
  }
  if(kind==='domainQuery'&&topic)return reviewDomain(topic);
+ if(kind==='cancel')return 'D’accord, je laisse cette demande de côté.';
  if(kind==='thanks')return 'Avec plaisir !';
  if(kind==='negative')return 'D’accord. Je ne vais pas lancer cette action. Dis-moi ce que tu préfères.';
  if(kind==='ambiguousConfirmation')return 'À quoi veux-tu répondre exactement ? Je préfère vérifier avant de faire une action.';

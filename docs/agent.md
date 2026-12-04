@@ -12,3 +12,6 @@ Moteur d'analyse commun : priorités essentielles, importantes, flexibles ou inc
 
 ## 1.9
 Extraction de tâches et notes depuis des formulations naturelles françaises, dates relatives et jours de semaine, contexte de clarification en mémoire volatile. Confirmation obligatoire avant création; aucun rappel système n'est envoyé. Pas de modèle de langage : couverture limitée aux formulations reconnues. Les écritures sont soumises à confirmation et RLS.
+
+## 2.0
+Contexte de conversation étendu aux consultations et conseils de tous les domaines. Suivis de tâches par date, statut, annulation ou précision; les remerciements conservent le contexte. Contexte volatile, effacé lors des commandes de mémoire et en quittant le chat. Aucun apprentissage statistique, aucune nouvelle API. Les écritures nécessitent toujours une confirmation. Les consultations de mémoire passent avant les rappels.

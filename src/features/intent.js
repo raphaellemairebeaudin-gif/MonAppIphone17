@@ -4,13 +4,32 @@ export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const topics={
  tasks:/\b(?:taches?|agenda|planning|productivite)\b/,
  notes:/\bnotes?\b/,
- finance:/\b(?:budget|finances?|depenses?|epargne|argent|revenus?|salaire|economis\w*)\b/,
+ finance:/\b(?:budget|finances?|depenses?|epargne|argent|revenus?|salaire|economis\w*|economies?|factures?|abonnements?)\b/,
  health:/\b(?:entrainements?|sante|nutrition|repas|sport|sommeil)\b/,
  goals:/\bobjectifs?\b/,
  mail:/\b(?:courriels?|emails?|mails?)\b/,
  interests:/\b(?:loisirs?|centres? d interet|passions?)\b/,
  daily:/\b(?:maison|vie quotidienne|menage)\b/
 };
+// Reuse only the immediately preceding, recognized topic; never infer a write from a generic follow-up.
+export function followUp(n,context){
+ if(!context?.topic)return null;
+ const topic=context.topic;
+ if(/^(?:non |finalement |plutot |en fait )?(?:annule|laisse tomber|oublie la demande|stop|non merci)$/.test(n))return {kind:'cancel',topic};
+ if(context.kind==='tasks'&&/^(?:et |pour |plutot |finalement |non )?(?:apres demain|aujourd hui|demain|cette semaine|la semaine prochaine|hier)$/.test(n))return {kind:'tasks',topic,query:n};
+ if(context.kind==='tasks'&&/^(?:et |seulement |juste )?(?:les )?(?:terminees|restantes|a faire|en cours|en retard)$/.test(n))return {kind:/en retard/.test(n)?'overdue':'tasks',topic,query:context.query||'aujourd hui',filter:/terminees/.test(n)?'done':'pending'};
+ if(/^(?:et |alors )?(?:comment (?:je peux |puis je |faire pour )?(?:ameliorer|optimiser|economiser|faire mieux|m organiser|reduire)(?: ca| cela| plus)?|(?:donne moi |as tu )?(?:des |un )?conseils?|que me conseilles tu|comment faire mieux|qu est ce que tu me conseilles|comment je peux economiser plus)$/.test(n))return {kind:topic==='tasks'?'taskAdvice':topic==='notes'?'noteAdvice':'domainAdvice',topic};
+ if(context.kind==='topicClarify'&&/^(?:consulter|voir|afficher|analyser)(?: les informations| mes donnees| ca)?$/.test(n))return {kind:topic==='tasks'?'tasks':topic==='notes'?'notes':'domainQuery',topic};
+ if(context.kind==='taskClarify'&&/^(?:ajouter|creer)(?: une tache)?$/.test(n))return {kind:'taskCreateHelp',topic:'tasks'};
+ if(context.kind==='taskClarify'&&/^(?:consulter|voir|afficher)(?: mes taches)?$/.test(n))return {kind:'tasks',topic:'tasks'};
+ return null;
+}
+export function rememberContext(intent,previous,text){
+ if(intent.kind==='thanks')return previous;
+ if(['tasks','taskCreateHelp','taskClarify','taskAdvice','notes','noteAdvice','domainQuery','domainAdvice','topicClarify','brief','overdue'].includes(intent.kind)&&intent.topic)return {...intent,...(intent.kind==='tasks'?{query:intent.query||text}: {})};
+ return null;
+}
+
 export function interpret(text,context=null){
  const n=normalize(text).replace(/[?!.,]+$/,'').trim();
  const domains=Object.keys(topics).filter(k=>topics[k].test(n));
@@ -18,6 +37,8 @@ export function interpret(text,context=null){
  const result=(kind,extra={})=>({kind,topic,...extra});
  if(!n)return result('unknown');
  if(/\b(?:ne|n)\s+.{0,50}\b(?:pas|plus|jamais)\b|\b(?:pas besoin de|sans afficher|sans montrer)\b/.test(n))return result('negative');
+ if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
+ const continuation=followUp(n,context);if(continuation)return continuation;
  const natural=naturalCommand(text,context);if(natural)return natural;
  if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
  if(/^(?:merci(?: beaucoup)?|super|parfait|ok|d accord|good|genial)$/.test(n))return result('thanks');
@@ -31,7 +52,7 @@ export function interpret(text,context=null){
  if(domains.length>1)return result('multi');
  if(!topic)return result('unknown');
  const action=/\b(?:ajout\w*|creer?|cree\w*|planifi\w*|rajout\w*|enregistr\w*|supprim\w*|effac\w*|modifi\w*|deplac\w*|report\w*|coch\w*|decoch\w*|annul\w*|chang\w*)\b/.test(n);
- const advice=/\b(?:conseil\w*|prioris\w*|organis\w*|amelior\w*|optimis\w*|gerer|gestion|comment|aide moi|reduire|economiser)\b/.test(n);
+ const advice=/\b(?:conseil\w*|prioris\w*|organis\w*|amelior\w*|optimis\w*|gerer|gestion|comment|aide moi|reduire|economis\w*|economies?)\b/.test(n);
  const query=/^(?:mes |mon |ma |les |le |la |quelles? (?:sont|est) |combien |quel(?:le)? |montre |affiche |liste |donne |dis |analyse |consulte |peux tu |pourrais tu |est ce que )/.test(n);
  if(topic==='tasks'){
   if(/\b(?:supprim\w*|effac\w*|modifi\w*|deplac\w*|report\w*|terminer|coch\w*|decoch\w*|annul\w*|chang\w*)\b/.test(n)&&action)return result('taskEdit');

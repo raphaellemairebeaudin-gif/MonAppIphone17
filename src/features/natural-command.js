@@ -30,6 +30,7 @@ export function naturalCommand(text,context=null,now=new Date()){
  const note=new RegExp('^'+prefix+'(?:ajout(?:e|er)|cr(?:ee|eer)|ecri(?:s|re)|enregistr(?:e|er))\\s+(?:(?:une|la|ma|nouvelle)\\s+)*note(?:\\s+|\\s*:\\s*|$)','i').exec(n);
  if(note){const raw=original.slice(note[0].length).replace(/^\s*:\s*/,'').trim();return {kind:raw?'addNote':'noteAction',topic:'notes',raw};}
  if(context?.kind==='taskCreateHelp'&&!/^(?:oui|non|merci|annule|stop|parfait|bonjour|salut|je ne|je veux|comment|pourquoi|quelles?|combien|montre|affiche|mes |mon |ma |ajoute|ajouter|cree|crée)\b/i.test(n)&&!/[?]$/.test(n)&&!/\b(?:budget|finances|notes|sante|objectifs|courriels)\b/.test(n)){
- const payload=taskPayload(original,now,context.payload?.pending||{});return {kind:payload.error?'taskCreateHelp':'addTask',topic:'tasks',payload};}
+ const pending=context.payload?.pending||{};
+ const payload=taskPayload(original,now,pending);return {kind:payload.error?'taskCreateHelp':'addTask',topic:'tasks',payload};}
  return null;
 }
