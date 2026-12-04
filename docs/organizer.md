@@ -1,0 +1,2 @@
+# Organisation 1.3
+Tâches datées, priorité, cochage réversible, suppression, vues aujourd'hui et semaine civile locale (lundi-dimanche). Notes texte avec titre, création, modification, recherche sur les 500 dernières notes, suppression et sauvegarde explicite. Les deux tables personal_tasks et personal_notes sont protégées par RLS propriétaire et grants authentifiés uniquement. Aucune donnée n'est transmise à l'IA. Les données historiques restent inchangées. Les rappels, récurrences, dossiers et pièces jointes restent à développer.
