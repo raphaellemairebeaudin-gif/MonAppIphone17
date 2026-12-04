@@ -1,0 +1,3 @@
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';import {accessToken} from './auth.js';
+const tables=new Set(['agent_messages','agent_memory']);
+export async function data(table,query='',method='GET',body){const token=accessToken();if(!token||!tables.has(table))throw new Error('Session indisponible');const res=await fetch(SUPABASE_URL+'/rest/v1/'+table+query,{method,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:method==='POST'?'return=representation':'return=minimal'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw new Error('Opération indisponible');return res.status===204?null:res.json();}
