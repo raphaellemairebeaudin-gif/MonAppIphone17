@@ -1,3 +1,4 @@
+import {extractRepeat} from './recurrence.js';
 import {dateKey} from '../core/dom.js';
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'");
 const days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -5,6 +6,10 @@ const dates=/\b(?:apres[- ]demain|demain|aujourd'hui|(?:ce |cette )?(?:dimanche|
 function dateValue(s,now){const d=new Date(now);if(s==='demain')d.setDate(d.getDate()+1);else if(/^apres[- ]demain$/.test(s))d.setDate(d.getDate()+2);else if(s!=="aujourd'hui"){const day=days.findIndex(x=>s.includes(x));if(day<0)return null;let delta=(day-d.getDay()+7)%7;if(/prochain/.test(s)&&!delta)delta=7;d.setDate(d.getDate()+delta);}return dateKey(d);}
 export function taskPayload(raw,now=new Date(),previous={}){
  let text=raw.trim().replace(/^[\s:;,]+|[\s.!?]+$/g,''),due=previous.due_date||null,priority=previous.priority||'normal';
+ const repeat=extractRepeat(text);
+ if(repeat.error)return {error:repeat.error,pending:previous};
+ const rule=repeat.rule||previous.recurrence||null;
+ text=repeat.title;
  const explicit=text.match(/\[(\d{4}-\d{2}-\d{2})\]\s*$/);
  if(explicit){due=explicit[1];text=text.slice(0,explicit.index).trim();}
  if(/\s+(?:priorit[eé] haute|haute priorit[eé]|urgent[e]?)$/i.test(text)){text=text.replace(/\s*[,;]?\s*(?:priorit[eé] haute|haute priorit[eé]|urgent[e]?)$/i,'').trim();priority='high';}
@@ -16,9 +21,9 @@ export function taskPayload(raw,now=new Date(),previous={}){
  if(/^allez\s+au\b/i.test(text))text=text.replace(/^allez/i,'Aller');
  if(text)text=text[0].toUpperCase()+text.slice(1);
  const title=text||previous.title;
- if(!title||title.length>300)return {error:'Quelle tâche veux-tu ajouter ?',pending:{due_date:due,priority}};
- if(due){const d=new Date(due+'T12:00:00');if(!Number.isFinite(d.getTime())||dateKey(d)!==due)return {error:'Cette date est invalide. Quel jour veux-tu choisir ?',pending:{title,priority}};}
- return {title,due_date:due||dateKey(now),priority};
+ if(!title||title.length>300)return {error:'Quelle tâche veux-tu ajouter ?',pending:{due_date:due,priority,recurrence:rule}};
+ if(due){const d=new Date(due+'T12:00:00');if(!Number.isFinite(d.getTime())||dateKey(d)!==due)return {error:'Cette date est invalide. Quel jour veux-tu choisir ?',pending:{title,priority,recurrence:rule}};}
+ return {title,due_date:due||dateKey(now),priority,...(rule?{recurrence:rule}:{})};
 }
 export function naturalCommand(text,context=null,now=new Date()){
  const original=text.trim(),n=fold(original);

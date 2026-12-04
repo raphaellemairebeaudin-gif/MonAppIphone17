@@ -18,3 +18,6 @@ Contexte de conversation étendu aux consultations et conseils de tous les domai
 
 ## 2.1
 Apprentissage déterministe de formulations personnelles à partir des corrections explicites ou reformulations après une demande de clarification. Les associations sont reconstruites depuis les 100 derniers messages chargés, sans stockage supplémentaire, et disparaissent si les messages sources sont effacés. Seules les intentions de consultation et conseil sont apprises; aucune création, modification ou suppression ne peut être déclenchée par un alias. Le mode temporaire ne participe pas à cet apprentissage. Les expressions temporelles relatives ne sont pas apprises comme alias. Pas d'entraînement de modèle.
+
+## 2.2
+Séries récurrentes : intervalle de 1 à 365 jours ou jours de semaine; occurrences matérialisées à la consultation, unicité par série/date, RLS propriétaire. Une suppression d'occurrence masque celle-ci sans recréer la tâche. Pas de notifications système. Les séries sont créées sans date de fin.

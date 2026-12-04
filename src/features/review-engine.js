@@ -1,3 +1,4 @@
+import {materialize} from './task-store.js';
 import {data} from '../core/data.js';
 import {dateKey} from '../core/dom.js';
 export const domains={finance:'Finances',health:'Santé et entraînement',goals:'Objectifs',tasks:'Productivité',notes:'Notes',mail:'Courriels',interests:'Centres d’intérêt',daily:'Vie quotidienne'};
@@ -42,7 +43,7 @@ export async function reviewDomain(domain){
  for(let offset=0;offset<5000;offset+=500){const batch=await data('personal_review_items','?select=id,domain,title,importance,kind,amount_cents,detail&domain=eq.'+domain+'&order=id.asc&limit=500&offset='+offset);rows.push(...batch);if(batch.length<500)break;if(offset===4500)truncated=true;}
  let out=analyzeItems(rows,domain);
  if(domain==='tasks'){
-  const today=dateKey();const tasks=await data('personal_tasks','?select=title,due_date,priority,completed&completed=eq.false&due_date=lte.'+today+'&order=due_date.asc,id.asc&limit=100');
+  const today=dateKey();await materialize(today,today);const tasks=await data('personal_tasks','?select=title,due_date,priority,completed&skipped=eq.false&completed=eq.false&due_date=lte.'+today+'&order=due_date.asc,id.asc&limit=100');
   if(tasks.length){const high=tasks.filter(x=>x.priority==='high');out+='\n\nTâches ouvertes arrivées à échéance : '+tasks.length+(tasks.length===100?' ou plus':'')+'. '+(high.length?'Commence par une priorité haute, par exemple « '+high[0].title+' ».':'Choisis une tâche à échéance proche, par exemple « '+tasks[0].title+' ».');}
  }
  if(domain==='notes'){const notes=await data('personal_notes','?select=id,title&order=created_at.desc,id.desc&limit=10');if(notes.length)out+='\n\nTu as '+notes.length+(notes.length===10?' ou plus':'')+' note(s) récente(s). Examine les idées qui nécessitent une prochaine action.';}

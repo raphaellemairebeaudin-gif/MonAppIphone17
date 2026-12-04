@@ -1,3 +1,5 @@
+import {materialize,createTask} from './task-store.js';
+import {repeatLabel} from './recurrence.js';
 import {data} from '../core/data.js';
 import {dateKey} from '../core/dom.js';
 import {reviewDomain} from './review-engine.js';
@@ -33,9 +35,10 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,p
   if(kind==='addTask'){
    const payload=intent.payload;
    if(!payload||payload.error)return payload?.error||'Quelle tâche veux-tu ajouter ?';
-   if(!approve('Créer la tâche « '+payload.title+' » pour le '+payload.due_date+' ?'))return 'Création annulée.';
-   const rows=await data('personal_tasks','','POST',payload);if(!rows?.length)throw Error('Création non confirmée');
-   return 'Tâche ajoutée : '+payload.title+' — '+payload.due_date+'.';
+   const repeat=repeatLabel(payload.recurrence);
+   if(!approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+' ?'))return 'Création annulée.';
+   await createTask(payload);
+   return 'Tâche ajoutée : '+payload.title+' — '+(repeat?repeat+' à partir du ':'')+payload.due_date+'.';
   }
   const split=raw.indexOf('|'),title=(split<0?raw:raw.slice(0,split)).trim(),body=split<0?'':raw.slice(split+1).trim();
   if(!title||title.length>200||body.length>50000)return 'Utilise un titre de 200 caractères maximum et un contenu de 50 000 caractères maximum.';
@@ -48,16 +51,16 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,p
  if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
  if(kind==='taskAdvice')return reviewDomain('tasks');
  if(kind==='overdue'){
-  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
+  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&skipped=eq.false&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
   return rows.length?summarizeTasks(rows,'en retard',dateKey(),truncated):'Tu n’as aucune tâche en retard.';
  }
  if(kind==='tasks'||kind==='brief'){
-  const [a,b,label]=taskRange(intent.query||text);
-  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&due_date=gte.'+a+'&due_date=lte.'+b+'&order=due_date.asc,id.asc');
+  const [a,b,label]=taskRange(intent.query||text);await materialize(a,b);
+  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&skipped=eq.false&due_date=gte.'+a+'&due_date=lte.'+b+'&order=due_date.asc,id.asc');
   let out;
   if(intent.filter){const filtered=rows.filter(x=>intent.filter==='done'?x.completed:!x.completed);out=filtered.length?filtered.length+' tâche(s) '+(intent.filter==='done'?'terminée(s)':'à faire')+' '+label+' :\n'+filtered.slice(0,12).map(x=>'• '+x.title+' — '+x.due_date).join('\n')+(filtered.length>12?'\n… et d’autres.':''):'Aucune tâche '+(intent.filter==='done'?'terminée':'à faire')+' '+label+'.';if(truncated)out+='\nAnalyse partielle.';}else out=summarizeTasks(rows,label,dateKey(),truncated);
   if(kind==='brief'){
-   const overdue=await data('personal_tasks','?select=id,title,due_date&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc&limit=6');
+   const overdue=await data('personal_tasks','?select=id,title,due_date&skipped=eq.false&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc&limit=6');
    if(overdue.length)out+='\n\nEn retard :\n'+overdue.slice(0,5).map(x=>'• '+x.title+' — '+x.due_date).join('\n')+(overdue.length>5?'\n… et d’autres.':'');
    out+='\n\nPour mieux organiser ta journée, réserve un moment aux priorités avant les tâches secondaires.';
   }
