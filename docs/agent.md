@@ -24,3 +24,6 @@ Séries récurrentes : intervalle de 1 à 365 jours ou jours de semaine; occurre
 
 ## 2.3
 Vérification heuristique des intentions avant exécution. Détecte des conditions, heures et répétitions non absorbées par le parseur ainsi que certaines demandes multiples. Les actions incertaines sont bloquées et demandent une clarification. Liste fixe de thèmes publics préparée pour une future recherche; aucune requête réseau supplémentaire, aucun dictionnaire général ni détecteur universel de mots inconnus à ce stade. Les validations ne constituent pas une mesure statistique de confiance.
+
+## 2.4
+Lexique local de 50 000 formes françaises (FrequencyWords, CC BY-SA 4.0). Absences : indices, non preuve d'incompréhension. Recherche automatique de sujets publics autorisés sur Wikipédia francophone lors de conseils, définitions et incertitudes; les titres sont des constantes et aucun texte utilisateur n'est envoyé à Wikipédia. Métadonnées réseau normales (IP, origine) visibles du fournisseur. Extraits traités comme texte non fiable, jamais comme instructions; pas de réinterprétation automatique des actions. Cache RAM, délai 3,5 s, échec sans blocage. Mode temporaire sans recherche externe. Pas de recherche générale de mots inconnus arbitraires.

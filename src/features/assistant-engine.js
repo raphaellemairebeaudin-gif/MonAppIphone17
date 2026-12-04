@@ -27,9 +27,11 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
  const first=pending.find(x=>x.due_date<=now)||pending[0];
  return out+'\n\nMon conseil : commence par « '+first.title+' »'+(first.due_date>now?' à la date prévue.':'.') ;
 }
-export async function answer(text,{history=[],context=null,resolvedIntent=null,privateMode=false,approve=()=>false}={}){
+export async function answer(text,{history=[],context=null,resolvedIntent=null,knowledge=null,gaps=[],privateMode=false,approve=()=>false}={}){
  const intent=resolvedIntent||verifyUnderstanding(text,interpret(text,context)),{kind,topic}=intent,n=normalize(text);
- if(kind==='uncertainAction')return intent.reason+' Je préfère vérifier ce détail plutôt que créer un élément incorrect. Quelle précision veux-tu que je respecte ?';
+ const source=knowledge?.extract?'\n\nRepère public (Wikipédia, CC BY-SA) : '+knowledge.extract+'\nSource : '+knowledge.url:'';
+ if(kind==='publicDefinition')return (knowledge?.hint||'Je ne dispose pas de définition vérifiée.')+(source||'\nLa recherche publique est indisponible.');
+ if(kind==='uncertainAction')return intent.reason+' Je préfère vérifier ce détail plutôt que créer un élément incorrect. Quelle précision veux-tu que je respecte ?'+source;
  if(kind==='learning')return intent.valid?'Compris. Je retiens que « '+intent.phrase+' » signifie « '+intent.meaning+' ». Je pourrai réutiliser cette expression lorsqu’elle revient.':'Je peux apprendre une expression de consultation ou de conseil, mais pas une commande qui modifie ou supprime des données. Peux-tu préciser ce que tu souhaites consulter ?';
  if(kind==='addTask'||kind==='addNote'){
   if(privateMode)return 'Le mode temporaire ne crée pas de données permanentes. Réactive la mémoire pour enregistrer un élément.';
@@ -49,9 +51,9 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,p
   return 'Note ajoutée : '+title+'.';
  }
  if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
- if(kind==='taskCreateHelp')return intent.payload?.error||'Quelle tâche veux-tu ajouter et pour quel jour ?';
+ if(kind==='taskCreateHelp')return (intent.payload?.error||'Quelle tâche veux-tu ajouter et pour quel jour ?')+source;
  if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
- if(kind==='taskAdvice')return reviewDomain('tasks');
+ if(kind==='taskAdvice')return (await reviewDomain('tasks'))+source;
  if(kind==='overdue'){
   const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&skipped=eq.false&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
   return rows.length?summarizeTasks(rows,'en retard',dateKey(),truncated):'Tu n’as aucune tâche en retard.';
@@ -89,11 +91,11 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,p
  if(kind==='ambiguousConfirmation')return 'À quoi veux-tu répondre exactement ? Je préfère vérifier avant de faire une action.';
  if(kind==='multi')return 'Tu évoques plusieurs sujets. Lequel veux-tu traiter en premier, ou souhaites-tu comparer les deux ?';
  if(kind==='noteAction')return 'Que souhaites-tu noter ou modifier ?';
- if(kind==='noteAdvice')return reviewDomain('notes');
+ if(kind==='noteAdvice')return (await reviewDomain('notes'))+source;
  if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?';}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
- if(kind==='domainAdvice'&&topic)return reviewDomain(topic);
+ if(kind==='domainAdvice'&&topic)return (await reviewDomain(topic))+source;
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
  if(kind==='hello')return 'Salut ! Je peux consulter tes tâches, préparer ta journée, retrouver tes notes et enregistrer de nouvelles tâches ou notes.';
- return 'Je ne suis pas certain de comprendre ce que tu souhaites. Peux-tu préciser le résultat que tu veux obtenir ?';
+ return 'Je ne suis pas certain de comprendre ce que tu souhaites.'+(gaps.length?' Certaines formes ne figurent pas dans mon lexique courant : '+gaps.join(', ')+'. Elles peuvent être des noms, des fautes ou des termes spécialisés.':'')+' Peux-tu préciser le résultat que tu veux obtenir ?'+source;
 }
