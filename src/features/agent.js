@@ -1,3 +1,4 @@
+import {requestedCategory,beginGoal,advanceGoal,saveGoal} from './goal-chat.js';
 import {readHistory} from './personal-memory.js';
 import {enrich} from './knowledge.js';
 import {verifyUnderstanding} from './understanding-check.js';
@@ -7,15 +8,15 @@ import {answer} from './assistant-engine.js';
 import {data} from '../core/data.js';
 import {memoryCommand,matchesMemory} from './memory-commands.js';
 import {node,idQuery} from '../core/dom.js';
-export function renderAgent(root){
+export function renderAgent(root,initialMessage=null){
  const section=node('section','','chat'),log=node('div','','chat-log'),welcome=node('div','','welcome'),status=node('p','Chargement…','chat-status'),composer=node('div','','chat-composer'),form=node('form'),input=node('textarea'),send=node('button','↑','primary');
  welcome.append(node('div','','orb'),node('h1','Comment vas-tu aujourd’hui ?'),node('p','Ton assistant personnel.'));
  log.setAttribute('aria-label','Historique des messages');log.setAttribute('role','log');status.setAttribute('role','status');input.placeholder='Écris un message…';input.setAttribute('aria-label','Message');input.maxLength=8000;input.required=true;input.rows=1;send.setAttribute('aria-label','Envoyer');send.disabled=true;
  form.append(input,send);composer.append(status,form);section.append(log,composer);root.append(section);
- let busy=false,paused=false,ready=false,saved=[],local=[],context=null;
+ let busy=false,paused=false,ready=false,saved=[],local=[],context=null,goalDraft=null,choices=[];
  const active=()=>section.isConnected;
  function bubble(content,role='assistant'){log.append(node('div',content,'bubble '+role));}
- function redraw(){if(!active())return;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);log.scrollTop=log.scrollHeight;}
+ function redraw(){if(!active())return;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);if(choices.length){const actions=node('div','','chat-choices');for(const choice of choices){const b=node('button',choice,'choice');b.type='button';b.onclick=()=>{if(!busy&&ready){input.value=choice;form.requestSubmit();}};actions.append(b);}log.append(actions);}log.scrollTop=log.scrollHeight;}
  function hint(){status.textContent=paused?'Mémoire suspendue · Agent local':'Agent local · Mémoire automatique';}
  async function load(){const rows=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=100');saved=rows.reverse();redraw();}
  async function allRows(table){const rows=[];for(let offset=0;;offset+=500){const page=await data(table,'?select=id,content&order=id.asc&limit=500&offset='+offset);rows.push(...page);if(page.length<500)return rows;}}
@@ -23,13 +24,13 @@ export function renderAgent(root){
  function reply(content){local.push({role:'assistant',content});redraw();}
  function resize(){input.rows=Math.min(4,Math.max(1,input.value.split('\n').length));}
  input.addEventListener('input',resize);
- load().then(()=>{if(active()){ready=true;send.disabled=false;hint();}}).catch(()=>{if(active())status.textContent='Historique indisponible. Rouvre cet espace pour réessayer.';});
+ load().then(()=>{if(active()){ready=true;send.disabled=false;hint();if(initialMessage){input.value=initialMessage;initialMessage=null;form.requestSubmit();}}}).catch(()=>{if(active())status.textContent='Historique indisponible. Rouvre cet espace pour réessayer.';});
  form.addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text||busy||!ready)return;
  busy=true;send.disabled=true;input.disabled=true;
  try{
   const cmd=memoryCommand(text);
-  if(cmd.kind!=='normal')context=null;
+  if(cmd.kind!=='normal'){context=null;goalDraft=null;choices=[];}
   if(cmd.kind==='all'){
    if(!confirm('Supprimer définitivement tous les messages et souvenirs de ton agent ? Tes notes et tâches restent intactes.'))return;
    await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];context=null;await load();reply('Historique et souvenirs supprimés.');
@@ -46,7 +47,7 @@ export function renderAgent(root){
   }else if(cmd.kind==='resume'){paused=false;reply('Mémoire automatique réactivée.');
   }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});redraw();reply(await answer(cmd.content,{privateMode:true}));
   }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
-  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{const fullHistory=await readHistory().catch(()=>saved);const past=fullHistory.filter(row=>!rows.some(x=>x.id===row.id));const initial=verifyUnderstanding(text,understand(text,context,past));status.textContent='Vérification des connaissances…';const checked=await enrich(text,initial,{approvePublic:word=>active()&&confirm('Autoriser la recherche publique du mot « '+word+' » uniquement ? Aucun autre élément du message ne sera envoyé.')});const next=checked.intent;response=await answer(text,{history:past,context,resolvedIntent:next,knowledge:checked.knowledge,gaps:checked.gaps,approve:question=>active()&&confirm(question)});context=rememberContext(next,context,text);}catch{context=null;response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
+  else{choices=[];const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{const requested=requestedCategory(text);if(requested||goalDraft){const next=requested?await beginGoal(requested):advanceGoal(goalDraft,text);goalDraft=next.draft;choices=next.choices;if(next.save){if(!active())return;try{await saveGoal(goalDraft);response='Ton objectif « '+goalDraft.title+' » est enregistré. Retrouve-le dans Objectifs.';}catch{response='Enregistrement non confirmé. Vérifie tes objectifs avant de recommencer.';}goalDraft=null;choices=[];}else response=next.reply;context=null;}else{const fullHistory=await readHistory().catch(()=>saved);const past=fullHistory.filter(row=>!rows.some(x=>x.id===row.id));const initial=verifyUnderstanding(text,understand(text,context,past));status.textContent='Vérification des connaissances…';const checked=await enrich(text,initial,{approvePublic:word=>active()&&confirm('Autoriser la recherche publique du mot « '+word+' » uniquement ? Aucun autre élément du message ne sera envoyé.')});const next=checked.intent;response=await answer(text,{history:past,context,resolvedIntent:next,knowledge:checked.knowledge,gaps:checked.gaps,approve:question=>active()&&confirm(question)});context=rememberContext(next,context,text);}}catch{context=null;goalDraft=null;choices=[];response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
   input.value='';resize();hint();
  }catch{status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
  finally{busy=false;send.disabled=!ready;input.disabled=false;}

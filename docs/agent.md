@@ -42,3 +42,6 @@ Import de transactions CAD via fichier local (maximum 2 Mo, 5 000 lignes). Sépa
 
 ## 2.9 — activités
 Journal manuel d'entraînements et import sélectif export.xml Apple Santé, 20 Mo et 5 000 séances maximum. Extraction locale des balises Workout sans DOM ni résolution d'entités; seules les séances reconnues, leur date, durée, type et clé de déduplication (type et horodatages) sont enregistrées après confirmation. Le fichier complet n'est pas transmis. Les doublons exacts Apple sont ignorés, pas les doublons entre saisie manuelle et Apple. RLS propriétaire, aucune liaison Apple en direct, pas d'évaluation médicale. Rapport semaine/jour, synthèse dans les conseils santé. Les objectifs ne sont pas mis à jour automatiquement.
+
+## 3.0
+Navigation flottante monochrome et onglet Objectifs. Catégorie sélectionnée : message automatiquement envoyé au chat, vérification des données existantes, entretien guidé, confirmation explicite avant sauvegarde. Brouillon volatil, pas de changement de schéma. Objectifs existants modifiables. Tests physiques iPhone à faire.
