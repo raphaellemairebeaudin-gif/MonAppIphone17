@@ -49,7 +49,7 @@ export function interpret(text,context=null){
  if(/^(?:qu est ce que|que) (?:j ai|dois je) (?:a )?faire(?: aujourd hui| demain| cette semaine)?$/.test(n))return result('tasks',{topic:'tasks'});
  // Questions about a note may contain any other topic as the search term.
  if(/^(?:mes notes|(?:montre|affiche|liste) (?:moi )?mes notes|notes?(?: sur| contenant)\s*[: ]|recherche (?:dans )?mes notes|recherche\s*:)/.test(n))return result('notes',{topic:'notes'});
- if(domains.length>1)return result('multi');
+ if(domains.length>1)return result('multi',{domains});
  if(!topic)return result('unknown');
  const action=/\b(?:ajout\w*|creer?|cree\w*|planifi\w*|rajout\w*|enregistr\w*|supprim\w*|effac\w*|modifi\w*|deplac\w*|report\w*|coch\w*|decoch\w*|annul\w*|chang\w*)\b/.test(n);
  const advice=/\b(?:conseil\w*|prioris\w*|organis\w*|amelior\w*|optimis\w*|gerer|gestion|comment|aide moi|reduire|economis\w*|economies?)\b/.test(n);
