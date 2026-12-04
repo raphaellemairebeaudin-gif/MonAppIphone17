@@ -45,3 +45,7 @@ Journal manuel d'entraînements et import sélectif export.xml Apple Santé, 20 
 
 ## 3.0
 Navigation flottante monochrome et onglet Objectifs. Catégorie sélectionnée : message automatiquement envoyé au chat, vérification des données existantes, entretien guidé, confirmation explicite avant sauvegarde. Brouillon volatil, pas de changement de schéma. Objectifs existants modifiables. Tests physiques iPhone à faire.
+
+
+## 3.2 — session persistante
+Option Rester connecté cochée par défaut. Seuls le jeton de renouvellement rotatif et l'identifiant de compte sont conservés dans localStorage, aucun mot de passe ni jeton d'accès persistant. Renouvellement avant expiration, au premier plan et avant REST; verrou Web Locks si disponible, requête unique par onglet. Erreur réseau temporaire : jeton conservé. Déconnexion locale et révocation distante scope local. Stockage accessible au JavaScript de même origine (risque XSS/appareil partagé); CSP conservée. Pas de Face ID ni cookie HttpOnly; pas de migration. Tests iPhone réels à faire.

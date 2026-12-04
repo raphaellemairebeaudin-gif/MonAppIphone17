@@ -72,3 +72,5 @@ button,select,input,textarea{max-width:100%;min-width:0}button{overflow-wrap:any
 @media(max-height:450px){#app.agent-layout .topbar{padding-top:env(safe-area-inset-top);padding-bottom:2px}#app.agent-layout nav button{min-height:44px}}
 #app.agent-layout .chat-log{padding-bottom:calc(244px + env(safe-area-inset-bottom))}
 #app.agent-layout .chat-log .welcome{min-height:120px}
+
+.remember-session{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}.remember-session input{accent-color:var(--ink);width:22px;height:22px;padding:0;flex:none}
