@@ -1,4 +1,5 @@
-import {interpret,rememberContext} from './intent.js';
+import {understand} from './learning.js';
+import {rememberContext} from './intent.js';
 import {answer} from './assistant-engine.js';
 import {data} from '../core/data.js';
 import {memoryCommand,matchesMemory} from './memory-commands.js';
@@ -42,7 +43,7 @@ export function renderAgent(root){
   }else if(cmd.kind==='resume'){paused=false;reply('Mémoire automatique réactivée.');
   }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});redraw();reply(await answer(cmd.content,{privateMode:true}));
   }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
-  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{const next=interpret(text,context);response=await answer(text,{history:saved,context,approve:question=>active()&&confirm(question)});context=rememberContext(next,context,text);}catch{context=null;response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
+  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{const next=understand(text,context,saved.slice(0,-rows.length));response=await answer(text,{history:saved,context,resolvedIntent:next,approve:question=>active()&&confirm(question)});context=rememberContext(next,context,text);}catch{context=null;response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
   input.value='';resize();hint();
  }catch{status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
  finally{busy=false;send.disabled=!ready;input.disabled=false;}

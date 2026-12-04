@@ -24,8 +24,9 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
  const first=pending.find(x=>x.due_date<=now)||pending[0];
  return out+'\n\nMon conseil : commence par « '+first.title+' »'+(first.due_date>now?' à la date prévue.':'.') ;
 }
-export async function answer(text,{history=[],context=null,privateMode=false,approve=()=>false}={}){
- const intent=interpret(text,context),{kind,topic}=intent,n=normalize(text);
+export async function answer(text,{history=[],context=null,resolvedIntent=null,privateMode=false,approve=()=>false}={}){
+ const intent=resolvedIntent||interpret(text,context),{kind,topic}=intent,n=normalize(text);
+ if(kind==='learning')return intent.valid?'Compris. Je retiens que « '+intent.phrase+' » signifie « '+intent.meaning+' ». Je pourrai réutiliser cette expression lorsqu’elle revient.':'Je peux apprendre une expression de consultation ou de conseil, mais pas une commande qui modifie ou supprime des données. Peux-tu préciser ce que tu souhaites consulter ?';
  if(kind==='addTask'||kind==='addNote'){
   if(privateMode)return 'Le mode temporaire ne crée pas de données permanentes. Réactive la mémoire pour enregistrer un élément.';
   const raw=intent.raw||'';
@@ -63,7 +64,7 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
   return out;
  }
  if(kind==='notes'){
-  const term=text.match(/(?:notes?\s+(?:sur|contenant)|recherche\s*:)\s*(.+?)\s*\??$/i)?.[1]?.trim();
+  const term=(intent.learned?intent.query:text).match(/(?:notes?\s+(?:sur|contenant)|recherche\s*:)\s*(.+?)\s*\??$/i)?.[1]?.trim();
   const {rows,truncated}=await readAll('personal_notes','?select=id,title,body,created_at&order=created_at.desc,id.desc');
   const found=term?rows.filter(x=>normalize(x.title+' '+x.body).includes(normalize(term))):rows;
   if(!found.length)return 'Aucune note correspondante'+(truncated?' dans les notes consultées.':'.');

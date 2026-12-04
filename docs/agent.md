@@ -15,3 +15,6 @@ Extraction de tâches et notes depuis des formulations naturelles françaises, d
 
 ## 2.0
 Contexte de conversation étendu aux consultations et conseils de tous les domaines. Suivis de tâches par date, statut, annulation ou précision; les remerciements conservent le contexte. Contexte volatile, effacé lors des commandes de mémoire et en quittant le chat. Aucun apprentissage statistique, aucune nouvelle API. Les écritures nécessitent toujours une confirmation. Les consultations de mémoire passent avant les rappels.
+
+## 2.1
+Apprentissage déterministe de formulations personnelles à partir des corrections explicites ou reformulations après une demande de clarification. Les associations sont reconstruites depuis les 100 derniers messages chargés, sans stockage supplémentaire, et disparaissent si les messages sources sont effacés. Seules les intentions de consultation et conseil sont apprises; aucune création, modification ou suppression ne peut être déclenchée par un alias. Le mode temporaire ne participe pas à cet apprentissage. Les expressions temporelles relatives ne sont pas apprises comme alias. Pas d'entraînement de modèle.
