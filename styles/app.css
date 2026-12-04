@@ -50,3 +50,25 @@ button,select,input,textarea{max-width:100%;min-width:0}button{overflow-wrap:any
 @media(max-width:350px){#app nav{width:calc(100% - 16px);margin-left:8px;margin-right:8px;gap:1px}#app nav button span{font-size:9px}#app nav button svg{width:21px;height:21px}.brand{font-size:13px}.brand-orb{width:28px;height:28px}.grid{grid-template-columns:1fr}}
 @media(prefers-color-scheme:dark){:root{--surface:#101010;--card:#1b1b1b;--soft:#343434;--bubble:#292929;--line:#373737}.brand-orb{background:radial-gradient(circle at 32% 24%,#dedede,#777 48%,#333 84%)}}
 @supports not (height:100dvh){#app,#app.agent-layout{height:100vh}}
+
+/* 3.1 — immersive chat; chrome overlays the full-height scroll surface.
+   Grid rows reserve the measured heights of the controls, including multiline input. */
+#app.agent-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;isolation:isolate;position:relative}
+#app.agent-layout .topbar{grid-column:1;grid-row:1;z-index:3;background:transparent;position:relative}
+#app.agent-layout #page{display:contents}
+#app.agent-layout .chat{display:contents}
+#app.agent-layout .chat-log{grid-column:1;grid-row:1 / -1;z-index:0;justify-self:center;width:100%;max-width:720px;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding:calc(76px + env(safe-area-inset-top)) clamp(14px,4vw,24px) calc(200px + env(safe-area-inset-bottom));scrollbar-width:none;overscroll-behavior-y:contain;gap:9px}
+#app.agent-layout .chat-log::-webkit-scrollbar{display:none}
+#app.agent-layout .chat-log .bubble,#app.agent-layout .chat-log .welcome{flex:none}
+#app.agent-layout .topbar::before,#app.agent-layout .chat-composer::before,#app.agent-layout .bottom-fade{content:"";position:absolute;pointer-events:none;z-index:-1}
+#app.agent-layout .topbar::before{inset:0 0 -32px;background:linear-gradient(to bottom,var(--surface) 18%,var(--glass-mid) 56%,transparent 100%);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);-webkit-mask-image:linear-gradient(#000 30%,#000b 60%,transparent);mask-image:linear-gradient(#000 30%,#000b 60%,transparent)}
+#app.agent-layout .chat-composer{grid-column:1;grid-row:3;position:relative;z-index:3;justify-self:center;width:100%;max-width:720px;padding:6px clamp(14px,4vw,24px) 9px;min-width:0}
+#app.agent-layout .chat-composer::before{inset:-46px 0 -12px;background:linear-gradient(to bottom,transparent,var(--glass-mid) 45%,var(--surface));-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);-webkit-mask-image:linear-gradient(transparent,#000a 38%,#000 70%);mask-image:linear-gradient(transparent,#000a 38%,#000 70%)}
+#app.agent-layout .chat-composer form{background:var(--glass-card);border-color:var(--line);box-shadow:0 3px 16px #00000009;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#app.agent-layout nav{grid-column:1;grid-row:4;justify-self:center;align-self:end;z-index:3;position:relative;margin-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--glass-card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#app.agent-layout .bottom-fade{grid-column:1;grid-row:4;position:relative;inset:0;z-index:1;align-self:stretch;background:linear-gradient(var(--glass-mid),var(--surface));margin-top:-12px;margin-bottom:0}
+:root{--glass-mid:rgba(248,248,248,.78);--glass-card:rgba(255,255,255,.88)}
+@media(prefers-color-scheme:dark){:root{--glass-mid:rgba(16,16,16,.78);--glass-card:rgba(27,27,27,.88)}}
+@media(max-height:450px){#app.agent-layout .topbar{padding-top:env(safe-area-inset-top);padding-bottom:2px}#app.agent-layout nav button{min-height:44px}}
+#app.agent-layout .chat-log{padding-bottom:calc(244px + env(safe-area-inset-bottom))}
+#app.agent-layout .chat-log .welcome{min-height:120px}

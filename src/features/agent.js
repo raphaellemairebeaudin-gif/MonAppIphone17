@@ -12,7 +12,7 @@ export function renderAgent(root,initialMessage=null){
  const section=node('section','','chat'),log=node('div','','chat-log'),welcome=node('div','','welcome'),status=node('p','Chargement…','chat-status'),composer=node('div','','chat-composer'),form=node('form'),input=node('textarea'),send=node('button','↑','primary');
  welcome.append(node('div','','orb'),node('h1','Comment vas-tu aujourd’hui ?'),node('p','Ton assistant personnel.'));
  log.setAttribute('aria-label','Historique des messages');log.setAttribute('role','log');status.setAttribute('role','status');input.placeholder='Écris un message…';input.setAttribute('aria-label','Message');input.maxLength=8000;input.required=true;input.rows=1;send.setAttribute('aria-label','Envoyer');send.disabled=true;
- form.append(input,send);composer.append(status,form);section.append(log,composer);root.append(section);
+ form.append(input,send);composer.append(status,form);const fade=node('div','','bottom-fade');fade.setAttribute('aria-hidden','true');section.append(log,composer,fade);root.append(section);
  let busy=false,paused=false,ready=false,saved=[],local=[],context=null,goalDraft=null,choices=[];
  const active=()=>section.isConnected;
  function bubble(content,role='assistant'){log.append(node('div',content,'bubble '+role));}
