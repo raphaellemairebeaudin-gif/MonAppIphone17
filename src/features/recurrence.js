@@ -3,6 +3,8 @@ const names=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 export function extractRepeat(raw){
  const n=fold(raw),matches=[];
  const add=(regex,rule)=>{for(const m of n.matchAll(regex))matches.push({index:m.index,length:m[0].length,rule:rule(m)});};
+ add(/\bquotidien(?:ne)?s?\b/g,()=>({repeat_days:1}));
+ add(/\bhebdomadaires?\b/g,()=>({repeat_days:7}));
  add(/\b(?:tous les|tout les|chaque|a chaque) jours?(?: de la semaine)?\b/g,()=>({repeat_days:1}));
  add(/\b(?:du lundi au vendredi|(?:tous les |chaque )?jours? ouvrables)\b/g,()=>({weekdays:[1,2,3,4,5]}));
  add(/\b(?:tous les|tout les|chaque|a chaque) (\d{1,3}) jours?\b/g,m=>({repeat_days:Number(m[1])}));

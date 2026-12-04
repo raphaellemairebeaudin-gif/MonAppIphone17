@@ -29,7 +29,7 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
 }
 export async function answer(text,{history=[],context=null,resolvedIntent=null,knowledge=null,gaps=[],privateMode=false,approve=()=>false}={}){
  const intent=resolvedIntent||verifyUnderstanding(text,interpret(text,context)),{kind,topic}=intent,n=normalize(text);
- const source=knowledge?.extract?'\n\nRepère public (Wikipédia, CC BY-SA) : '+knowledge.extract+'\nSource : '+knowledge.url:'';
+ const source=knowledge?.extract?'\n\nRepère public ('+(knowledge.provider||'Wikipédia')+', CC BY-SA) : '+knowledge.extract+'\nSource : '+knowledge.url:'';
  if(kind==='publicDefinition')return (knowledge?.hint||'Je ne dispose pas de définition vérifiée.')+(source||'\nLa recherche publique est indisponible.');
  if(kind==='uncertainAction')return intent.reason+' Je préfère vérifier ce détail plutôt que créer un élément incorrect. Quelle précision veux-tu que je respecte ?'+source;
  if(kind==='learning')return intent.valid?'Compris. Je retiens que « '+intent.phrase+' » signifie « '+intent.meaning+' ». Je pourrai réutiliser cette expression lorsqu’elle revient.':'Je peux apprendre une expression de consultation ou de conseil, mais pas une commande qui modifie ou supprime des données. Peux-tu préciser ce que tu souhaites consulter ?';
@@ -52,7 +52,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
  }
  if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
  if(kind==='taskCreateHelp')return (intent.payload?.error||'Quelle tâche veux-tu ajouter et pour quel jour ?')+source;
- if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
+ if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?'+source;
  if(kind==='taskAdvice')return (await reviewDomain('tasks'))+source;
  if(kind==='overdue'){
   const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed,priority&skipped=eq.false&completed=eq.false&due_date=lt.'+dateKey()+'&order=due_date.asc,id.asc');
@@ -92,7 +92,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
  if(kind==='multi')return 'Tu évoques plusieurs sujets. Lequel veux-tu traiter en premier, ou souhaites-tu comparer les deux ?';
  if(kind==='noteAction')return 'Que souhaites-tu noter ou modifier ?';
  if(kind==='noteAdvice')return (await reviewDomain('notes'))+source;
- if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?';}
+ if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?'+source;}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
  if(kind==='domainAdvice'&&topic)return (await reviewDomain(topic))+source;
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
