@@ -1,3 +1,4 @@
+import {answer} from './assistant-engine.js';
 import {data} from '../core/data.js';
 import {memoryCommand,matchesMemory} from './memory-commands.js';
 import {node,idQuery} from '../core/dom.js';
@@ -10,7 +11,7 @@ export function renderAgent(root){
  const active=()=>section.isConnected;
  function bubble(content,role='assistant'){log.append(node('div',content,'bubble '+role));}
  function redraw(){if(!active())return;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);log.scrollTop=log.scrollHeight;}
- function hint(){status.textContent=paused?'Mémoire suspendue pour ce chat · IA non connectée.':'Mémoire automatique (historique) · IA non connectée.';}
+ function hint(){status.textContent=paused?'Mémoire suspendue · Agent local':'Agent local · Mémoire automatique';}
  async function load(){const rows=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=100');saved=rows.reverse();redraw();}
  async function allRows(table){const rows=[];for(let offset=0;;offset+=500){const page=await data(table,'?select=id,content&order=id.asc&limit=500&offset='+offset);rows.push(...page);if(page.length<500)return rows;}}
  async function forgetMatching(term){const tables=['agent_messages','agent_memory'];let count=0;for(const table of tables){const rows=await allRows(table);for(const row of rows){if(matchesMemory(row.content,term)){await data(table,idQuery(row.id),'DELETE');count++;}}}local=local.filter(row=>!matchesMemory(row.content,term));return count;}
@@ -37,9 +38,9 @@ export function renderAgent(root){
    else return;
   }else if(cmd.kind==='pause'){paused=true;reply('Mémoire suspendue dans ce chat. Les nouveaux messages resteront temporaires.');
   }else if(cmd.kind==='resume'){paused=false;reply('Mémoire automatique réactivée.');
-  }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});reply('Message temporaire : non sauvegardé.');
+  }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});redraw();reply(await answer(cmd.content,{privateMode:true}));
   }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
-  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();}
+  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();input.value='';resize();status.textContent='Analyse en cours…';let response;try{response=await answer(text,{history:saved,approve:question=>active()&&confirm(question)});}catch{response='Je n’ai pas pu terminer cette demande. Vérifie ta connexion ou tes données.';}if(active()){try{const replies=await data('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reply(response+'\n\nRéponse non sauvegardée.');}}}
   input.value='';resize();hint();
  }catch{status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
  finally{busy=false;send.disabled=!ready;input.disabled=false;}
