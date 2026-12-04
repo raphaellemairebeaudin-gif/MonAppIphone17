@@ -1,3 +1,4 @@
+import {transactionsReport} from './transaction-import.js';
 import {extractPreferences,preferenceContext} from './personal-memory.js';
 import {loadGoals,goalSummary} from './goals.js';
 import {getInsights} from './insights.js';
@@ -85,6 +86,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
   if(!found.length)return 'Aucune note correspondante'+(truncated?' dans les notes consultées.':'.');
   return (truncated?'Dans les notes consultées : ':'')+found.length+' note(s)'+(term?' correspondant à ta recherche':' enregistrée(s)')+'.\n\n'+found.slice(0,8).map(x=>'• '+x.title+(term&&x.body?' : '+x.body.slice(0,220):'')).join('\n')+(found.length>8?'\n… et d’autres.':'');
  }
+ if(kind==='transactions')return transactionsReport();
  if(kind==='insights'){const x=await getInsights();return (x.items.length?x.items.map(i=>i.title+' : '+i.body).join('\n\n'):'Aucune alerte détectée dans les données consultées.')+(x.partial?'\nAnalyse partielle.':'');}
  if(kind==='preferences'){const p=extractPreferences(history);return p.length?'Voici les préférences que tu as exprimées :\n'+p.map(x=>'• '+x).join('\n'):'Je n’ai pas identifié de préférence explicite dans les messages consultés.';}
  if(kind==='memory'){
