@@ -1,1 +1,1 @@
-{"name":"Mon espace","short_name":"Mon espace","start_url":"./","scope":"./","display":"standalone","background_color":"#f7f7f4","theme_color":"#f7f7f4","icons":[{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"Mon espace","short_name":"Mon espace","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
