@@ -1,11 +1,48 @@
 import {data} from '../core/data.js';
-const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};
-export function renderAgent(root){const section=node('section','','chat'),log=node('div','','chat-log'),status=node('p','Chargement…','chat-status');status.setAttribute('role','status');log.setAttribute('aria-label','Historique des messages');const form=node('form'),input=node('textarea'),send=node('button','↑','primary');input.placeholder='Écris un message…';input.setAttribute('aria-label','Message');input.maxLength=8000;input.required=true;send.setAttribute('aria-label','Enregistrer le message');send.disabled=true;form.append(input,send);const clear=node('button','Effacer les messages','secondary');clear.type='button';const details=node('details'),summary=node('summary','Mémoire personnelle'),memoryList=node('div','','memory-list'),mf=node('form'),mi=node('input'),mb=node('button','Ajouter','secondary');mi.placeholder='Une préférence à retenir';mi.setAttribute('aria-label','Souvenir');mi.maxLength=1000;mi.required=true;mf.append(mi,mb);details.append(summary,node('p','Tu choisis ce que ton agent pourra retenir.'),mf,memoryList);section.append(log,status,form,clear,details);root.append(section);
-let busy=false;const active=()=>section.isConnected;function bubble(row){log.append(node('div',row.content,'bubble '+(row.role==='user'?'user':'assistant')));log.scrollTop=log.scrollHeight;}
-async function loadMessages(){const rows=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=100');if(!active())return;log.replaceChildren();rows.reverse().forEach(bubble);}
-async function loadMemory(){const rows=await data('agent_memory','?select=id,content&order=created_at.desc,id.desc&limit=100');if(!active())return;memoryList.replaceChildren();for(const row of rows){const item=node('div','','memory-item'),del=node('button','Supprimer','secondary');del.type='button';del.addEventListener('click',async()=>{del.disabled=true;try{await data('agent_memory','?id=eq.'+encodeURIComponent(row.id),'DELETE');await loadMemory();}catch{status.textContent='Suppression impossible.';del.disabled=false;}});item.append(node('span',row.content),del);memoryList.append(item);}}
-Promise.all([loadMessages(),loadMemory()]).then(()=>{if(active()){status.textContent='Mode brouillon : tes messages sont sauvegardés. IA non connectée.';send.disabled=false;}}).catch(()=>{if(active())status.textContent='Historique indisponible. Réessaie en rouvrant cet espace.';});
-form.addEventListener('submit',async e=>{e.preventDefault();const content=input.value.trim();if(!content||busy)return;busy=true;send.disabled=true;try{const rows=await data('agent_messages','','POST',{role:'user',content});if(active()){input.value='';rows.forEach(bubble);status.textContent='Message sauvegardé. Le fournisseur IA reste à configurer.';}}catch{if(active())status.textContent='Message non enregistré. Réessaie.';}finally{busy=false;send.disabled=false;}});
-clear.addEventListener('click',async()=>{if(busy||!confirm('Effacer tous tes messages ?'))return;busy=true;send.disabled=true;clear.disabled=true;try{await data('agent_messages','?id=not.is.null','DELETE');if(active()){log.replaceChildren();status.textContent='Historique effacé.';}}catch{status.textContent='Suppression impossible.';}finally{busy=false;send.disabled=false;clear.disabled=false;}});
-mf.addEventListener('submit',async e=>{e.preventDefault();const content=mi.value.trim();if(!content)return;mb.disabled=true;try{await data('agent_memory','','POST',{content});if(active()){mi.value='';await loadMemory();}}catch{status.textContent='Mémoire non enregistrée.';}finally{mb.disabled=false;}});
+import {memoryCommand,matchesMemory} from './memory-commands.js';
+import {node,idQuery} from '../core/dom.js';
+export function renderAgent(root){
+ const section=node('section','','chat'),log=node('div','','chat-log'),welcome=node('div','','welcome'),status=node('p','Chargement…','chat-status'),composer=node('div','','chat-composer'),form=node('form'),input=node('textarea'),send=node('button','↑','primary');
+ welcome.append(node('div','','orb'),node('h1','Comment vas-tu aujourd’hui ?'),node('p','Ton assistant personnel.'));
+ log.setAttribute('aria-label','Historique des messages');log.setAttribute('role','log');status.setAttribute('role','status');input.placeholder='Écris un message…';input.setAttribute('aria-label','Message');input.maxLength=8000;input.required=true;input.rows=1;send.setAttribute('aria-label','Envoyer');send.disabled=true;
+ form.append(input,send);composer.append(status,form);section.append(log,composer);root.append(section);
+ let busy=false,paused=false,ready=false,saved=[],local=[];
+ const active=()=>section.isConnected;
+ function bubble(content,role='assistant'){log.append(node('div',content,'bubble '+role));}
+ function redraw(){if(!active())return;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);log.scrollTop=log.scrollHeight;}
+ function hint(){status.textContent=paused?'Mémoire suspendue pour ce chat · IA non connectée.':'Mémoire automatique (historique) · IA non connectée.';}
+ async function load(){const rows=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=100');saved=rows.reverse();redraw();}
+ async function allRows(table){const rows=[];for(let offset=0;;offset+=500){const page=await data(table,'?select=id,content&order=id.asc&limit=500&offset='+offset);rows.push(...page);if(page.length<500)return rows;}}
+ async function forgetMatching(term){const tables=['agent_messages','agent_memory'];let count=0;for(const table of tables){const rows=await allRows(table);for(const row of rows){if(matchesMemory(row.content,term)){await data(table,idQuery(row.id),'DELETE');count++;}}}local=local.filter(row=>!matchesMemory(row.content,term));return count;}
+ function reply(content){local.push({role:'assistant',content});redraw();}
+ function resize(){input.rows=Math.min(4,Math.max(1,input.value.split('\n').length));}
+ input.addEventListener('input',resize);
+ load().then(()=>{if(active()){ready=true;send.disabled=false;hint();}}).catch(()=>{if(active())status.textContent='Historique indisponible. Rouvre cet espace pour réessayer.';});
+ form.addEventListener('submit',async e=>{
+ e.preventDefault();const text=input.value.trim();if(!text||busy||!ready)return;
+ busy=true;send.disabled=true;input.disabled=true;
+ try{
+  const cmd=memoryCommand(text);
+  if(cmd.kind==='all'){
+   if(!confirm('Supprimer définitivement tous les messages et souvenirs de ton agent ? Tes notes et tâches restent intactes.'))return;
+   await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];await load();reply('Historique et souvenirs supprimés.');
+  }else if(cmd.kind==='last'){
+   const last=saved.slice().reverse().find(row=>row.role==='user');
+   if(local.some(row=>row.role==='user')){const i=local.findLastIndex(row=>row.role==='user');local.splice(i,1);reply('Message temporaire retiré.');}
+   else if(last){await forgetMatching(last.content);await load();reply('Dernier message et copies textuelles correspondantes supprimés.');}
+   else reply('Aucun message à oublier.');
+  }else if(cmd.kind==='match'){
+   if(!normalizeTerm(cmd.term)){reply('Indique le texte précis à oublier.');}
+   else if(confirm('Supprimer les messages et souvenirs contenant ce texte ?')){const count=await forgetMatching(cmd.term);await load();reply(count?count+' élément(s) supprimé(s).':'Aucun souvenir enregistré correspondant.');}
+   else return;
+  }else if(cmd.kind==='pause'){paused=true;reply('Mémoire suspendue dans ce chat. Les nouveaux messages resteront temporaires.');
+  }else if(cmd.kind==='resume'){paused=false;reply('Mémoire automatique réactivée.');
+  }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});reply('Message temporaire : non sauvegardé.');
+  }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
+  else{const rows=await data('agent_messages','','POST',{role:'user',content:text});saved.push(...rows);redraw();}
+  input.value='';resize();hint();
+ }catch{status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
+ finally{busy=false;send.disabled=!ready;input.disabled=false;}
+ });
 }
+function normalizeTerm(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?]+$/,'').trim();}

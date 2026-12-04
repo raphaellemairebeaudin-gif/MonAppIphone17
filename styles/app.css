@@ -4,3 +4,22 @@
 .chat{display:grid;gap:12px;margin-top:22px}.chat-log{display:grid;gap:12px;max-height:50dvh;overflow:auto}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;padding:12px 15px;border:1px solid var(--line);border-radius:17px;line-height:1.5}.bubble.user{justify-self:end;background:var(--ink);color:Canvas}.chat form{margin:0;display:flex;align-items:end;gap:8px}.chat textarea{font:inherit;min-height:52px;max-height:150px;resize:vertical;flex:1;min-width:0;padding:13px;border:1px solid var(--line);border-radius:16px;background:Canvas;color:var(--ink)}.chat button{min-height:44px}.chat .secondary{background:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.memory-list{display:grid;gap:8px}.memory-item{display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere}.memory-item span{min-width:0}.chat-status{font-size:13px;margin:0}.chat details{border-top:1px solid var(--line);padding-top:15px}.chat summary{cursor:pointer;font-weight:600}.chat details form{margin:12px 0}.chat .welcome{margin:0}
 
 nav button{min-width:0;flex:1;font-size:11px}.organizer{display:grid;gap:16px}.organizer form{margin:0}.organizer textarea{font:inherit;font-size:16px;width:100%;min-height:180px;padding:14px;border:1px solid var(--line);border-radius:14px;background:Canvas;color:var(--ink);resize:vertical}.organizer select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:Canvas;color:var(--ink)}.organizer .secondary{font:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px}.organizer .tabs,.organizer .actions{display:flex;gap:8px;flex-wrap:wrap}.organizer .tabs button{flex:1}.organizer .tabs button[aria-pressed=true]{background:var(--ink);color:Canvas}.organizer .item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.organizer .item input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:var(--ink)}.organizer .item .copy{flex:1;min-width:0;overflow-wrap:anywhere}.organizer .item small{display:block;color:var(--muted);margin-top:4px}.organizer .item.done .copy strong{text-decoration:line-through}.organizer .note-preview{white-space:pre-wrap;overflow-wrap:anywhere}.organizer .status{font-size:13px;margin:0}.organizer .list{display:grid;gap:4px}.organizer .note-open{text-align:left;width:100%;background:transparent;border:0;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.organizer .note-open strong,.organizer .note-open small{display:block}.organizer .note-open small{color:var(--muted);margin-top:6px;white-space:pre-wrap}
+
+/* The conversation scrolls independently; the composer stays next to navigation. */
+#app.agent-layout{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.agent-layout header{flex:none}
+.agent-layout #page{display:flex;flex:1;min-height:0;width:100%;max-width:720px;padding:0 16px;margin:0 auto}
+.agent-layout nav{position:static;flex:none}
+.agent-layout .chat{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;margin:0;gap:0}
+.agent-layout .chat-log{display:flex;flex-direction:column;flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:20px 0 12px;gap:12px}
+.agent-layout .chat-log .welcome{margin:auto 0;text-align:center}
+.agent-layout .chat-log .orb{margin:0 auto 20px}
+.agent-layout .bubble{align-self:flex-start}
+.agent-layout .bubble.user{align-self:flex-end}
+.chat-composer{flex:none;padding:4px 0 10px}
+.chat-composer .chat-status{font-size:11px;text-align:center;padding:4px 0 8px}
+.chat-composer form{border:1px solid var(--line);border-radius:26px;align-items:flex-end;padding:5px 6px 5px 13px;gap:6px;background:Canvas}
+.chat-composer textarea{border:0;background:transparent;resize:none;min-height:44px;max-height:120px;padding:11px 4px;font-size:16px;line-height:22px}
+.chat-composer textarea:focus-visible{outline:2px solid #737373;outline-offset:-2px;border-radius:12px}
+.chat-composer button.primary{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;font-size:25px;line-height:1;flex:none;margin:1px}
+@supports not (height:100dvh){#app.agent-layout{height:100vh}}
