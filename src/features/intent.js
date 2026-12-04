@@ -1,4 +1,5 @@
 // Interpret intent separately from execution. Topic alone never triggers a data read.
+import {naturalCommand} from './natural-command.js';
 export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–]/g,' ').replace(/\s+/g,' ').trim();
 const topics={
  tasks:/\b(?:taches?|agenda|planning|productivite)\b/,
@@ -17,8 +18,7 @@ export function interpret(text,context=null){
  const result=(kind,extra={})=>({kind,topic,...extra});
  if(!n)return result('unknown');
  if(/\b(?:ne|n)\s+.{0,50}\b(?:pas|plus|jamais)\b|\b(?:pas besoin de|sans afficher|sans montrer)\b/.test(n))return result('negative');
- if(/^(?:ajoute|cree|planifie|rajoute|enregistre) (?:une |la )?tache\s*:/.test(n))return result('addTask',{topic:'tasks'});
- if(/^(?:ajoute|cree|ecris) (?:une |la )?note\s*:/.test(n))return result('addNote',{topic:'notes'});
+ const natural=naturalCommand(text,context);if(natural)return natural;
  if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
  if(/^(?:merci(?: beaucoup)?|super|parfait|ok|d accord|good|genial)$/.test(n))return result('thanks');
  if(/^(?:salut|bonjour|bonsoir|hello|allo|coucou)(?: comment (?:ca|tu) va[s]?)?$/.test(n))return result('hello');

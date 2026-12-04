@@ -9,3 +9,6 @@ Analyse d'intention centralisée : sujet, demande, négation, ambiguïté. Conte
 
 ## 1.8
 Moteur d'analyse commun : priorités essentielles, importantes, flexibles ou inconnues par domaine, budget mensuel déclaré en CAD, simulation 10 % des dépenses flexibles, tâches ouvertes et notes récentes. Les données restent dans Supabase et les calculs sont locaux. Les liens de recherche contiennent exclusivement une requête générique fixe par domaine; pas de recherche automatisée ni de transmission du contexte. Pas de liaison bancaire, santé ou courriel. Les sources sont des liens publics, pas des résultats récupérés automatiquement. Aucune action financière automatique.
+
+## 1.9
+Extraction de tâches et notes depuis des formulations naturelles françaises, dates relatives et jours de semaine, contexte de clarification en mémoire volatile. Confirmation obligatoire avant création; aucun rappel système n'est envoyé. Pas de modèle de langage : couverture limitée aux formulations reconnues. Les écritures sont soumises à confirmation et RLS.

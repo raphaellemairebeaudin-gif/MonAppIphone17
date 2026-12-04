@@ -26,15 +26,13 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
  const intent=interpret(text,context),{kind,topic}=intent,n=normalize(text);
  if(kind==='addTask'||kind==='addNote'){
   if(privateMode)return 'Le mode temporaire ne crée pas de données permanentes. Réactive la mémoire pour enregistrer un élément.';
-  const raw=text.slice(text.indexOf(':')+1).trim();
-  if(!raw)return 'Indique le contenu après les deux-points.';
+  const raw=intent.raw||'';
   if(kind==='addTask'){
-   const m=raw.match(/\s+\[(\d{4}-\d{2}-\d{2})\]\s*$/),due=m?m[1]:dateKey(),title=m?raw.slice(0,m.index).trim():raw;
-   const parsed=new Date(due+'T12:00:00');
-   if(!title||title.length>300||!Number.isFinite(parsed.getTime())||dateKey(parsed)!==due)return 'Titre ou date invalide. Exemple : Ajoute une tâche : Épicerie [2026-12-05]';
-   if(!approve('Créer la tâche « '+title+' » pour le '+due+' ?'))return 'Création annulée.';
-   const rows=await data('personal_tasks','','POST',{title,due_date:due,priority:'normal'});if(!rows?.length)throw Error('Création non confirmée');
-   return 'Tâche ajoutée : '+title+' — '+due+'.';
+   const payload=intent.payload;
+   if(!payload||payload.error)return payload?.error||'Quelle tâche veux-tu ajouter ?';
+   if(!approve('Créer la tâche « '+payload.title+' » pour le '+payload.due_date+' ?'))return 'Création annulée.';
+   const rows=await data('personal_tasks','','POST',payload);if(!rows?.length)throw Error('Création non confirmée');
+   return 'Tâche ajoutée : '+payload.title+' — '+payload.due_date+'.';
   }
   const split=raw.indexOf('|'),title=(split<0?raw:raw.slice(0,split)).trim(),body=split<0?'':raw.slice(split+1).trim();
   if(!title||title.length>200||body.length>50000)return 'Utilise un titre de 200 caractères maximum et un contenu de 50 000 caractères maximum.';
@@ -43,7 +41,7 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
   return 'Note ajoutée : '+title+'.';
  }
  if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
- if(kind==='taskCreateHelp')return 'Quelle tâche veux-tu ajouter ? Écris « Ajoute une tâche : » suivi du nom, et éventuellement de la date entre crochets.';
+ if(kind==='taskCreateHelp')return intent.payload?.error||'Quelle tâche veux-tu ajouter et pour quel jour ?';
  if(kind==='taskClarify')return 'Tu veux consulter tes tâches, en ajouter une, ou avoir des conseils pour mieux les organiser ?';
  if(kind==='taskAdvice')return reviewDomain('tasks');
  if(kind==='overdue'){
@@ -80,12 +78,12 @@ export async function answer(text,{history=[],context=null,privateMode=false,app
  if(kind==='negative')return 'D’accord. Je ne vais pas lancer cette action. Dis-moi ce que tu préfères.';
  if(kind==='ambiguousConfirmation')return 'À quoi veux-tu répondre exactement ? Je préfère vérifier avant de faire une action.';
  if(kind==='multi')return 'Tu évoques plusieurs sujets. Lequel veux-tu traiter en premier, ou souhaites-tu comparer les deux ?';
- if(kind==='noteAction')return 'Tu veux créer ou modifier une note ? Pour créer une note, écris « Ajoute une note : titre | contenu ». Pour modifier une note existante, ouvre l’espace Notes.';
+ if(kind==='noteAction')return 'Que souhaites-tu noter ou modifier ?';
  if(kind==='noteAdvice')return reviewDomain('notes');
  if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?';}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
  if(kind==='domainAdvice'&&topic)return reviewDomain(topic);
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';
  if(kind==='hello')return 'Salut ! Je peux consulter tes tâches, préparer ta journée, retrouver tes notes et enregistrer de nouvelles tâches ou notes.';
- return 'Je ne reconnais pas encore cette demande. Essaie « Mes tâches aujourd’hui », « Mes tâches cette semaine », « Bilan de ma journée », « Mes notes », « Notes sur : budget », « Ajoute une tâche : Épicerie » ou « Ajoute une note : Idée | contenu ».';
+ return 'Je ne suis pas certain de comprendre ce que tu souhaites. Peux-tu préciser le résultat que tu veux obtenir ?';
 }
