@@ -1,3 +1,4 @@
+import {activityReport} from './activity.js';
 import {transactionsReport} from './transaction-import.js';
 import {extractPreferences,preferenceContext} from './personal-memory.js';
 import {loadGoals,goalSummary} from './goals.js';
@@ -86,6 +87,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
   if(!found.length)return 'Aucune note correspondante'+(truncated?' dans les notes consultées.':'.');
   return (truncated?'Dans les notes consultées : ':'')+found.length+' note(s)'+(term?' correspondant à ta recherche':' enregistrée(s)')+'.\n\n'+found.slice(0,8).map(x=>'• '+x.title+(term&&x.body?' : '+x.body.slice(0,220):'')).join('\n')+(found.length>8?'\n… et d’autres.':'');
  }
+ if(kind==='activity')return activityReport(!/\baujourd hui\b/.test(n));
  if(kind==='transactions')return transactionsReport();
  if(kind==='insights'){const x=await getInsights();return (x.items.length?x.items.map(i=>i.title+' : '+i.body).join('\n\n'):'Aucune alerte détectée dans les données consultées.')+(x.partial?'\nAnalyse partielle.':'');}
  if(kind==='preferences'){const p=extractPreferences(history);return p.length?'Voici les préférences que tu as exprimées :\n'+p.map(x=>'• '+x).join('\n'):'Je n’ai pas identifié de préférence explicite dans les messages consultés.';}
@@ -107,6 +109,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
  if(kind==='noteAdvice')return (await reviewDomain('notes'))+source;
  if(kind==='topicClarify'){const labels={tasks:'tes tâches',notes:'tes notes',finance:'tes finances',health:'ta santé',goals:'tes objectifs',mail:'tes courriels',interests:'tes intérêts',daily:'ton quotidien'};return 'Tu me parles de '+labels[topic]+'. Souhaites-tu un conseil, consulter des informations ou préparer une action ?'+source;}
  if(kind==='domainAction')return 'Je comprends que tu souhaites agir sur ce sujet. Ce module ne permet pas encore de faire cette modification depuis le chat. Je n’ai rien modifié.';
+ if(kind==='domainAdvice'&&topic==='health')return (await reviewDomain(topic))+'\n\n'+(await activityReport())+preferenceNote+source;
  if(kind==='domainAdvice'&&topic==='goals')return goalSummary(await loadGoals())+preferenceNote+source;
  if(kind==='domainAdvice'&&topic)return (await reviewDomain(topic))+preferenceNote+source;
  if(kind==='domainQuery')return 'Ce domaine n’est pas encore connecté à mes données. Je peux t’aider à préciser ton besoin, mais je ne vais pas inventer de résultat.';

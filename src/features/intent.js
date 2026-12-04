@@ -36,6 +36,7 @@ export function interpret(text,context=null){
  const topic=domains.length===1?domains[0]:null;
  const result=(kind,extra={})=>({kind,topic,...extra});
  if(!n)return result('unknown');
+ if(/^(?:(?:analyse |bilan de |montre moi |affiche )?mes (?:entrainements|seances|activites)(?: aujourd hui| cette semaine)?|bilan d activite|combien de seances cette semaine)$/.test(n))return result('activity',{topic:'health'});
  if(/^(?:mes transactions|analyse (?:mes|les) transactions(?: importees)?|bilan (?:de )?mes transactions|mes operations importees)$/.test(n))return result('transactions',{topic:'finance'});
  if(/^(?:mes preferences|quelles sont mes preferences|que sais tu de mes preferences)$/.test(n))return result('preferences');
  if(/^(?:quoi de neuf|que dois je surveiller|mes alertes|bilan general|bilan de ma vie)$/.test(n))return result('insights');

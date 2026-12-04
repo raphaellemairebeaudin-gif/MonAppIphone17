@@ -1,3 +1,4 @@
+import {renderActivity} from './activity-ui.js';
 import {renderImport} from './transaction-import.js';
 import {data} from '../core/data.js';
 import {node,button,field,statusNode,idQuery} from '../core/dom.js';
@@ -12,6 +13,7 @@ export function renderReview(root,domain,onBack){
  kind.onchange=sync;sync();form.append(field('Type',kind),field('Nom',title),field('Importance',importance),amountField,field('Contexte',detail),save,cancel);
  box.append(back,node('h1',domains[domain]),node('p','Indique ce que tu veux préserver, améliorer ou examiner. Ton agent utilisera ces informations pour te conseiller.'),status,summary,list,form);
  if(domain==='finance'){const importer=button('Transactions CSV');importer.onclick=()=>{root.replaceChildren();renderImport(root,()=>{root.replaceChildren();renderReview(root,domain,onBack);});};box.append(importer);}
+ if(domain==='health'){const activity=button('Entraînements et import Apple Santé');activity.onclick=()=>{root.replaceChildren();renderActivity(root,()=>{root.replaceChildren();renderReview(root,domain,onBack);});};box.append(activity);}
  if(sources[domain])box.append(publicLink(sources[domain].url,sources[domain].title));
  box.append(publicLink(publicSearch(domain),'Rechercher des conseils publics (sans données personnelles)'));root.append(box);back.onclick=onBack;
  function reset(){editing=null;form.reset();importance.value='unknown';sync();}
