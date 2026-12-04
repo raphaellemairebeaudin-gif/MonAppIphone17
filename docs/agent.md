@@ -21,3 +21,6 @@ Apprentissage déterministe de formulations personnelles à partir des correctio
 
 ## 2.2
 Séries récurrentes : intervalle de 1 à 365 jours ou jours de semaine; occurrences matérialisées à la consultation, unicité par série/date, RLS propriétaire. Une suppression d'occurrence masque celle-ci sans recréer la tâche. Pas de notifications système. Les séries sont créées sans date de fin.
+
+## 2.3
+Vérification heuristique des intentions avant exécution. Détecte des conditions, heures et répétitions non absorbées par le parseur ainsi que certaines demandes multiples. Les actions incertaines sont bloquées et demandent une clarification. Liste fixe de thèmes publics préparée pour une future recherche; aucune requête réseau supplémentaire, aucun dictionnaire général ni détecteur universel de mots inconnus à ce stade. Les validations ne constituent pas une mesure statistique de confiance.

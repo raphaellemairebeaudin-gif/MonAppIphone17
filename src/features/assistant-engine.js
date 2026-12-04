@@ -1,3 +1,4 @@
+import {verifyUnderstanding} from './understanding-check.js';
 import {materialize,createTask} from './task-store.js';
 import {repeatLabel} from './recurrence.js';
 import {data} from '../core/data.js';
@@ -27,7 +28,8 @@ export function summarizeTasks(rows,label,now=dateKey(),truncated=false){
  return out+'\n\nMon conseil : commence par « '+first.title+' »'+(first.due_date>now?' à la date prévue.':'.') ;
 }
 export async function answer(text,{history=[],context=null,resolvedIntent=null,privateMode=false,approve=()=>false}={}){
- const intent=resolvedIntent||interpret(text,context),{kind,topic}=intent,n=normalize(text);
+ const intent=resolvedIntent||verifyUnderstanding(text,interpret(text,context)),{kind,topic}=intent,n=normalize(text);
+ if(kind==='uncertainAction')return intent.reason+' Je préfère vérifier ce détail plutôt que créer un élément incorrect. Quelle précision veux-tu que je respecte ?';
  if(kind==='learning')return intent.valid?'Compris. Je retiens que « '+intent.phrase+' » signifie « '+intent.meaning+' ». Je pourrai réutiliser cette expression lorsqu’elle revient.':'Je peux apprendre une expression de consultation ou de conseil, mais pas une commande qui modifie ou supprime des données. Peux-tu préciser ce que tu souhaites consulter ?';
  if(kind==='addTask'||kind==='addNote'){
   if(privateMode)return 'Le mode temporaire ne crée pas de données permanentes. Réactive la mémoire pour enregistrer un élément.';
