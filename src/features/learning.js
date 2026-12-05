@@ -1,4 +1,4 @@
-import {interpret,normalize} from './intent.js?v=6.15';
+import {interpret,normalize} from './intent.js?v=6.16';
 // Learn only read-only intentions, never executable commands or arbitrary instructions.
 const safe=new Set(['tasks','overdue','brief','notes','taskAdvice','noteAdvice','domainQuery','domainAdvice']);
 const key=s=>normalize(s).replace(/[?!.,;:]+$/,'').trim();
@@ -26,13 +26,25 @@ export function learn(history){
  }
  return aliases;
 }
+function distance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+Number(a[i-1]!==b[j-1]));row=next;}
+ return row[b.length];
+}
+export function learnedAlias(text,history){
+ const aliases=learn(history),k=key(text),exact=aliases.get(k);if(exact)return exact;
+ if(k.length<12||!validAlias(text)||/\d/.test(k))return null;
+ // Only a unique one-character typo of a previously explicitly taught phrase.
+ const candidates=[...aliases.entries()].filter(([a])=>a.length>=12&&!/\d/.test(a)&&Math.abs(a.length-k.length)<=1&&distance(a,k)<=1);
+ return candidates.length===1?candidates[0][1]:null;
+}
 export function understand(text,context,history){
  const c=correction(text);
  if(c)return {kind:'learning',topic:null,valid:c.valid,phrase:c.phrase,meaning:c.meaning};
  const direct=interpret(text,context);
  // Explicit, recognized requests always win; learned aliases only fill gaps.
  if(!['unknown','topicClarify','taskClarify','multi'].includes(direct.kind)||!validAlias(text))return direct;
- const alias=learn(history).get(key(text));
+ const alias=learnedAlias(text,history);
  if(!alias)return direct;
  const next=interpret(alias.meaning,null);
  return safe.has(next.kind)?{...next,query:next.query||alias.meaning,learned:true}:direct;

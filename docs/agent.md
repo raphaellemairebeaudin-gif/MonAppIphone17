@@ -183,3 +183,7 @@ Icône PNG 180×180 à fond transparent; portrait WebP 384×384 avec cercle dor�
 
 ## 6.15 — tâches conversationnelles, clavier et mascotte
 Conserve le titre, la date, la fréquence et le rappel pendant les clarifications; dates françaises et moments de journée; demande une heure explicite, confirmation avant création. Rappels avancés non pris en charge. Dernier message visible à l’ouverture du clavier; défilement manuel possible. Masque circulaire du portrait pour limiter le noir au bord doré.
+
+
+## 6.16 — compréhension conversationnelle
+Rappels exprimés en langage courant (après 15 h, au courant de la journée, minimum) : proposition de l’heure borne explicitement soumise à confirmation. Conservation du brouillon et séparation des échanges sociaux des écritures. Réutilisation prudente des alias de consultation enseignés, avec une faute d’un caractère unique. Aucun apprentissage autonome de commandes d’écriture, aucun LLM, aucune garantie de compréhension générale. Pas de réseau pour les clarifications structurées et échanges sociaux.

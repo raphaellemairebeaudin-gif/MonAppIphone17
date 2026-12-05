@@ -60,7 +60,8 @@ export function conversationTask(raw,now=new Date(),previous={}){
  if(repeat.rule)pending.recurrence=repeat.rule;
  text=repeat.title;
  text=text.replace(/\b(?:avec\s+)?(?:une\s+|un\s+)?(?:notification|rappel)s?\s*(?:(?:pour\s+)?(?:la journ[ée]e m[êe]me|le jour m[êe]me|ce jour[- ]l[àa]))?/gi,' ');
- const clocks=[...fold(text).matchAll(/\b(?:a\s+|vers\s+)?([01]?\d|2[0-3])\s*(?:h(?:\s*([0-5]\d))?|:([0-5]\d))\b/g)];
+ text=text.replace(/\b(?:au courant de la journ[ée]e|dans la journ[ée]e|durant la journ[ée]e|n['’]importe quand)\b/gi,' ').replace(/\b(?:au minimum|minimum|au plus t[ôo]t)\b/gi,' ').replace(/\s+/g,' ').trim();
+ const clocks=[...fold(text).matchAll(/\b(?:a\s+|vers\s+|apres\s+|a partir de\s+|pas avant\s+)?([01]?\d|2[0-3])\s*(?:h(?:\s*([0-5]\d))?|:([0-5]\d))\b/g)];
  if(clocks.length>1)return fail('Quelle heure de rappel veux-tu choisir ?','time');
  if(clocks.length){const m=clocks[0];pending.reminder_time=String(+m[1]).padStart(2,'0')+':'+(m[2]||m[3]||'00');pending.notify=true;remove(m);}
  const dates=[...fold(text).matchAll(dayPattern)];
@@ -73,12 +74,13 @@ export function conversationTask(raw,now=new Date(),previous={}){
  while(/(?:^|\s)(?:et|pour|avec|le|la|a|à|vers|de)$/.test(fold(text)))text=text.replace(/(?:^|\s)(?:et|pour|avec|le|la|a|à|vers|de)$/i,'').trim();
  text=text.replace(/^(?:de\s+|d['’]\s*)/i,'').trim();
  if(/^allez\s+au\b/i.test(text))text=text.replace(/^allez/i,'Aller');
+ if(text&&previous.title&&previous.field!=='title'&&fold(text)===fold(previous.title))text='';
  if(text&&previous.title&&previous.field!=='title')return fail('Je garde « '+previous.title+' ». Peux-tu préciser seulement la date, la fréquence ou l’heure du rappel ? ',previous.field);
  if(text)pending.title=text[0].toUpperCase()+text.slice(1);
  if(!pending.title||pending.title.length>300)return fail('Quelle tâche veux-tu ajouter ?','title');
  if(!pending.due_date)return fail('Quel jour veux-tu prévoir « '+pending.title+' » ?','date');
  if(pending.notify&&!pending.reminder_time)return fail('À quelle heure veux-tu recevoir la notification le jour même'+(pending.period?' ('+pending.period+')':'')+' ?','time');
- if(pending.period&&!pending.reminder_time&&!noNotify)return fail('À quelle heure veux-tu prévoir le rappel pour « '+pending.title+' » ?','time');
+ if(pending.period&&!pending.reminder_time&&pending.notify!==false&&!noNotify)return fail('À quelle heure veux-tu prévoir le rappel pour « '+pending.title+' » ?','time');
  const {title,due_date,priority,recurrence,reminder_time}=pending;
  return {title,due_date,priority,...(reminder_time?{reminder_time}:{}),...(recurrence?{recurrence}:{})};
 }
@@ -94,6 +96,8 @@ export function naturalCommand(text,context=null,now=new Date()){
  if(note){const raw=original.slice(note[0].length).replace(/^\s*:\s*/,'').trim();return {kind:raw?'addNote':'noteAction',topic:'notes',raw};}
  if(context?.kind==='taskCreateHelp'&&!/^(?:oui|non|merci|annule|stop|parfait|bonjour|salut|je ne|je veux|comment|pourquoi|quelles?|combien|montre|affiche|mes |mon |ma |ajoute|ajouter|cree|crée)\b/i.test(n)&&!/[?]$/.test(n)&&!/\b(?:budget|finances|notes|sante|objectifs|courriels)\b/.test(n)){
  const pending=context.payload?.pending||{};
- const payload=conversationTask(original,now,pending);return {kind:payload.error?'taskCreateHelp':'addTask',topic:'tasks',payload};}
+ if(pending.title&&pending.field!=='title'&&!/\b(?:\d|demain|aujourd'hui|soir|matin|midi|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|chaque|rappel|notification|jours?|semaines?|aucun)\b|\d/i.test(n))return null;
+ const follow=original.replace(/^(?:finalement|plut[ôo]t|en fait|non,?)[, ]+/i,'');
+ const payload=conversationTask(follow,now,pending);return {kind:payload.error?'taskCreateHelp':'addTask',topic:'tasks',payload};}
  return null;
 }

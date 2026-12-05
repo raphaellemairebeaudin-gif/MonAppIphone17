@@ -1,6 +1,6 @@
 import {taskMutation} from './task-mutation.js';
 // Interpret intent separately from execution. Topic alone never triggers a data read.
-import {naturalCommand} from './natural-command.js?v=6.15';
+import {naturalCommand} from './natural-command.js?v=6.16';
 export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–]/g,' ').replace(/\s+/g,' ').trim();
 const topics={
  tasks:/\b(?:taches?|agenda|planning|productivite)\b/,
@@ -26,7 +26,7 @@ export function followUp(n,context){
  return null;
 }
 export function rememberContext(intent,previous,text){
- if(intent.kind==='thanks')return previous;
+ if(intent.kind==='thanks'||intent.kind==='social')return previous;
  if(['tasks','taskCreateHelp','taskClarify','taskAdvice','notes','noteAdvice','domainQuery','domainAdvice','topicClarify','brief','overdue'].includes(intent.kind)&&intent.topic)return {...intent,...(intent.kind==='tasks'?{query:intent.query||text}: {})};
  return null;
 }
@@ -45,6 +45,10 @@ export function interpret(text,context=null){
  if(/^(?:quoi de neuf|que dois je surveiller|mes alertes|bilan general|bilan de ma vie)$/.test(n))return result('insights');
  if(/\b(?:ne|n)\s+.{0,50}\b(?:pas|plus|jamais)\b|\b(?:pas besoin de|sans afficher|sans montrer)\b/.test(n))return result('negative');
  if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
+ // Conversational turns never authorize a write.
+ if(/^(?:comment (?:ca|tu) va[s]?|ca va(?: bien)?(?: et toi)?|quoi de neuf chez toi|comment vas tu)$/.test(n))return result('social',{style:'greeting'});
+ if(/^(?:qui es tu|tu es qui|c est quoi ton role|que peux tu faire|comment fonctionnes tu|es tu une ia)$/.test(n))return result('social',{style:'identity'});
+ if(/^(?:je suis|je me sens|j ai eu une journee|ma journee a ete|je passe une journee)\b/.test(n)&&/\b(?:fatigue|fatiguee|stresse|stressee|triste|heureux|heureuse|content|contente|difficile|bonne|mauvaise|epuise|epuisee|fache|fachee|enerve|enervee)\b/.test(n))return result('social',{style:'feeling',positive:/\b(?:heureux|heureuse|content|contente|bonne)\b/.test(n)&&!/\b(?:pas|difficile|mauvaise|triste)\b/.test(n)});
  const mutation=taskMutation(text);if(mutation)return mutation;
  const continuation=followUp(n,context);if(continuation)return continuation;
  const natural=naturalCommand(text,context);if(natural)return natural;

@@ -1,9 +1,9 @@
-import {normalize} from './intent.js';
+import {normalize} from './intent.js?v=6.16';
 // Heuristic coverage check, not a linguistic model or a probability of correctness.
 // User-provided titles are opaque data. A subordinate instruction inside a title is not.
 export function verifyUnderstanding(text,intent){
  const n=normalize(text);
- if(['unknown','multi','taskClarify','topicClarify','ambiguousConfirmation'].includes(intent.kind))return {...intent,confidence:'uncertain'};
+ if(['unknown','multi','taskCreateHelp','taskClarify','topicClarify','ambiguousConfirmation'].includes(intent.kind))return {...intent,confidence:'uncertain'};
  if(intent.kind==='addTask'){
   const title=normalize(intent.payload?.title||'');
   const unparsed=title.match(/\b(?:je (?:veux|veut|voudrais|souhaite)|j aimerais|il faut que|pour que|afin que|qu elle (?:soit|sois)|qu il (?:soit|sois)|a condition que|sauf si|except[eé]|jusqu au|a partir de|au plus tard|en alternance|une fois par|par mois|par semaine|chaque|tous les|toutes les|recur\w*|repet\w*)\b/);

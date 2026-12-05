@@ -11,7 +11,7 @@ import {repeatLabel} from './recurrence.js';
 import {data} from '../core/data.js';
 import {dateKey} from '../core/dom.js';
 import {reviewDomain} from './review-engine.js';
-import {interpret,normalize} from './intent.js';
+import {interpret,normalize} from './intent.js?v=6.16';
 const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 export function classify(text){return interpret(text).kind;}
 export function taskRange(text,now=new Date()){
@@ -39,6 +39,11 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
  const preferences=privateMode?[]:preferenceContext(history,text);
  const preferenceNote=preferences.length?'\n\nPréférences exprimées précédemment à prendre en compte : '+preferences.join(' ; ')+'. Vérifie qu’elles sont toujours valides.':'';
  const source=knowledge?.extract?'\n\nRepère public ('+(knowledge.provider||'Wikipédia')+', CC BY-SA) : '+knowledge.extract+'\nSource : '+knowledge.url:'';
+ if(kind==='social'){
+ if(intent.style==='identity')return 'Je suis ton assistant personnel. Je peux organiser tes tâches, notes et objectifs, analyser les données disponibles et retenir certaines expressions que tu m’enseignes. Mon moteur est local et je ne sais pas encore répondre librement à tous les sujets.';
+ if(intent.style==='feeling')return intent.positive?'Ça fait plaisir à entendre ! Qu’est-ce qui a rendu ta journée agréable ?':'Qu’est-ce qui a rendu ta journée difficile ou te fait sentir comme ça ? Je peux t’aider à mettre de l’ordre dans tes idées.';
+ return 'Je suis disponible pour discuter ou t’aider à organiser quelque chose. Et toi, comment se passe ta journée ?';
+ }
  if(kind==='combinedReview')return (await combinedReview(intent))+preferenceNote+source;
  if(kind==='budgetOptions')return (await budgetReview(text))+preferenceNote+source;
  if(kind==='publicDefinition')return (knowledge?.hint||'Je ne dispose pas de définition vérifiée.')+(source||'\nLa recherche publique est indisponible.');
@@ -51,7 +56,7 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
    const payload=intent.payload;
    if(!payload||payload.error)return payload?.error||'Quelle tâche veux-tu ajouter ?';
    const repeat=repeatLabel(payload.recurrence);
-   if(!await approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+(payload.reminder_time?' à '+payload.reminder_time:'')+' ?'))return 'Création annulée.';
+   if(!await approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+(payload.reminder_time?' · Rappel à '+payload.reminder_time:'')+' ?'))return 'Création annulée.';
    await createTask(payload);
    return 'Tâche ajoutée : '+payload.title+' — '+(repeat?repeat+' à partir du ':'')+payload.due_date+(payload.reminder_time?' · Rappel '+payload.reminder_time:'')+'.';
   }
