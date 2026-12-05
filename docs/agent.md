@@ -167,3 +167,7 @@ Même géométrie et positionnement de la mascotte, du bouton menu et de la navi
 
 ## 6.11 — titres sans doublons
 Masquage visuel des titres principaux redondants dans Notes, Tâches, Objectifs et Ma vie. La capsule sous la mascotte reste visible; sous-titres, actions de création et titres des sections internes conservés.
+
+
+## 6.12 — défilement utile uniquement
+Document verrouillé pendant l’utilisation de l’application, coque fixe hors saisie et menu, défilement réservé au contenu réel. L’accueil Agent vide occupe uniquement l’espace disponible entre en-tête et compositeur, sans marges de défilement artificielles. Notes et autres pages gardent leur défilement natif en cas de débordement. Aucun changement de données. Validation iOS nécessaire.

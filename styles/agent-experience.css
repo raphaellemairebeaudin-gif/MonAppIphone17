@@ -117,3 +117,15 @@ body.agent-keyboard-lock{position:fixed;inset:0;width:100%}
 #app.shared-chrome #page .page-host[data-view="notes"] .page-heading p,
 #app.shared-chrome #page .page-host[data-view="tasks"] .page-heading p{margin-top:0}
 #app.shared-chrome #page .page-host[data-view="life"]>.life-intro{margin-top:0}
+
+/* 6.12 — only real content overflow scrolls; never move the whole PWA. */
+html:has(#app:not([hidden])),body:has(#app:not([hidden])){height:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none}
+body:has(#app:not([hidden])){position:fixed;inset:0;width:100%}
+#app.shared-chrome:not(.drawer-open):not(.agent-typing):not(.keyboard-open){position:fixed;inset:0;max-height:100dvh;height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none}
+#app.shared-chrome:not(.agent-layout):not(.settings-layout) #page{margin:0 auto;max-height:100%;min-height:0;overscroll-behavior:none;overflow-y:auto}
+#app.agent-layout .chat-log{overscroll-behavior:none;min-height:0;max-height:100%}
+#app.agent-layout .chat-log:has(>.welcome:only-child){grid-row:2;align-self:stretch;min-height:0;max-height:100%;padding:12px var(--gutter);overflow-y:auto;overscroll-behavior:none}
+#app.agent-layout .chat-log:has(>.welcome:only-child) .welcome{margin:auto 0;flex:0 0 auto;min-height:0}
+#app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child){padding:8px var(--gutter)}
+#app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child) .welcome{margin:auto 0}
+#app.shared-chrome .topbar,#app.shared-chrome nav{overscroll-behavior:none}
