@@ -1,4 +1,4 @@
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=9.6';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=9.11';
 import {setMascotMood} from './core/mascot.js?v=6.14';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=6.7';
