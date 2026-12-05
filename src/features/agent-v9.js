@@ -2,7 +2,7 @@ import {SUPABASE_URL,SUPABASE_KEY} from '../core/config.js';
 import {validAccessToken,sessionIdentity} from '../core/auth.js';
 import {data} from '../core/data.js';
 import {createTask} from './task-store.js';
-import {validateAction,validateRead,sensitive} from './agent-contract.js?v=9.3';
+import {validateAction,validateRead,sensitive} from './agent-contract.js?v=9.4';
 const pref=uid=>'mon-espace.agent-v9-consent:'+uid;
 export function enabled(){try{const s=sessionIdentity();return !!s&&localStorage.getItem(pref(s.uid))==='yes';}catch{return false;}}
 export function setEnabled(v){try{const s=sessionIdentity();if(!s)return false;if(v)localStorage.setItem(pref(s.uid),'yes');else localStorage.removeItem(pref(s.uid));return enabled()===v;}catch{return false;}}

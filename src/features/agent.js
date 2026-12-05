@@ -1,4 +1,4 @@
-import {converse,perform,readForUser,errorText,enabled as v9Enabled} from './agent-v9.js?v=9.3';
+import {converse,perform,readForUser,errorText,enabled as v9Enabled} from './agent-v9.js?v=9.4';
 import {everydayReply} from './everyday.js?v=8.3';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
 import {analysisPlan} from './reasoning.js';
