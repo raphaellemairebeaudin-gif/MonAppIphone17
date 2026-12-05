@@ -1,4 +1,4 @@
-import {pageHeading,actionMenu} from '../core/ui.js';
+import {pageHeading,actionMenu} from '../core/ui.js?v=6.0';
 import {renderActivity} from './activity-ui.js';
 import {renderImport} from './transaction-import.js';
 import {data} from '../core/data.js';
@@ -12,7 +12,7 @@ export function renderReview(root,domain,onBack){
  let editing=null,busy=false;
  function sync(){amountField.hidden=kind.value==='priority';amount.required=!amountField.hidden;}
  kind.onchange=sync;sync();form.append(field('Type',kind),field('Nom',title),field('Importance',importance),amountField,field('Contexte',detail),save,cancel);
- const summaryCard=node('section','','domain-summary');summaryCard.append(node('h2','Vue d’ensemble'),summary);const heading=pageHeading(domains[domain],'','Ajouter un élément',()=>{form.hidden=false;form.scrollIntoView({block:'nearest'});title.focus();});form.hidden=true;box.classList.add('domain-screen');box.append(back,heading,summaryCard,node('h2','Mes informations'),status,list,form);
+ const summaryCard=node('section','','domain-summary');summaryCard.append(node('h2','En bref'),summary);const heading=pageHeading(domains[domain],'','Ajouter un élément',()=>{form.hidden=false;form.scrollIntoView({block:'nearest'});title.focus();});form.hidden=true;box.classList.add('domain-screen');box.append(back,heading,summaryCard,node('h2','Mes informations'),status,list,form);
  if(domain==='finance'){const importer=button('Transactions CSV   ›','domain-tool');importer.onclick=()=>{root.replaceChildren();renderImport(root,()=>{root.replaceChildren();renderReview(root,domain,onBack);});};box.append(importer);}
  if(domain==='health'){const activity=button('Entraînements et import Apple Santé   ›','domain-tool');activity.onclick=()=>{root.replaceChildren();renderActivity(root,()=>{root.replaceChildren();renderReview(root,domain,onBack);});};box.append(activity);}
  if(sources[domain])box.append(publicLink(sources[domain].url,sources[domain].title));

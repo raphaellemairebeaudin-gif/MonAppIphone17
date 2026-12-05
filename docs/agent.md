@@ -119,3 +119,7 @@ Remplacement du balancement permanent par des mouvements ponctuels, espacés, et
 
 ## 5.4 — portrait rapproché et regard indépendant
 Portrait 768×768 WebP agrandi à partir du cadrage retouché, yeux redessinés en calques Canvas, pupilles indépendantes, clignements progressifs et mouvements de tête retardés. Intervalles pseudo-aléatoires, retour frontal, cercle fixe, animation limitée à 30 i/s et suspendue hors écran. La source n’est pas une image 4K native; pas de rendu 3D ni de validation physique iPhone. Aucun changement Supabase.
+
+
+## 6.0 — refonte conversationnelle
+En-tête compact avec mascotte existante, navigation par libellés et menu bas accessible, suggestions de démarrage en liste, conversation aérée, composition compacte, édition de notes sans libellés, tâches et domaines en listes, icônes SVG communes. Correction du retour Ma vie depuis un domaine et du défilement des paramètres. Aucun changement des données, des connexions, ni du moteur de la mascotte. Contrôles syntaxiques seulement; validation iPhone nécessaire. Les anciens styles restent en place comme base de compatibilité.
