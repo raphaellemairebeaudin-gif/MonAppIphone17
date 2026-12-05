@@ -56,3 +56,6 @@ Suivi automatique volontaire des séances, minutes, jours actifs ou tâches coch
 
 ## 3.4 — Web Push
 Abonnement par appareil, opt-in iOS, clés VAPID côté Supabase, notifications génériques, horaire quotidien et heures silencieuses, rappels tâches et objectifs manuels. Test limité à un par jour. Désabonnement à la déconnexion. Fonction Edge personal-push et cron horaire minute 5. Pas de rappel individuel à la minute ni d'alertes automatiques pour objectifs connectés ou recommandations. Livraison réelle à vérifier sur iPhone. Limite serveur actuelle 100 appareils par passage.
+
+## 3.5 — rappels individuels
+Heure facultative à la création, héritée par les occurrences récurrentes. Modification de l’heure sur une occurrence existante uniquement. Vérification serveur toutes les cinq minutes dans le fuseau de l’appareil, fenêtre de cinq minutes, suppression des doublons par appareil/tâche/date, regroupement des tâches simultanées. Heures silencieuses : rappels individuels ignorés, non reportés. Notification générique, ouverture de Tâches au toucher. Pas de garantie de livraison ni de minute exacte; test physique requis. Les rappels quotidiens restent indépendants.
