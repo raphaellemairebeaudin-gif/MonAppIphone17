@@ -24,7 +24,7 @@ export function renderAgent(root,initialMessage=null){
  function reply(content){local.push({role:'assistant',content});redraw();}
  function resize(){input.rows=Math.min(4,Math.max(1,input.value.split('\n').length));}
  input.addEventListener('input',resize);
- load().then(()=>{if(active()){ready=true;send.disabled=false;hint();requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});flush();}}).catch(()=>{if(active())status.textContent='Historique indisponible. Rouvre cet espace pour réessayer.';});
+ function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=false;hint();requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});flush();}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
  form.addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text||busy||!ready)return;
  busy=true;send.disabled=true;input.readOnly=true;
@@ -53,6 +53,6 @@ export function renderAgent(root,initialMessage=null){
  finally{busy=false;send.disabled=!ready;input.readOnly=false;flush();}
  });
  function flush(){if(!visible()||!ready||busy||!queued)return;const text=queued;queued=null;if(input.value.trim()){queued=text;status.textContent='Termine ton message en cours avant de lancer le nouvel objectif.';return;}input.value=text;form.requestSubmit();}
- return {submit(text){queued=text;flush();},resume(){flush();if(log.scrollHeight-log.scrollTop-log.clientHeight<120)requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;});}};
+ return {submit(text){queued=text;flush();},resume(){if(!ready)initialize();flush();if(log.scrollHeight-log.scrollTop-log.clientHeight<120)requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;});}};
 }
 function normalizeTerm(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?]+$/,'').trim();}

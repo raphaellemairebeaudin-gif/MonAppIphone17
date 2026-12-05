@@ -23,6 +23,7 @@ export async function signIn(email,password,remember=true){
  write(null);return accept(data,remember);
  });
 }
+export function sessionIdentity(){return session?{uid:session.user.id,generation}:null;}
 export function currentUser(){return session&&session.expires>Date.now()?session.user:null;}
 export function accessToken(){return currentUser()?session.token:null;}
 export async function renewSession(force=false){

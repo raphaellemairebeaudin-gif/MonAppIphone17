@@ -50,9 +50,9 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
    const payload=intent.payload;
    if(!payload||payload.error)return payload?.error||'Quelle tâche veux-tu ajouter ?';
    const repeat=repeatLabel(payload.recurrence);
-   if(!approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+' ?'))return 'Création annulée.';
+   if(!approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+(payload.reminder_time?' à '+payload.reminder_time:'')+' ?'))return 'Création annulée.';
    await createTask(payload);
-   return 'Tâche ajoutée : '+payload.title+' — '+(repeat?repeat+' à partir du ':'')+payload.due_date+'.';
+   return 'Tâche ajoutée : '+payload.title+' — '+(repeat?repeat+' à partir du ':'')+payload.due_date+(payload.reminder_time?' · Rappel '+payload.reminder_time:'')+'.';
   }
   const split=raw.indexOf('|'),title=(split<0?raw:raw.slice(0,split)).trim(),body=split<0?'':raw.slice(split+1).trim();
   if(!title||title.length>200||body.length>50000)return 'Utilise un titre de 200 caractères maximum et un contenu de 50 000 caractères maximum.';

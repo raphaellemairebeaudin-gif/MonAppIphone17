@@ -87,3 +87,7 @@ Système visuel commun, navigation par icônes, transitions légères, tâches e
 
 ## 4.1 — continuité des écrans
 Agent, notes et tâches conservés en mémoire pendant la session; brouillons, contexte et position de lecture restent accessibles. Les autres pages sont recréées pour éviter des données obsolètes. Les listes se rechargent après 15 secondes en revenant si aucun formulaire n’est ouvert. Le clavier utilise VisualViewport et masque la navigation pendant la saisie; validation iOS nécessaire. Les écrans conservés sont supprimés à la déconnexion ou au changement d’utilisateur. Aucun stockage local supplémentaire des brouillons. Aucun changement Supabase.
+
+
+## 4.2 — interactions et fiabilité
+Menus d’options en panneaux modaux communs, fermeture au changement de page, protection des requêtes contre une session remplacée pendant leur exécution, reprise du chargement de l’agent après échec, raccourcis de conversation reconnus, rappels horaires explicites en langage naturel. Pas de changement de données ni de service externe. Tests syntaxiques et parseur; rendu iOS à vérifier.
