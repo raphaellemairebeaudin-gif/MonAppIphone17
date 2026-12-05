@@ -179,3 +179,7 @@ Portrait original du personnage, PNG opaque 180×180 pour Apple touch icon et fa
 
 ## 6.14 — mascotte noire et or
 Icône PNG 180×180 à fond transparent; portrait WebP 384×384 avec cercle doré partagé par les cinq pages et le lancement. Déformation locale des pixels d'origine pour clignements, regard, sourcils et sourire; une seule horloge, 24 images/s maximum, arrêt hors écran ou onglet masqué, réduction des animations respectée. Les états réflexion, compréhension reconnue, clarification et erreur sont liés à l'analyse existante, pas à une estimation probabiliste. Les expressions reviennent au calme après quelques secondes. Aucun changement de données, connecteurs ni coûts. Validation visuelle iPhone requise.
+
+
+## 6.15 — tâches conversationnelles, clavier et mascotte
+Conserve le titre, la date, la fréquence et le rappel pendant les clarifications; dates françaises et moments de journée; demande une heure explicite, confirmation avant création. Rappels avancés non pris en charge. Dernier message visible à l’ouverture du clavier; défilement manuel possible. Masque circulaire du portrait pour limiter le noir au bord doré.

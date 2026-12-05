@@ -132,3 +132,6 @@ body:has(#app:not([hidden])){position:fixed;inset:0;width:100%}
 
 /* 6.14 — original black and gold portrait on every shared header. */
 agent-mascot{background:#120e09 url('../assets/mascot-gold-badge.webp') center/cover no-repeat}agent-mascot canvas{transform:none;transform-origin:center}#app.shared-chrome .brand-mascot{border:0;background-color:#120e09}.launch-mark{background:#120e09}
+
+/* 6.15 — black remains inside the golden rim only. */
+agent-mascot{background-color:transparent;clip-path:circle(47% at 50% 50%)}#app.shared-chrome .brand-mascot{background-color:transparent;border:0}.launch-mark{background:transparent}

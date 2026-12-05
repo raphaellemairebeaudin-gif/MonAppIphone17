@@ -1,6 +1,6 @@
 import {taskMutation} from './task-mutation.js';
 // Interpret intent separately from execution. Topic alone never triggers a data read.
-import {naturalCommand} from './natural-command.js';
+import {naturalCommand} from './natural-command.js?v=6.15';
 export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–]/g,' ').replace(/\s+/g,' ').trim();
 const topics={
  tasks:/\b(?:taches?|agenda|planning|productivite)\b/,

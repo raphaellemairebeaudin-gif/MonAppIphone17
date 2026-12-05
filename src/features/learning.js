@@ -1,4 +1,4 @@
-import {interpret,normalize} from './intent.js';
+import {interpret,normalize} from './intent.js?v=6.15';
 // Learn only read-only intentions, never executable commands or arbitrary instructions.
 const safe=new Set(['tasks','overdue','brief','notes','taskAdvice','noteAdvice','domainQuery','domainAdvice']);
 const key=s=>normalize(s).replace(/[?!.,;:]+$/,'').trim();

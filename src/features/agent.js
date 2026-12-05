@@ -6,8 +6,8 @@ import {requestedCategory,beginGoal,advanceGoal,saveGoal} from './goal-chat.js';
 import {readHistory} from './personal-memory.js?v=6.2';
 import {enrich} from './knowledge.js';
 import {verifyUnderstanding} from './understanding-check.js';
-import {understand} from './learning.js';
-import {rememberContext} from './intent.js';
+import {understand} from './learning.js?v=6.15';
+import {rememberContext} from './intent.js?v=6.15';
 import {answer} from './assistant-engine.js';
 import {data} from '../core/data.js?v=6.2';
 import {memoryCommand,matchesMemory} from './memory-commands.js';
@@ -48,7 +48,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  function scheduleResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(resize);}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!active()){observer.disconnect();return;}const height=Math.ceil(composer.getBoundingClientRect().height);if(height>0)log.style.setProperty('--composer-height',height+'px');}):null;
  observer?.observe(composer);
- // Focus alone must not scroll the conversation.
+ input.addEventListener('focus',()=>requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;}));
  scheduleResize();
  input.addEventListener('input',()=>{resize();send.disabled=busy||!ready||!input.value.trim();});
  function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=!input.value.trim();hint();requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});flush();}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
