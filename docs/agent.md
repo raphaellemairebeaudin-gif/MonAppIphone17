@@ -123,3 +123,7 @@ Portrait 768×768 WebP agrandi à partir du cadrage retouché, yeux redessinés 
 
 ## 6.0 — refonte conversationnelle
 En-tête compact avec mascotte existante, navigation par libellés et menu bas accessible, suggestions de démarrage en liste, conversation aérée, composition compacte, édition de notes sans libellés, tâches et domaines en listes, icônes SVG communes. Correction du retour Ma vie depuis un domaine et du défilement des paramètres. Aucun changement des données, des connexions, ni du moteur de la mascotte. Contrôles syntaxiques seulement; validation iPhone nécessaire. Les anciens styles restent en place comme base de compatibilité.
+
+
+## 6.1 — écran Agent uniquement
+Menu latéral avec décalage de l’écran et accès paramètres en bas, bulles de conversation, en-tête centré, saisie proche du clavier via VisualViewport. Barre de navigation masquée au focus. Les autres écrans gardent leur présentation 6.0. Pas de changement de données. Validation iPhone nécessaire.

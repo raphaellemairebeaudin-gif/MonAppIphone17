@@ -1,0 +1,30 @@
+/* 6.1 — Agent only. The other screens keep the 6.0 layout. */
+#app.agent-layout{transition:transform .28s cubic-bezier(.22,.8,.22,1),border-radius .28s cubic-bezier(.22,.8,.22,1);transform-origin:left center;z-index:2}
+#app.agent-layout #profile-button{visibility:hidden;pointer-events:none}
+#app.agent-layout .topbar{height:calc(104px + env(safe-area-inset-top));grid-template-columns:44px minmax(0,1fr) 44px;align-items:start;padding-top:calc(8px + env(safe-area-inset-top))}
+#app.agent-layout .brand{flex-direction:column;gap:0;align-self:start}
+#app.agent-layout .brand-mascot{width:65px;height:65px;border:2px solid var(--card)}
+#app.agent-layout .brand-label{padding:6px 13px;background:var(--glass-card);border:1px solid var(--line);border-radius:100px;margin-top:-3px;font-size:14px}
+#app.agent-layout #home-button{border:1px solid var(--line);background:var(--glass-card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#app.agent-layout .chat-log{padding-top:calc(116px + env(safe-area-inset-top));padding-bottom:calc(175px + env(safe-area-inset-bottom));gap:9px}
+#app.agent-layout .bubble.assistant{align-self:flex-start;width:fit-content;max-width:94%;background:var(--bubble);padding:14px 16px;border-radius:22px 22px 22px 7px;font-size:16px;line-height:1.55}
+#app.agent-layout .bubble.user{align-self:flex-end;background:var(--ink);color:var(--surface);border-radius:22px 22px 7px 22px;padding:13px 16px;max-width:85%}
+#app.agent-layout .chat-choices{width:fit-content;max-width:94%;background:var(--bubble);padding:10px;border-radius:18px}
+#app.agent-layout .chat-choices .choice{background:transparent;border:1px dashed var(--muted);border-radius:12px}
+#app.agent-layout .chat-confirm{background:var(--bubble);border:0;border-radius:20px}
+#app.agent-layout .chat-composer form{border-radius:30px;min-height:48px;padding:3px 5px 3px 16px;box-shadow:none}
+#app.agent-layout .chat-composer textarea{min-height:42px;padding:10px 0;font-size:16px}
+#app.agent-layout.agent-typing,#app.agent-layout.agent-typing.keyboard-open{height:var(--agent-visible-height,100dvh);grid-template-rows:auto minmax(0,1fr) auto 0px}
+#app.agent-layout.agent-typing nav,#app.agent-layout.agent-typing .bottom-fade{display:none!important}
+#app.agent-layout.agent-typing .chat-composer{padding-bottom:6px}
+#app.agent-layout.agent-typing .chat-log{padding-bottom:104px}
+#app.agent-layout.agent-typing .topbar{height:calc(104px + env(safe-area-inset-top))}
+#app.agent-layout.agent-typing .brand-mascot{width:65px;height:65px}
+#app.agent-layout.agent-typing .brand-label{display:block}
+.agent-drawer{position:fixed;inset:0 auto 0 0;width:min(79vw,340px);padding:calc(28px + env(safe-area-inset-top)) 17px calc(22px + env(safe-area-inset-bottom));background:var(--surface);color:var(--ink);z-index:1;display:flex;flex-direction:column;gap:0;overflow:auto}
+.agent-drawer h2{font-size:25px;letter-spacing:-.035em;margin:0 9px 30px;font-weight:650}.drawer-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.035em;margin:0 9px 9px}
+.drawer-items{display:grid;gap:3px}.drawer-row{display:flex;align-items:center;gap:13px;min-height:48px;text-align:left;border:0;border-radius:27px;padding:10px 13px;background:transparent;font-size:16px;font-weight:500}.drawer-row[aria-current=page]{background:var(--soft)}.drawer-row svg{width:24px;height:24px;flex:none}
+.drawer-footer{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:10px}.drawer-settings{width:48px;height:48px;border:1px solid var(--line);background:var(--glass-card);border-radius:50%;display:grid;place-items:center}.drawer-settings svg{width:25px;height:25px}
+#app.agent-layout.drawer-open{transform:translateX(min(79vw,340px)) scale(.97);border-radius:36px;box-shadow:-12px 0 35px #0002;overflow:hidden}
+.drawer-shade{position:fixed;z-index:4;inset:0 0 0 min(79vw,340px);border:0;background:#00000018;border-radius:36px 0 0 36px;padding:0;backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+@media(prefers-reduced-motion:reduce){#app.agent-layout{transition:none!important}}
