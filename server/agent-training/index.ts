@@ -1,6 +1,7 @@
 import {lessons,validation} from './curriculum.js';
 import {examplesFor,examRows,evaluateRows,train,validPlan,profileId,profiles,auditRows,safeImprovement} from './model.js';
 import {fit,validNet,evaluateHybrid,corpus} from './neural.js';
+import {dialogueReport} from './dialogue-exam.js';
 import {learnKnowledge} from './knowledge-worker.js';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -83,6 +84,7 @@ Deno.serve(async req=>{
   report.domains=domains.map(id=>{const a=baseline.slice(0,40).filter((x:any)=>x.expected===(id==='safety'?null:id));return {id,label:lessons.find(x=>x.id===id)?.label||'Sécurité',passed:count(a),total:a.length};});
   report.batch={statistical:end-explored,neural:attempts-initialAttempts,statisticalMax:16,neuralMax:8,computeMs:Math.round(performance.now()-started)};
   report.knowledge=await learnKnowledge(old?.knowledge);
+  report.dialogue=dialogueReport(report);
   const filter='agent_training_status?id=eq.1&cycles=eq.'+state.cycles+'&updated_at=eq.'+encodeURIComponent(state.updated_at);
   const result=await rest(filter,'PATCH',{plan,cursor:(end%64||64),cycles:state.cycles+1,accepted,report,last_candidate:candidate,updated_at:new Date().toISOString(),phase:end===searchTotal&&attempts>=neuralTotal?'complete':'waiting'});
   return json({updated:result.length===1,explored:end,searchTotal,passed:report.passed,total:report.total});

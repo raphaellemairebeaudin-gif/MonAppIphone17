@@ -223,3 +223,7 @@ Les demandes sur les propres connaissances de l’agent passent avant les intent
 
 ## 7.4 — multivariantes adaptatives
 128 profils × 64 combinaisons = 8192 configurations statistiques. 2048 candidats neuronaux maximum avec six largeurs, quatre durées et quatre taux d’apprentissage. Jusqu’à 16 configurations statistiques et 8 réseaux par appel, arrêt adaptatif à 350/850 ms entre candidats, réutilisation des poids du meilleur réseau lorsque compatible. Les anciens modèles restent lisibles et les promotions exigent les 80 contrôles sans régression. Les modèles ont encore une seule couche cachée. Aucun calcul d’entraînement sur le téléphone.
+
+
+## 8.0 — conversation documentaire et apprentissage personnel
+Reconnaissance d’intentions publiques avec normalisation de formulations françaises/québécoises, rapprochement limité des mots, contexte documentaire rétabli depuis les messages, synthèses de plusieurs documents, exemples d’application et relations pédagogiques écrites à l’avance. Réutilisation des corrections explicites tirées de l’historique privé (recherche bornée des leçons explicites entre discussions), sans nouveau stockage ni envoi de texte personnel aux sources publiques. Les corrections restent des intentions documentaires, jamais des commandes. Tests synthétiques de régression exécutés sur Supabase à chaque cycle. Pas de LLM génératif actif, pas d’ajustement des poids sur les conversations personnelles ; les réponses sont composées de règles, de documents et d’exemples. Les anciens moteurs d’actions restent soumis à leurs confirmations.
