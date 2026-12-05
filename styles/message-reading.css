@@ -121,3 +121,20 @@ body:has(#app:not([hidden])){position:relative;inset:auto}
 #app.shared-chrome:not(.agent-layout) #page{max-width:none}
 #app.shared-chrome:not(.agent-layout) #page>.page-host{max-width:720px;margin-inline:auto}
 @media(min-width:721px){#app.agent-layout .chat-log{padding-inline:max(var(--gutter),calc((100% - 680px)/2))}}
+
+/* Experimental WebKit status-bar color sampling workaround.
+   Empty text-clipped surface: no visible fill, no layout space, no hit testing.
+   Preserve the validated 9.14 full-height shell and keyboard sizing. */
+.ios-status-edge{display:none}
+@media (display-mode:standalone){
+ @supports (-webkit-touch-callout:none){
+  body:has(#app:not([hidden]))>.ios-status-edge{
+   display:block;position:fixed;inset:0 0 auto;height:11px;
+   background-color:var(--surface);
+   -webkit-background-clip:text;background-clip:text;
+   pointer-events:none;z-index:9999;
+  }
+  body.drawer-lock>.ios-status-edge{background-color:var(--drawer-bg)}
+  body:has(#app.settings-layout:not([hidden]))>.ios-status-edge{background-color:var(--settings-bg)}
+ }
+}
