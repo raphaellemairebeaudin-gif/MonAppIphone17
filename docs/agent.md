@@ -131,3 +131,7 @@ Menu latéral avec décalage de l’écran et accès paramètres en bas, bulles 
 
 ## 6.2 — discussions parallèles
 Historique principal inchangé (thread_id NULL), discussions séparées synchronisées dans agent_threads, filtrage par propriétaire et clé étrangère composite. Recherche locale des titres, nom automatique au premier message, création depuis le menu. Changement de discussion bloqué pendant une réponse. Brouillon non enregistré non conservé lors du changement de discussion. Zoom bloqué autant que Safari le permet, scroll Agent verrouillé lorsque menu ouvert. Aucun changement visuel des autres pages.
+
+
+## 6.3 — verrouillage du défilement du menu
+Un seul conteneur vertical pour les onglets et discussions; pied du menu fixe. Verrouillage du document et de l’écran Agent à sa hauteur et position initiales, sauvegarde/restauration du scroll, arrêt de l’auto-scroll clavier tant que le menu est ouvert. Aucun changement des autres écrans ni des données. À valider sur Safari iOS.
