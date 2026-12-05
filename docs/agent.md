@@ -107,3 +107,7 @@ Mascotte vectorielle originale, en-tête centré, navigation monochrome, objecti
 
 ## 5.1 — personnage animé validé
 Portrait approuvé par l’utilisateur, redimensionné en atlas WebP 224×448 : sourire original et variante yeux ouverts issue des concepts précédents. Animation 2D locale (clignements et inclinaison légère de la tête, corps et cercles fixes), horloge commune, maximum 30 i/s, arrêt hors écran et en arrière-plan, respect de la réduction des animations. Aucun service externe ni changement Supabase. Le fichier d’affichage est accessible sur GitHub Pages; aucun enregistrement juridique de marque ou de droit d’auteur n’a été effectué. Validation physique iOS à faire.
+
+
+## 5.2 — cadrage du visage
+Zoom fixe de 1,54× centré vers le haut du portrait, dans les deux cercles existants. Clignements et mouvements conservés, aucun changement de taille ou de position du cercle.
