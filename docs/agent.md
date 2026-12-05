@@ -235,3 +235,7 @@ Passerelle `agent-language` protégée par Auth et propriétaire configuré, quo
 
 ## 8.2 — premier étudiant autonome
 Modèle autoregressif statistique conditionnel à transitions de mots apprises (ordres 1/2, échantillonnage variable), 128 candidats maximum, 4 par cycle, conservation du meilleur candidat et sauvegarde précédente. Examen synthétique fixe avec abstentions; activation limitée aux réponses sociales approuvées, aucun accès aux données ni actions. Le moteur documentaire et les actions existantes restent prioritaires, modèle externe facultatif seulement en repli. Ce prototype n’est ni un transformer ni un LLM général. Qwen non connecté; aucune distillation externe ni entraînement sur les conversations privées. Les poids sont conservés dans report.student et l’inférence bornée sur le client ne lance pas d’entraînement. Les examens servent à la sélection, pas à estimer la performance réelle indépendante.
+
+
+## 8.3 — compétences quotidiennes réelles
+Date, jour, heure, demain et hier calculés à partir de l’horloge et du fuseau local de l’appareil; salutations naturelles. Route prioritaire en lecture seule, y compris en mode temporaire. Les deux formulations de la capture font partie des tests. Pas de nouvelle capacité générale ni de fournisseur externe activé. Les compétences temporelles ne doivent pas être déduites des poids du modèle.
