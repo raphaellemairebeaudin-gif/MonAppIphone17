@@ -84,29 +84,36 @@
 }
 
 
-/* One edge-to-edge viewport. Do not size the shell with a percentage of
-   the safe-area-adjusted body; that can leave a strip on iOS standalone.
-   Insets are applied only to controls and resting scroll padding. */
-html:has(#app:not([hidden])),body:has(#app:not([hidden])){margin:0;padding:0;border:0;background:var(--surface)}
-body:has(#app:not([hidden])){position:fixed;inset:0;width:auto;height:auto;max-height:none;max-width:none}
-#app.shared-chrome:not(.drawer-open):not(.agent-typing):not(.keyboard-open){
- position:fixed;inset:0;width:auto;height:auto;min-height:0;max-height:none;max-width:none;
- margin:0;padding:0;border:0;border-radius:0;background:var(--surface)
+
+/* Full-screen document flow: fixed roots can clip installed iOS PWAs.
+   Do not reintroduce percentage heights or fixed positioning on the shell. */
+:root{--shell-height:100dvh}
+@media(display-mode:standalone),(display-mode:fullscreen){:root{--shell-height:100vh}}
+html:has(#app:not([hidden])),body:has(#app:not([hidden])){
+ height:var(--shell-height);min-height:var(--shell-height);max-height:none;
+ width:100%;max-width:none;margin:0;padding:0;border:0;overflow:hidden!important;
+ overscroll-behavior:none;background:var(--surface)
 }
+body:has(#app:not([hidden])){position:relative;inset:auto}
+#app.shared-chrome:not(.drawer-open):not(.agent-typing):not(.keyboard-open),#app.settings-layout:not(.keyboard-open){
+ position:relative;inset:auto;width:100%;height:var(--shell-height);max-height:none;min-height:0;max-width:none;
+ margin:0;padding:0;border:0;border-radius:0;overflow:hidden
+}
+#app.shared-chrome.drawer-open,#app.shared-chrome.drawer-open:not(.agent-layout){
+ position:relative;inset:auto;height:var(--drawer-frozen-height,var(--shell-height));max-height:none
+}
+.agent-drawer,.drawer-shade{position:absolute}
 #app.agent-layout .chat-log{
- position:absolute;inset:0;grid-column:1;grid-row:1 / -1;
- width:100%;height:100%;max-height:none;max-width:none;margin:0;
+ position:absolute;inset:0;grid-column:auto;grid-row:auto;
+ width:100%;height:auto;max-height:none;max-width:none;margin:0;
  padding-left:max(var(--gutter),env(safe-area-inset-left));
  padding-right:max(var(--gutter),env(safe-area-inset-right));
  padding-top:calc(116px + env(safe-area-inset-top));
  padding-bottom:calc(var(--composer-height,60px) + 95px + env(safe-area-inset-bottom));
- background:transparent;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;
+ background:transparent;box-sizing:border-box;overflow-y:auto;overflow-x:hidden
 }
 #app.agent-layout .chat-log>.bubble,#app.agent-layout .chat-log>.chat-choices,#app.agent-layout .chat-log>.chat-confirm{flex:none}
-#app.agent-layout .chat-log:has(>.welcome:only-child){
- position:relative;inset:auto;grid-row:2;width:100%;height:auto;max-height:100%;
- padding:12px var(--gutter)
-}
+#app.agent-layout .chat-log:has(>.welcome:only-child){position:relative;inset:auto;grid-column:1;grid-row:2;width:100%;height:auto;max-height:100%;padding:12px var(--gutter)}
 #app.agent-layout.agent-typing .chat-log{padding-bottom:calc(var(--composer-height,60px) + 8px)}
 #app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child){padding:8px var(--gutter)}
 #app.shared-chrome .topbar,#app.shared-chrome:not(.agent-layout) .topbar{background:transparent;border:0}
