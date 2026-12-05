@@ -195,3 +195,7 @@ Centre dans Paramètres > Intelligence. Classificateur statistique local entraî
 
 ## 6.18 — laboratoire adaptatif parallèle
 Deux Web Workers exécutent les variantes d’entraînement et examens par discipline, avec repli séquentiel. Validation indépendante identifie les points faibles, pratique synthétique additionnelle; promotion uniquement si amélioration sans perte sur les examens et abstention correcte. Résultats et plan synthétique sauvegardés localement, sans données personnelles. Le classificateur ne propose que des clarifications; aucun accès aux actions. Pas d’entraînement neuronal ni de processus permanent hors application. Cloudflare et Desjardins restent en pause.
+
+
+## 6.19 — centre serveur
+Supabase Cron appelle une Edge Function authentifiée par un secret Vault toutes les deux minutes. Deux variantes par cycle, 64 variantes au maximum sur le corpus actuel; arrêt des calculs à épuisement. Les résultats synthétiques sont en lecture seule pour les comptes authentifiés; aucune donnée personnelle, pas de Cloudflare, pas de Desjardins. Promotion sans régression sur validation et examens. Tableau de bord avec résultats serveur actualisés toutes les 15 secondes uniquement à l’écran visible, synchronisation du plan approuvé au démarrage et au besoin dans l’agent. Aucun entraînement continu sur iPhone. Il reste à étendre le corpus et à développer un véritable modèle neuronal. Les limites et disponibilités du forfait existant restent applicables.

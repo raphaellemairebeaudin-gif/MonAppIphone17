@@ -1,0 +1,11 @@
+import {data} from '../core/data.js?v=6.19';
+import {installPlan,getPlan} from './model.js?v=6.18';
+let last=null,pending=null,checked=0;
+export async function syncTraining(force=false){
+ if(pending)return pending;
+ if(!force&&last&&Date.now()-checked<60000)return last;
+ pending=(async()=>{const [row]=await data('agent_training_status','?id=eq.1&select=updated_at,plan,cursor,cycles,accepted,report,last_candidate,phase');if(!row||!Array.isArray(row.plan)||!Number.isInteger(row.cursor)||row.cursor<0||row.cursor>64)throw Error('Résultats indisponibles');
+ const plan=row.plan.slice().sort();if(JSON.stringify(plan)!==JSON.stringify(getPlan().slice().sort()))installPlan(plan);
+ last=row;checked=Date.now();return row;})();
+ try{return await pending;}finally{pending=null;}
+}

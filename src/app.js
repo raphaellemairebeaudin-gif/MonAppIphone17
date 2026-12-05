@@ -1,10 +1,9 @@
-import {restoreTraining} from './training/coordinator.js?v=6.18';
+import {syncTraining} from './training/cloud.js?v=6.19';
 import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=6.15';
 import {setMascotMood} from './core/mascot.js?v=6.14';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=6.7';
-import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {render} from './views.js?v=6.18';
-restoreTraining();
+import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {render} from './views.js?v=6.19';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','life','tasks','notes','goals','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent',returnPage='agent';const mounted=new Map();let mountedUser=null,threadId=null,threadTitle='Mon espace';
 function showLogin(){setMascotMood('neutral');launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','shared-chrome','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
@@ -22,7 +21,7 @@ function navigate(page,initialMessage=null){agentDrawer.close(false);closeAction
  entry.host.hidden=false;entry.host.inert=false;root.scrollTop=entry.scroll;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&page!=='agent')entry.host.animate?.([{opacity:.82,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
 }
-function openSession(){login.hidden=true;launch.hidden=true;app.inert=false;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);}
+function openSession(){syncTraining(true).catch(()=>{});login.hidden=true;launch.hidden=true;app.inert=false;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);}
 async function checkSession(){if(checking||app.hidden)return;checking=true;const epoch=authEpoch;try{const user=await renewSession();if(epoch===authEpoch&&!user)showLogin();}catch{/* retry on network recovery */}finally{checking=false;}}
 async function startup(){
  if(starting)return;starting=true;const epoch=++authEpoch;

@@ -1,0 +1,17 @@
+/* Shared settings palette; native progress controls, no animated background. */
+.intelligence-dashboard{display:grid;gap:16px;padding-bottom:12px;color:var(--ink)}
+.intelligence-hero{display:flex;align-items:center;gap:14px;padding:8px 2px}
+.intelligence-hero img{width:64px;height:64px;object-fit:contain;flex:none;border-radius:50%}
+.intelligence-hero h1{font-size:25px;line-height:1.15;letter-spacing:-.04em;margin:0 0 5px}
+.intelligence-status{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
+.intelligence-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.intelligence-metric,.intelligence-card{background:var(--card);border-radius:var(--radius);padding:16px;min-width:0}
+.intelligence-metric{display:flex;flex-direction:column;gap:5px}
+.intelligence-metric small,.intelligence-metric span,.intelligence-caption{font-size:12px;color:var(--muted);line-height:1.5}
+.intelligence-metric strong{font-size:29px;font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.intelligence-card h2{font-size:17px;margin:0 0 14px;letter-spacing:-.02em}
+.intelligence-line{margin:12px 0}.intelligence-line-label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:7px}
+.intelligence-line-label strong{font-size:13px;font-variant-numeric:tabular-nums}
+.intelligence-line progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:7px;border:0;border-radius:8px;background:var(--soft);overflow:hidden}
+.intelligence-line progress::-webkit-progress-bar{background:var(--soft);border-radius:8px}.intelligence-line progress::-webkit-progress-value{background:#b58c48;border-radius:8px}.intelligence-line progress::-moz-progress-bar{background:#b58c48;border-radius:8px}
+.intelligence-caption{margin:8px 0;overflow-wrap:anywhere}.intelligence-card details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.intelligence-card summary{font-size:14px;font-weight:600;cursor:pointer}

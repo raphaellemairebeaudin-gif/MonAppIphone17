@@ -1,12 +1,34 @@
 import {node,button} from '../core/dom.js';
-import {createPool,trainCycle,saveTraining,restoreTraining} from './coordinator.js?v=6.18';
+import {syncTraining} from './cloud.js?v=6.19';
+const format=n=>Number(n||0).toLocaleString('fr-CA');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
 export function renderTraining(root){
- const previous=restoreTraining();
- root.append(node('p','Centre d’entraînement local. Exercices synthétiques, validation séparée et examens indépendants. Aucun accès à tes données personnelles.','settings-info'));
- const group=node('div','','settings-group'),run=button('Lancer un cycle','primary'),stop=button('Arrêter','secondary'),status=node('p','Prêt pour un cycle.','settings-info'),results=node('div');stop.hidden=true;status.setAttribute('role','status');group.append(run,stop,status,results);root.append(group);
- let cancelled=false,pool=null,watch=null;
- function draw(report){results.replaceChildren();if(!report)return;results.append(node('p',report.passed+' / '+report.total+' examens réussis · '+report.training+' exemples','settings-info'),node('p',report.parallel?'Examens et candidats : 2 workers parallèles':'Mode séquentiel de secours','settings-info'),node('p','Validation : '+report.validation+'/'+report.validationTotal+' · candidats : '+report.candidates,'settings-info'),node('p',report.promoted?'Amélioration validée et activée.':'Modèle conservé : aucun gain sans régression confirmé.','settings-info'));for(const d of report.domains)results.append(node('p',d.label+' : '+d.passed+'/'+d.total,'settings-info'));if(report.failures.length){results.append(node('h2','Points à travailler'));for(const f of report.failures)results.append(node('p','« '+f.text+' » — attendu : '+(f.expected||'abstention')+' ; obtenu : '+(f.actual||'abstention'),'settings-info'));}results.append(node('p','Scores sur un corpus limité, pas une mesure d’intelligence générale. Entraînement uniquement pendant l’ouverture du laboratoire.','settings-info'));}
- draw(previous);
- stop.onclick=()=>{cancelled=true;pool?.close();status.textContent='Arrêt demandé.';};
- run.onclick=async()=>{cancelled=false;run.disabled=true;stop.hidden=false;status.textContent='Préparation…';pool=createPool(2);watch=new MutationObserver(()=>{if(!group.isConnected){cancelled=true;pool?.close();watch?.disconnect();}});watch.observe(document.body,{childList:true,subtree:true});try{let outcome;try{outcome=await trainCycle({pool,cancelled:()=>cancelled,onProgress:x=>{status.textContent=x;}});}catch(e){if(cancelled||!pool.parallel)throw e;pool.close();pool=createPool(0);outcome=await trainCycle({pool,cancelled:()=>cancelled,onProgress:x=>{status.textContent=x;}});}if(cancelled||!group.isConnected)return;const saved=saveTraining(outcome.report,outcome.plan);draw(outcome.report);status.textContent=saved?'Cycle terminé · résultat enregistré sur cet appareil.':'Cycle terminé · stockage local indisponible.';}catch{status.textContent=cancelled?'Entraînement arrêté.':'Cycle interrompu.';}finally{pool?.close();watch?.disconnect();pool=null;run.disabled=false;stop.hidden=true;}};
+ const panel=node('section','','intelligence-dashboard'),head=node('div','','intelligence-hero'),status=node('p','Connexion au centre…','intelligence-status'),metrics=node('div','','intelligence-metrics'),progress=node('div','','intelligence-card'),domains=node('div','','intelligence-card'),history=node('div','','intelligence-card'),foot=node('p','Calcul sur Supabase, pas sur ton iPhone. Les résultats sont actualisés toutes les 15 secondes lorsque cet écran est visible.','intelligence-caption');
+ const avatar=node('img');avatar.src='./assets/mascot-gold-badge.webp';avatar.alt='';avatar.width=64;avatar.height=64;
+ const copy=node('div');copy.append(node('h1','Mon intelligence'),status);head.append(avatar,copy);status.setAttribute('role','status');panel.append(head,metrics,progress,domains,history,foot);root.append(panel);
+ let timer=null,inflight=false,disposed=false,last=null;
+ function metric(label,value,sub){const card=node('div','','intelligence-metric');card.append(node('small',label),node('strong',value),node('span',sub));return card;}
+ function bar(label,value,total){const item=node('div','','intelligence-line'),line=node('div','','intelligence-line-label');line.append(node('span',label),node('strong',format(value)+' / '+format(total)));const p=node('progress');p.max=Math.max(1,total);p.value=Math.min(p.max,Math.max(0,value));p.setAttribute('aria-label',label);item.append(line,p);return item;}
+ function draw(row){
+ const report=row.report;status.textContent=row.phase==='complete'?'Corpus évalué · en attente de nouveaux exercices':row.cursor===0?'Prêt · premier cycle à venir':'Centre serveur actif · cycle toutes les 2 min';
+ metrics.replaceChildren(metric('Examens',report?pct(report.passed,report.total)+' %':'—',report?format(report.passed)+' / '+format(report.total)+' réussis':'En attente'),metric('Entraînement',report?format(report.training):'—','Exemples du modèle actif'),metric('Cycles',format(row.cycles),'Exécutés sur le serveur'),metric('Améliorations',format(row.accepted),'Validées sans régression'));
+ progress.replaceChildren(node('h2','Progression'),bar('Variantes évaluées',row.cursor,64),node('p',row.cursor===64?'Toutes les variantes de ce corpus ont été évaluées. Aucun calcul répétitif inutile.':'Deux variantes sont étudiées à chaque cycle, puis contrôlées par des examens distincts.','intelligence-caption'));
+ domains.replaceChildren(node('h2','Compétences'));if(report?.domains)for(const d of report.domains)domains.append(bar(d.label,d.passed,d.total));else domains.append(node('p','Aucun examen reçu.','intelligence-caption'));
+ history.replaceChildren(node('h2','Dernier cycle'),node('p','Dernière mise à jour serveur : '+new Date(row.updated_at).toLocaleString('fr-CA'),'intelligence-caption'));
+ if(row.last_candidate){const c=row.last_candidate;history.append(node('strong',c.promoted?'Amélioration acceptée':'Modèle précédent conservé'),node('p','Dernier candidat : '+c.passed+' / '+c.total+' examens · '+c.validation+' validations réussies.','intelligence-caption'));}
+ if(report?.failures?.length){const details=node('details');details.append(node('summary','Erreurs à travailler ('+report.failures.length+')'));for(const f of report.failures)details.append(node('p','« '+f.text+' » — '+(f.actual||'abstention')+' ; attendu : '+(f.expected||'abstention'),'intelligence-caption'));history.append(details);}
+ history.append(node('p','Les scores portent sur un corpus synthétique limité, pas sur l’intelligence générale.','intelligence-caption'));
+ }
+ const visible=()=>panel.isConnected&&!document.hidden&&!panel.closest('[hidden]');
+ function schedule(){clearTimeout(timer);if(!disposed&&visible())timer=setTimeout(refresh,15000);}
+ async function refresh(){if(disposed||!visible()||inflight)return;inflight=true;try{const row=await syncTraining(true);if(!disposed&&visible()){if(!last||last.updated_at!==row.updated_at){draw(row);last=row;}else if(status.dataset.offline==='true')draw(row);status.dataset.offline='false';}}catch{if(!disposed&&visible()){status.textContent='Connexion indisponible · derniers résultats conservés';status.dataset.offline='true';}}finally{inflight=false;schedule();}}
+ function visibility(){clearTimeout(timer);if(!panel.isConnected){dispose();return;}if(visible())refresh();}
+ const host=panel.closest('.page-host'),app=document.querySelector('#app');
+ const observer=new MutationObserver(visibility);
+ observer.observe(root,{childList:true});if(host)observer.observe(host,{attributes:true,attributeFilter:['hidden']});if(app)observer.observe(app,{attributes:true,attributeFilter:['hidden']});
+ // Also detect navigation that removes an ancestor.
+ if(host?.parentElement)observer.observe(host.parentElement,{childList:true});
+ document.addEventListener('visibilitychange',visibility);
+ function dispose(){disposed=true;clearTimeout(timer);observer.disconnect();document.removeEventListener('visibilitychange',visibility);}
+ refresh();
 }
