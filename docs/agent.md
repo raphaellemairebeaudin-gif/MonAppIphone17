@@ -187,3 +187,7 @@ Conserve le titre, la date, la fréquence et le rappel pendant les clarification
 
 ## 6.16 — compréhension conversationnelle
 Rappels exprimés en langage courant (après 15 h, au courant de la journée, minimum) : proposition de l’heure borne explicitement soumise à confirmation. Conservation du brouillon et séparation des échanges sociaux des écritures. Réutilisation prudente des alias de consultation enseignés, avec une faute d’un caractère unique. Aucun apprentissage autonome de commandes d’écriture, aucun LLM, aucune garantie de compréhension générale. Pas de réseau pour les clarifications structurées et échanges sociaux.
+
+
+## 6.17 — laboratoire d’intelligence
+Centre dans Paramètres > Intelligence. Classificateur statistique local entraîné sur un corpus synthétique versionné, examens distincts, scores et erreurs réels. Propose seulement une clarification pour une intention inconnue; aucun déclenchement automatique d’action. Pas de modèle génératif, pas d’entraînement neuronal, pas de Cloudflare ou Desjardins, pas de données personnelles dans le corpus. Entraînement à la demande, aucun processus permanent.
