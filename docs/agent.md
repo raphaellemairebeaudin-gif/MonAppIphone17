@@ -95,3 +95,7 @@ Menus d’options en panneaux modaux communs, fermeture au changement de page, p
 
 ## 4.3 — gestes et actions conversationnelles
 Fermeture du panneau contextuel par glissement du haut du panneau (distance ou vitesse), confirmation d’ajouts et de changements de tâches directement dans le chat, modification explicite d’une tâche du jour si son titre correspond exactement et uniquement. Annulation des confirmations au changement de page. Aucune IA externe ni changement Supabase. Test du moteur de gestes et de l’interprétation; validation physique iPhone restante.
+
+
+## 4.4 — corrections issues de la validation iPhone
+Demandes de suppression de conversation reconnues explicitement, confirmation dans le chat, suppression limitée à agent_messages. Affichage optimiste des messages, états vides dédiés, domaines en liste, formulaires masqués jusqu’à l’ajout ou modification. Aucun changement Supabase ni Plaid. Validation physique suivante nécessaire.
