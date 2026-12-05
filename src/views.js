@@ -1,4 +1,4 @@
-import {renderSettings} from './features/settings-ui.js?v=5.3';
+import {renderSettings} from './features/settings-ui.js?v=5.4';
 import {startMessage} from './features/goal-chat.js';
 import {renderGoals} from './features/goals-ui.js';
 import {renderInsights} from './features/insights.js';

@@ -115,3 +115,7 @@ Zoom fixe de 1,54× centré vers le haut du portrait, dans les deux cercles exis
 
 ## 5.3 — mouvements au repos
 Remplacement du balancement permanent par des mouvements ponctuels, espacés, et retour au centre. Clignements brefs espacés de façon variable. L’atlas 224 px reste en usage; les mouvements sont des déformations 2D, pas encore un déplacement indépendant des pupilles ni une animation 4K. Aucun changement serveur.
+
+
+## 5.4 — portrait rapproché et regard indépendant
+Portrait 768×768 WebP agrandi à partir du cadrage retouché, yeux redessinés en calques Canvas, pupilles indépendantes, clignements progressifs et mouvements de tête retardés. Intervalles pseudo-aléatoires, retour frontal, cercle fixe, animation limitée à 30 i/s et suspendue hors écran. La source n’est pas une image 4K native; pas de rendu 3D ni de validation physique iPhone. Aucun changement Supabase.

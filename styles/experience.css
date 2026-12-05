@@ -45,3 +45,6 @@ agent-mascot{display:block;position:relative;overflow:hidden;border-radius:50%;f
 agent-mascot{background-size:154% 308%,cover;background-position:50% 100%,center}agent-mascot canvas{transform:scale(1.54);transform-origin:50% 32%}
 /* Match the static fallback's crop to the animated canvas, on the lower atlas tile. */
 agent-mascot{background-position:50% 82.346%,center}
+
+/* 5.4 — high-definition close-up with separate animated eyes. */
+agent-mascot canvas{transform:none;transform-origin:center}agent-mascot{background-size:154% 308%,cover;background-position:50% 82.346%,center}
