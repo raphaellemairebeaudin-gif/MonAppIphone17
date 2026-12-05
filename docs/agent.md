@@ -63,3 +63,7 @@ Heure facultative à la création, héritée par les occurrences récurrentes. M
 
 ## 3.6 — alertes intelligentes
 Déclenchement des rappels à la minute prévue via vérification SQL filtrée. Alertes objectifs manuels et connectés : échéance dans trois jours, dépassée, ou cible atteinte, une seule fois par objectif et état, regroupées par appareil au rappel quotidien. Recommandations facultatives : tâche prioritaire en retard ou déficit sur budget déclaré, maximum une par sept jours; désactivées par défaut. Notifications sans détails personnels; ouverture de la page concernée. Pas de promesse de livraison exacte, ni d'analyse IA externe. Tests iPhone à faire.
+
+
+## 3.7 — fondations Plaid
+Écran Finances → Connexion bancaire. Tables bank_connections et bank_transactions protégées par RLS et accessibles en lecture au propriétaire seulement; table privée bank_private.tokens destinée aux références Vault. Aucun identifiant bancaire ni clé Plaid dans le client. Aucune connexion réelle activée; compte développeur Trial, configuration serveur, test Sandbox, validation des permissions et du coût requis. Les transactions bancaires restent distinctes des imports CSV. Préférence pour Hosted Link sur origine Plaid afin de ne pas charger son SDK dans l’origine de la PWA; vérifier disponibilité et tarification avant activation.
