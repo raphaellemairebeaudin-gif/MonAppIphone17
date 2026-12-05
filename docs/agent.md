@@ -49,3 +49,6 @@ Navigation flottante monochrome et onglet Objectifs. Catégorie sélectionnée :
 
 ## 3.2 — session persistante
 Option Rester connecté cochée par défaut. Seuls le jeton de renouvellement rotatif et l'identifiant de compte sont conservés dans localStorage, aucun mot de passe ni jeton d'accès persistant. Renouvellement avant expiration, au premier plan et avant REST; verrou Web Locks si disponible, requête unique par onglet. Erreur réseau temporaire : jeton conservé. Déconnexion locale et révocation distante scope local. Stockage accessible au JavaScript de même origine (risque XSS/appareil partagé); CSP conservée. Pas de Face ID ni cookie HttpOnly; pas de migration. Tests iPhone réels à faire.
+
+## 3.3 — objectifs connectés
+Suivi automatique volontaire des séances, minutes, jours actifs ou tâches cochées (par date d'échéance de la tâche), depuis une date choisie jusqu'à aujourd'hui ou l'échéance de l'objectif. Calcul à la consultation, sans écraser la progression manuelle; les anciens objectifs restent manuels. Toutes les séances/tâches de la période sont comptées, sans filtre de type. Les doublons manuels/Apple peuvent influer sur les résultats. Les données incomplètes ou indisponibles ne sont pas assimilées à zéro. Pas de rapprochement bancaire automatique. RLS existante conservée.

@@ -9,6 +9,7 @@ export function makeInsights(tasks,goals,budget,today){
  if(overdue.length)out.push({title:'Tâches en retard',body:overdue.length+' tâche(s) enregistrée(s) en retard. Commence par '+(overdue.find(t=>t.priority==='high')||overdue[0]).title+'.'});
  const high=tasks.filter(t=>!t.completed&&t.due_date===today&&t.priority==='high');
  if(high.length)out.push({title:'Priorités du jour',body:high.length+' tâche(s) prioritaire(s) aujourd’hui.'});
+ const missing=goals.filter(g=>['unavailable','partial'].includes(g.tracking_state));if(missing.length)out.push({title:'Suivi à vérifier',body:'La progression automatique de '+missing.length+' objectif(s) est incomplète ou indisponible.'});
  const late=goals.filter(g=>goalStatus(g,today).state==='late');
  if(late.length)out.push({title:'Objectif à revoir',body:late[0].title+' : échéance dépassée, ajuste la prochaine action ou la date.'});
  const x=budgetScenarios(budget);
