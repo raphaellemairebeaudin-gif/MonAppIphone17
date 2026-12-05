@@ -1,5 +1,5 @@
 import {node,button} from '../core/dom.js';
-import {syncTraining} from './cloud.js?v=7.0';
+import {syncTraining} from './cloud.js?v=7.3';
 const format=n=>Number(n||0).toLocaleString('fr-CA');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 export function renderTraining(root){

@@ -215,3 +215,7 @@ Une notion publique par cycle, 29 sujets et sept domaines. Extraits Wikipédia d
 
 ### Cadence V7.2
 Le job existant `agent-training-cycle` est réglé à `30 seconds` avec `cron.alter_job`. Les limites du programme et le contrôle de promotion restent inchangés. Le téléphone conserve son intervalle d’affichage de 15 secondes. Retour à la cadence précédente : `select cron.alter_job(job_id := (select jobid from cron.job where jobname = 'agent-training-cycle'), schedule := '*/2 * * * *');`.
+
+
+## 7.3 — compréhension documentaire
+Les demandes sur les propres connaissances de l’agent passent avant les intentions personnelles. Détection tolérante aux fautes, inventaire multithème, suivi de contexte documentaire, explication d’une notion à partir d’une source enregistrée. Aucune mutation personnelle via ce chemin. Les réponses restent composées à partir de modèles de texte et de documents, sans LLM général.
