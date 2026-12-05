@@ -1,11 +1,11 @@
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=6.7';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=6.8';
 import './core/mascot.js?v=6.0';
 import {closeActionMenu,actionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=6.7';
 import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {render} from './views.js?v=6.7';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','life','tasks','notes','goals','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent',returnPage='agent';const mounted=new Map();let mountedUser=null,threadId=null,threadTitle='Mon espace';
-function showLogin(){launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','settings-layout');currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;form.reset();}
+function showLogin(){launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
 async function logout(){try{await disableDevice();}catch{if(!confirm('Impossible de désactiver les rappels de cet appareil. Se déconnecter quand même ?'))return;}const closing=signOut();showLogin();try{await closing;}catch{error.textContent='Session locale fermée. La révocation distante n’a pas pu être confirmée.';}}
 function navigate(page,initialMessage=null){agentDrawer.close(false);closeActionMenu();const user=currentUser();if(!user){checkSession();return;}if(!pages.has(page))page='agent';
  if(mountedUser!==user.id){root.replaceChildren();mounted.clear();mountedUser=user.id;threadId=null;threadTitle='Mon espace';}
@@ -20,11 +20,11 @@ function navigate(page,initialMessage=null){agentDrawer.close(false);closeAction
  entry.host.hidden=false;entry.host.inert=false;root.scrollTop=entry.scroll;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&page!=='agent')entry.host.animate?.([{opacity:.82,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
 }
-function openSession(){login.hidden=true;launch.hidden=true;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);}
+function openSession(){login.hidden=true;launch.hidden=true;app.inert=false;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);}
 async function checkSession(){if(checking||app.hidden)return;checking=true;const epoch=authEpoch;try{const user=await renewSession();if(epoch===authEpoch&&!user)showLogin();}catch{/* retry on network recovery */}finally{checking=false;}}
 async function startup(){
  if(starting)return;starting=true;const epoch=++authEpoch;
- login.hidden=true;app.hidden=true;launch.hidden=false;launchStatus.textContent='';retry.hidden=true;retry.disabled=true;
+ login.hidden=true;app.inert=true;app.hidden=true;launch.hidden=false;launchStatus.textContent='';retry.hidden=true;retry.disabled=true;
  try{const user=await restoreSession();if(epoch!==authEpoch)return;if(user)openSession();else showLogin();}
  catch{if(epoch===authEpoch){launchStatus.textContent='Connexion temporairement indisponible. Vérifie ton réseau.';retry.hidden=false;}}
  finally{starting=false;retry.disabled=false;}
@@ -35,5 +35,5 @@ form.addEventListener('submit',async e=>{e.preventDefault();const button=form.qu
 
 function openNavigation(entries){const trigger=document.querySelector('#home-button');const menu=actionMenu(entries,trigger,'Mon espace');menu.click();}
 function selectThread(id,title='Mon espace'){if(id===threadId){navigate('agent');return;}const old=mounted.get('agent');if(old?.controller?.isBusy?.()){alert('Une réponse est en cours. Termine-la avant de changer de discussion.');return;}if(old){old.controller?.suspend?.();old.host.remove();mounted.delete('agent');}threadId=id;threadTitle=id?title:'Mon espace';navigate('agent');}
-const agentDrawer=installAgentDrawer(app,navigate,selectThread,()=>threadId,()=>currentUser()?.id);installAgentKeyboard(app);installViewport(app);for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});startup();
+const agentDrawer=installAgentDrawer(app,navigate,selectThread,()=>threadId,()=>currentUser()?.id);installAgentKeyboard(app);installViewport(app);for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>{if(!app.hidden)e.preventDefault();},{passive:false});document.addEventListener('touchmove',e=>{if(!app.hidden&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('dblclick',e=>{if(!app.hidden)e.preventDefault();},{passive:false});startup();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='notification-navigation'&&['tasks','goals','life'].includes(e.data.page)&&currentUser())navigate(e.data.page);});

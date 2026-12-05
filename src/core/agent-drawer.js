@@ -30,10 +30,10 @@ export function installAgentKeyboard(app){
  const viewport=window.visualViewport;let frame=0,baseline=0,hadKeyboard=false,held=false,log=null,position=0;
  const eligible=()=>!app.hidden&&app.classList.contains('agent-layout')&&!app.classList.contains('drawer-open');
  const focused=()=>document.activeElement?.matches('.chat-composer textarea');
- function reset(){held=false;hadKeyboard=false;baseline=0;log=null;app.classList.remove('agent-typing');app.style.removeProperty('--agent-visible-height');app.style.removeProperty('--agent-visible-top');document.documentElement.classList.remove('agent-keyboard-lock');document.body.classList.remove('agent-keyboard-lock');}
+ function reset(){held=false;hadKeyboard=false;baseline=0;log=null;if(app.classList.contains('agent-typing'))app.classList.remove('agent-typing');app.style.removeProperty('--agent-visible-height');app.style.removeProperty('--agent-visible-top');document.documentElement.classList.remove('agent-keyboard-lock');document.body.classList.remove('agent-keyboard-lock');}
  function begin(){if(!eligible()||held)return;held=true;hadKeyboard=false;baseline=viewport?.height||window.innerHeight;log=app.querySelector('.page-host:not([hidden]) .chat-log');position=log?.scrollTop||0;app.classList.add('agent-typing');document.documentElement.classList.add('agent-keyboard-lock');document.body.classList.add('agent-keyboard-lock');}
  function update(){
-  if(!eligible()){reset();return;}
+  if(!eligible()){if(held)reset();return;}
   const editing=focused();
   if(editing&&!held)begin();
   if(!held)return;
@@ -51,6 +51,6 @@ export function installAgentKeyboard(app){
  document.addEventListener('focusout',schedule);viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
  app.addEventListener('scroll',e=>{if(held&&e.target===log)position=log.scrollTop;},true);
  // Leaving the screen or opening the drawer must release the document lock.
- new MutationObserver(()=>{if(!eligible())reset();}).observe(app,{attributes:true,attributeFilter:['class','hidden']});
+ new MutationObserver(()=>{if(held&&!eligible())reset();}).observe(app,{attributes:true,attributeFilter:['class','hidden']});
  return schedule;
 }

@@ -76,3 +76,6 @@ body.agent-keyboard-lock{position:fixed;inset:0;width:100%}
 #app.agent-layout.agent-typing .chat-composer::before{bottom:0}
 #app.agent-layout.agent-typing .chat-log{padding-top:calc(116px + env(safe-area-inset-top));padding-bottom:calc(var(--composer-height,60px) + 8px);overflow-anchor:none}
 #app.agent-layout.agent-typing .chat-log .welcome{margin:0;min-height:0}
+
+/* 6.8 — authentication is independent of the Agent gesture and viewport locks. */
+#login:not([hidden]){position:relative;z-index:5;pointer-events:auto;touch-action:auto}#login input{pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;font-size:16px}#app[hidden],.agent-drawer[hidden],.drawer-shade[hidden],#launch[hidden]{display:none!important;pointer-events:none!important}

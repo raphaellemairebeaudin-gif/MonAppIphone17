@@ -151,3 +151,7 @@ Champ de message compact puis élargi sur toute sa largeur lorsque le texte pass
 
 ## 6.7 — positionnement clavier Agent
 Un seul contrôleur pour le viewport Agent, ancrage de la coque à la hauteur et au décalage visibles, verrouillage temporaire du document, suppression du défilement automatique au simple focus, champ de saisie à 2 px du bord visible. La barre d’assistance native iOS ne peut pas être masquée de façon fiable par une PWA. Validation sur iPhone nécessaire.
+
+
+## 6.8 — régression connexion
+Corrige la boucle potentielle du MutationObserver du clavier qui réécrivait class même hors Agent, monopolisation de la boucle d’événements. Nettoyage explicite des verrous de viewport à la déconnexion, gestes limités à l’application ouverte, champs de connexion accessibles. Aucun changement d’authentification serveur. Validation iPhone à faire.
