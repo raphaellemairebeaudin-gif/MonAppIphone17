@@ -1,5 +1,5 @@
-import {predict} from '../training/model.js?v=6.18';
-import {syncTraining} from '../training/cloud.js?v=6.19';
+import {predict} from '../training/model.js?v=6.20';
+import {syncTraining} from '../training/cloud.js?v=6.20';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
 import {analysisPlan} from './reasoning.js';
 import {threadFilter,nameThread} from '../core/threads.js';

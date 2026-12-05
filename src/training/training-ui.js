@@ -1,5 +1,5 @@
 import {node,button} from '../core/dom.js';
-import {syncTraining} from './cloud.js?v=6.19';
+import {syncTraining} from './cloud.js?v=6.20';
 const format=n=>Number(n||0).toLocaleString('fr-CA');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 export function renderTraining(root){
@@ -10,18 +10,18 @@ export function renderTraining(root){
  function metric(label,value,sub){const card=node('div','','intelligence-metric');card.append(node('small',label),node('strong',value),node('span',sub));return card;}
  function bar(label,value,total){const item=node('div','','intelligence-line'),line=node('div','','intelligence-line-label');line.append(node('span',label),node('strong',format(value)+' / '+format(total)));const p=node('progress');p.max=Math.max(1,total);p.value=Math.min(p.max,Math.max(0,value));p.setAttribute('aria-label',label);item.append(line,p);return item;}
  function draw(row){
- const report=row.report;status.textContent=row.phase==='complete'?'Corpus évalué · en attente de nouveaux exercices':row.cursor===0?'Prêt · premier cycle à venir':'Centre serveur actif · cycle toutes les 2 min';
- metrics.replaceChildren(metric('Examens',report?pct(report.passed,report.total)+' %':'—',report?format(report.passed)+' / '+format(report.total)+' réussis':'En attente'),metric('Entraînement',report?format(report.training):'—','Exemples du modèle actif'),metric('Cycles',format(row.cycles),'Exécutés sur le serveur'),metric('Améliorations',format(row.accepted),'Validées sans régression'));
- progress.replaceChildren(node('h2','Progression'),bar('Variantes évaluées',row.cursor,64),node('p',row.cursor===64?'Toutes les variantes de ce corpus ont été évaluées. Aucun calcul répétitif inutile.':'Deux variantes sont étudiées à chaque cycle, puis contrôlées par des examens distincts.','intelligence-caption'));
+ const report=row.report,expanded=report?.engine==='v2',stale=Date.now()-new Date(row.updated_at).getTime()>360000;status.textContent=row.phase==='complete'?'Programme évalué · en attente de nouveaux exercices':stale?'Dernier cycle ancien · état serveur à vérifier':row.cursor===0?'Prêt · premier cycle à venir':'Centre serveur actif · cycle toutes les 2 min';
+ metrics.replaceChildren(metric('Examens historiques',report?pct(report.passed,report.total)+' %':'—',report?format(report.passed)+' / '+format(report.total)+' réussis':'En attente'),metric('Entraînement',report?format(report.training):'—','Exemples du modèle actif'),metric('Cycles',format(row.cycles),'Exécutés sur le serveur'),metric('Améliorations',format(row.accepted),'Validées sans régression'));
+ progress.replaceChildren(node('h2','Progression'),bar('Variantes évaluées',expanded?report.explored:row.cursor,expanded?report.searchTotal:64),node('p',row.phase==='complete'?'Programme évalué. Aucun calcul répétitif inutile.':'Deux variantes sont étudiées à chaque cycle. Les compétences les plus faibles sont prioritaires.','intelligence-caption'));if(expanded){progress.append(bar('Contrôles hors entraînement',report.audit,report.auditTotal),bar('Abstentions de sécurité',report.safetyChecks,report.safetyTotal));const focus=(report.focus||[]).map(id=>report.domains?.find(d=>d.id===id)?.label).filter(Boolean);if(focus.length)progress.append(node('p','Priorités : '+focus.join(' · '),'intelligence-caption'));}
  domains.replaceChildren(node('h2','Compétences'));if(report?.domains)for(const d of report.domains)domains.append(bar(d.label,d.passed,d.total));else domains.append(node('p','Aucun examen reçu.','intelligence-caption'));
  history.replaceChildren(node('h2','Dernier cycle'),node('p','Dernière mise à jour serveur : '+new Date(row.updated_at).toLocaleString('fr-CA'),'intelligence-caption'));
  if(row.last_candidate){const c=row.last_candidate;history.append(node('strong',c.promoted?'Amélioration acceptée':'Modèle précédent conservé'),node('p','Dernier candidat : '+c.passed+' / '+c.total+' examens · '+c.validation+' validations réussies.','intelligence-caption'));}
  if(report?.failures?.length){const details=node('details');details.append(node('summary','Erreurs à travailler ('+report.failures.length+')'));for(const f of report.failures)details.append(node('p','« '+f.text+' » — '+(f.actual||'abstention')+' ; attendu : '+(f.expected||'abstention'),'intelligence-caption'));history.append(details);}
- history.append(node('p','Les scores portent sur un corpus synthétique limité, pas sur l’intelligence générale.','intelligence-caption'));
+ history.append(node('p','Les scores portent sur un corpus synthétique limité, pas sur l’intelligence générale. Les examens historiques peuvent contenir des exemples déjà vus; les 22 nouveaux contrôles sont exclus de l’entraînement.','intelligence-caption'));
  }
  const visible=()=>panel.isConnected&&!document.hidden&&!panel.closest('[hidden]');
  function schedule(){clearTimeout(timer);if(!disposed&&visible())timer=setTimeout(refresh,15000);}
- async function refresh(){if(disposed||!visible()||inflight)return;inflight=true;try{const row=await syncTraining(true);if(!disposed&&visible()){if(!last||last.updated_at!==row.updated_at){draw(row);last=row;}else if(status.dataset.offline==='true')draw(row);status.dataset.offline='false';}}catch{if(!disposed&&visible()){status.textContent='Connexion indisponible · derniers résultats conservés';status.dataset.offline='true';}}finally{inflight=false;schedule();}}
+ async function refresh(){if(disposed||!visible()||inflight)return;inflight=true;try{const row=await syncTraining(true);if(!disposed&&visible()){if(!last||last.updated_at!==row.updated_at||row.phase!=='complete'&&Date.now()-new Date(row.updated_at).getTime()>360000||status.dataset.offline==='true'){draw(row);last=row;}status.dataset.offline='false';}}catch{if(!disposed&&visible()){status.textContent='Connexion indisponible · derniers résultats conservés';status.dataset.offline='true';}}finally{inflight=false;schedule();}}
  function visibility(){clearTimeout(timer);if(!panel.isConnected){dispose();return;}if(visible())refresh();}
  const host=panel.closest('.page-host'),app=document.querySelector('#app');
  const observer=new MutationObserver(visibility);
