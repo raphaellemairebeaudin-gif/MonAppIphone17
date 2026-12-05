@@ -103,3 +103,7 @@ Demandes de suppression de conversation reconnues explicitement, confirmation da
 
 ## 5.0 — direction visuelle
 Mascotte vectorielle originale, en-tête centré, navigation monochrome, objectifs en liste ouverte, conversation plus calme et composants proches des références iOS. Version déplacée dans les paramètres. Aucun changement serveur. Rendu physique à valider.
+
+
+## 5.1 — personnage animé validé
+Portrait approuvé par l’utilisateur, redimensionné en atlas WebP 224×448 : sourire original et variante yeux ouverts issue des concepts précédents. Animation 2D locale (clignements et inclinaison légère de la tête, corps et cercles fixes), horloge commune, maximum 30 i/s, arrêt hors écran et en arrière-plan, respect de la réduction des animations. Aucun service externe ni changement Supabase. Le fichier d’affichage est accessible sur GitHub Pages; aucun enregistrement juridique de marque ou de droit d’auteur n’a été effectué. Validation physique iOS à faire.
