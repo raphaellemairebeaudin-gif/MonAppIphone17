@@ -171,3 +171,7 @@ Masquage visuel des titres principaux redondants dans Notes, Tâches, Objectifs 
 
 ## 6.12 — défilement utile uniquement
 Document verrouillé pendant l’utilisation de l’application, coque fixe hors saisie et menu, défilement réservé au contenu réel. L’accueil Agent vide occupe uniquement l’espace disponible entre en-tête et compositeur, sans marges de défilement artificielles. Notes et autres pages gardent leur défilement natif en cas de débordement. Aucun changement de données. Validation iOS nécessaire.
+
+
+## 6.13 — icône de la PWA
+Portrait original du personnage, PNG opaque 180×180 pour Apple touch icon et favicon, image WebP haute définition pour le manifeste. Aucun changement d’identité de la PWA, de session ou de données. Le raccourci iOS existant peut conserver son ancienne icône jusqu’à sa réinstallation.
