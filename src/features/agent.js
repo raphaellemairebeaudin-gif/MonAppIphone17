@@ -1,3 +1,4 @@
+import {renderAssistant} from './message-format.js?v=9.6';
 import {converse,perform,readForUser,errorText,enabled as v9Enabled} from './agent-v9.js?v=9.4';
 import {everydayReply} from './everyday.js?v=8.3';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
@@ -19,7 +20,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  let busy=false,paused=false,ready=false,saved=[],local=[],context=null,goalDraft=null,choices=[],queued=initialMessage;let pendingApproval=null;
  const active=()=>section.isConnected;const visible=()=>active()&&!root.hidden;
  function mood(next){if(visible())setMascotMood(next);}
- function bubble(content,role='assistant'){const b=node('div',content,'bubble '+role);log.append(b);}
+ function bubble(content,role='assistant'){const b=node('div','','bubble '+role);if(role==='assistant')renderAssistant(b,content);else b.textContent=content;log.append(b);}
  function redraw(){if(!active())return;const nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<120;log.replaceChildren();if(!saved.length&&!local.length)log.append(welcome);for(const row of saved)bubble(row.content,row.role);for(const row of local)bubble(row.content,row.role);if(choices.length){const actions=node('div','','chat-choices');for(const choice of choices){const b=node('button',choice,'choice');b.type='button';b.onclick=()=>{if(!busy&&ready){input.value=choice;resize();form.requestSubmit();}};actions.append(b);}log.append(actions);}if(nearEnd||busy)requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});}
  function approveInChat(question){if(!visible())return Promise.resolve(false);return new Promise(resolve=>{const card=node('div','','chat-confirm'),copy=node('p',question),actions=node('div','','chat-confirm-actions'),yes=node('button','Confirmer','choice'),no=node('button','Annuler','choice');yes.type=no.type='button';const finish=value=>{pendingApproval=null;card.remove();resolve(value);};pendingApproval=()=>finish(false);yes.onclick=()=>finish(true);no.onclick=()=>finish(false);actions.append(no,yes);card.append(copy,actions);log.append(card);log.scrollTop=log.scrollHeight;});}
  function hint(){status.textContent=paused?'Mémoire suspendue':'';}
