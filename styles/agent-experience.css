@@ -1,11 +1,11 @@
 /* 6.1 — Agent only. The other screens keep the 6.0 layout. */
-#app.agent-layout{transition:transform .28s cubic-bezier(.22,.8,.22,1),border-radius .28s cubic-bezier(.22,.8,.22,1);transform-origin:left center;z-index:2}
-#app.agent-layout #profile-button{visibility:hidden;pointer-events:none}
-#app.agent-layout .topbar{height:calc(104px + env(safe-area-inset-top));grid-template-columns:44px minmax(0,1fr) 44px;align-items:start;padding-top:calc(8px + env(safe-area-inset-top))}
-#app.agent-layout .brand{flex-direction:column;gap:0;align-self:start}
-#app.agent-layout .brand-mascot{width:65px;height:65px;border:2px solid var(--card)}
-#app.agent-layout .brand-label{padding:6px 13px;background:var(--glass-card);border:1px solid var(--line);border-radius:100px;margin-top:-3px;font-size:14px}
-#app.agent-layout #home-button{border:1px solid var(--line);background:var(--glass-card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#app.shared-chrome{transition:transform .28s cubic-bezier(.22,.8,.22,1),border-radius .28s cubic-bezier(.22,.8,.22,1);transform-origin:left center;z-index:2}
+#app.shared-chrome #profile-button{visibility:hidden;pointer-events:none}
+#app.shared-chrome .topbar{height:calc(104px + env(safe-area-inset-top));grid-template-columns:44px minmax(0,1fr) 44px;align-items:start;padding-top:calc(8px + env(safe-area-inset-top))}
+#app.shared-chrome .brand{flex-direction:column;gap:0;align-self:start}
+#app.shared-chrome .brand-mascot{width:65px;height:65px;border:2px solid var(--card)}
+#app.shared-chrome .brand-label{padding:6px 13px;background:var(--glass-card);border:1px solid var(--line);border-radius:100px;margin-top:-3px;font-size:14px}
+#app.shared-chrome #home-button{border:1px solid var(--line);background:var(--glass-card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #app.agent-layout .chat-log{padding-top:calc(116px + env(safe-area-inset-top));padding-bottom:calc(175px + env(safe-area-inset-bottom));gap:9px}
 #app.agent-layout .bubble.assistant{align-self:flex-start;width:fit-content;max-width:94%;background:var(--bubble);padding:14px 16px;border-radius:22px 22px 22px 7px;font-size:16px;line-height:1.55}
 #app.agent-layout .bubble.user{align-self:flex-end;background:var(--ink);color:var(--surface);border-radius:22px 22px 7px 22px;padding:13px 16px;max-width:85%}
@@ -25,36 +25,36 @@
 .agent-drawer h2{font-size:25px;letter-spacing:-.035em;margin:0 9px 30px;font-weight:650}.drawer-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.035em;margin:0 9px 9px}
 .drawer-items{display:grid;gap:3px}.drawer-row{display:flex;align-items:center;gap:13px;min-height:48px;text-align:left;border:0;border-radius:27px;padding:10px 13px;background:transparent;font-size:16px;font-weight:500}.drawer-row[aria-current=page]{background:var(--soft)}.drawer-row svg{width:24px;height:24px;flex:none}
 .drawer-footer{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:10px}.drawer-settings{width:48px;height:48px;border:1px solid var(--line);background:var(--glass-card);border-radius:50%;display:grid;place-items:center}.drawer-settings svg{width:25px;height:25px}
-#app.agent-layout.drawer-open{transform:translateX(min(79vw,340px)) scale(.97);border-radius:36px;box-shadow:-12px 0 35px #0002;overflow:hidden}
+#app.shared-chrome.drawer-open{transform:translateX(min(79vw,340px)) scale(.97);border-radius:36px;box-shadow:-12px 0 35px #0002;overflow:hidden}
 .drawer-shade{position:fixed;z-index:4;inset:0 0 0 min(79vw,340px);border:0;background:#00000018;border-radius:36px 0 0 36px;padding:0;backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
-@media(prefers-reduced-motion:reduce){#app.agent-layout{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#app.shared-chrome{transition:none!important}}
 
 /* 6.2 — isolate scroll and gesture input while the navigation is open. */
 body.drawer-lock{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}#app.drawer-open,#app.drawer-open .chat-log{overflow:hidden!important;touch-action:none;pointer-events:none}.drawer-shade{touch-action:none;overscroll-behavior:none}.agent-drawer{overflow:hidden;touch-action:pan-y;overscroll-behavior:contain}.drawer-items{flex:none}.drawer-threads{border-top:1px solid var(--line);margin:18px 9px 0;padding-top:17px;min-height:0;overflow-y:auto;flex:1;overscroll-behavior:contain}.drawer-threads .drawer-label{margin-left:0}.drawer-thread-list{display:grid;gap:3px}.drawer-thread-list .drawer-row{overflow:hidden;overflow-wrap:anywhere;font-size:15px;min-height:46px}.drawer-empty{font-size:14px;color:var(--muted);line-height:1.45}.drawer-footer{flex:none;gap:8px}.drawer-footer input{min-width:0;width:0;flex:1;border-radius:28px;font-size:16px;background:var(--glass-card);height:48px;padding:10px 12px;border:1px solid var(--line)}.drawer-settings{flex:none;width:46px;height:46px}#app.agent-layout{touch-action:pan-y}#app.agent-layout button,#app.agent-layout textarea,.agent-drawer button,.agent-drawer input{touch-action:manipulation}
 
 /* 6.3 — drawer has a single native scroll surface; the exposed chat is frozen. */
-html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:none;height:100%;max-height:100%;width:100%}body.drawer-lock{position:fixed;inset:0}#app.agent-layout.drawer-open{position:fixed;inset:0 auto auto 0;width:100%;height:var(--drawer-frozen-height,100dvh);max-height:var(--drawer-frozen-height,100dvh);overflow:hidden!important;touch-action:none}#app.drawer-open .chat-log{overflow:hidden!important;overscroll-behavior:none;touch-action:none} .agent-drawer{overflow:hidden;min-height:0;overscroll-behavior:none}.drawer-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}.drawer-scroll::-webkit-scrollbar{display:none}.drawer-threads{flex:none;overflow:visible;min-height:0}.drawer-footer{flex:none;margin-top:0;background:var(--surface)}.drawer-row{touch-action:pan-y}.drawer-shade{touch-action:none;overscroll-behavior:none}
+html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:none;height:100%;max-height:100%;width:100%}body.drawer-lock{position:fixed;inset:0}#app.shared-chrome.drawer-open{position:fixed;inset:0 auto auto 0;width:100%;height:var(--drawer-frozen-height,100dvh);max-height:var(--drawer-frozen-height,100dvh);overflow:hidden!important;touch-action:none}#app.drawer-open .chat-log{overflow:hidden!important;overscroll-behavior:none;touch-action:none} .agent-drawer{overflow:hidden;min-height:0;overscroll-behavior:none}.drawer-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}.drawer-scroll::-webkit-scrollbar{display:none}.drawer-threads{flex:none;overflow:visible;min-height:0}.drawer-footer{flex:none;margin-top:0;background:var(--surface)}.drawer-row{touch-action:pan-y}.drawer-shade{touch-action:none;overscroll-behavior:none}
 
 /* 6.4 — neutral launch screen, never flash the sign-in form during session restoration. */
 .launch-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--surface);color:var(--ink);padding:24px;text-align:center}.launch-mark{width:84px;height:84px;border-radius:50%;overflow:hidden}.launch-mark agent-mascot{width:100%;height:100%}.launch-screen p{max-width:280px;margin:0;font-size:14px}.launch-screen p:empty{display:none}.launch-screen button{min-width:132px}
 
 /* 6.5 — translucent, softly bevelled controls. Agent and its drawer only. */
-#app.agent-layout,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(255,255,255,.80) 0%,rgba(246,246,247,.64) 46%,rgba(255,255,255,.78) 100%);--control-edge:rgba(115,115,120,.25);--control-light:rgba(255,255,255,.95);--control-shadow:rgba(30,30,38,.045);--control-selected:rgba(30,30,35,.085)}
-#app.agent-layout #home-button,#app.agent-layout .brand-label,#app.agent-layout .chat-composer form,#app.agent-layout nav,.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--control-glass);border:1px solid var(--control-edge);box-shadow:inset 0 1px 2px var(--control-light),inset 0 -1px 2px var(--control-light),0 5px 16px var(--control-shadow);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
-#app.agent-layout #home-button{width:46px;height:46px;padding:11px;border-radius:50%;color:var(--ink)}#app.agent-layout #home-button svg{width:24px;height:24px;stroke-width:2}
-#app.agent-layout .brand-label{padding:7px 15px;font-size:15px;font-weight:650;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.shared-chrome,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(255,255,255,.80) 0%,rgba(246,246,247,.64) 46%,rgba(255,255,255,.78) 100%);--control-edge:rgba(115,115,120,.25);--control-light:rgba(255,255,255,.95);--control-shadow:rgba(30,30,38,.045);--control-selected:rgba(30,30,35,.085)}
+#app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.agent-layout .chat-composer form,#app.shared-chrome nav,.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--control-glass);border:1px solid var(--control-edge);box-shadow:inset 0 1px 2px var(--control-light),inset 0 -1px 2px var(--control-light),0 5px 16px var(--control-shadow);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
+#app.shared-chrome #home-button{width:46px;height:46px;padding:11px;border-radius:50%;color:var(--ink)}#app.shared-chrome #home-button svg{width:24px;height:24px;stroke-width:2}
+#app.shared-chrome .brand-label{padding:7px 15px;font-size:15px;font-weight:650;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app.agent-layout .chat-composer{padding-inline:16px;padding-bottom:8px}#app.agent-layout .chat-composer form{min-height:49px;border-radius:32px;padding:3px 5px 3px 16px}
 #app.agent-layout .chat-composer textarea{padding-block:10px;background:transparent}
 #app.agent-layout .chat-composer button.primary{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;color:var(--surface);background:var(--ink);box-shadow:none}#app.agent-layout .chat-composer button.primary:disabled{background:transparent;color:var(--ink);opacity:.35}
-#app.agent-layout nav{width:calc(100% - 44px);max-width:500px;min-height:64px;padding:4px;gap:1px;border-radius:40px;margin-bottom:calc(6px + env(safe-area-inset-bottom))}
-#app.agent-layout nav button{min-height:54px;height:54px;gap:0;border-radius:32px;color:var(--ink);padding:0;transition:background .22s ease,transform .16s ease}
-#app.agent-layout nav button span{display:none}#app.agent-layout nav button svg{width:27px;height:27px;stroke-width:1.9}
-#app.agent-layout nav button[aria-current=page]{background:var(--control-selected);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
-#app.agent-layout #home-button:active,#app.agent-layout .chat-composer button.primary:active,.agent-drawer .drawer-settings:active{transform:scale(.94);transition:transform .14s ease}
+#app.shared-chrome nav{width:calc(100% - 44px);max-width:500px;min-height:64px;padding:4px;gap:1px;border-radius:40px;margin-bottom:calc(6px + env(safe-area-inset-bottom))}
+#app.shared-chrome nav button{min-height:54px;height:54px;gap:0;border-radius:32px;color:var(--ink);padding:0;transition:background .22s ease,transform .16s ease}
+#app.shared-chrome nav button span{display:none}#app.shared-chrome nav button svg{width:27px;height:27px;stroke-width:1.9}
+#app.shared-chrome nav button[aria-current=page]{background:var(--control-selected);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
+#app.shared-chrome #home-button:active,#app.agent-layout .chat-composer button.primary:active,.agent-drawer .drawer-settings:active{transform:scale(.94);transition:transform .14s ease}
 .agent-drawer .drawer-settings{color:var(--ink);width:46px;height:46px}.agent-drawer .drawer-footer input{color:var(--ink);height:46px}
-@media(prefers-color-scheme:dark){#app.agent-layout,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
-@media(max-width:350px){#app.agent-layout nav{width:calc(100% - 28px)}#app.agent-layout nav button svg{width:24px;height:24px}}
-@media(prefers-reduced-motion:reduce){#app.agent-layout nav button,#app.agent-layout #home-button,.agent-drawer .drawer-settings{transition:none!important}}
+@media(prefers-color-scheme:dark){#app.shared-chrome,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
+@media(max-width:350px){#app.shared-chrome nav{width:calc(100% - 28px)}#app.shared-chrome nav button svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){#app.shared-chrome nav button,#app.shared-chrome #home-button,.agent-drawer .drawer-settings{transition:none!important}}
 
 /* 6.6 — adaptive glass composer, no attachment or microphone controls. */
 #app.agent-layout .chat-composer form{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:5px;min-height:48px;padding:3px 5px 3px 16px;border-radius:30px;transition:border-radius .16s ease}
@@ -79,3 +79,12 @@ body.agent-keyboard-lock{position:fixed;inset:0;width:100%}
 
 /* 6.8 — authentication is independent of the Agent gesture and viewport locks. */
 #login:not([hidden]){position:relative;z-index:5;pointer-events:auto;touch-action:auto}#login input{pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;font-size:16px}#app[hidden],.agent-drawer[hidden],.drawer-shade[hidden],#launch[hidden]{display:none!important;pointer-events:none!important}
+
+/* 6.9 — shared chrome, independent scroll surfaces. */
+#app.shared-chrome:not(.agent-layout) .topbar{background:var(--surface);flex:none;position:relative;z-index:3}
+#app.shared-chrome:not(.agent-layout) #page{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior-y:contain;padding-top:20px}
+#app.shared-chrome:not(.agent-layout) nav{flex:none}
+#app.shared-chrome.drawer-open #page{overflow:hidden!important;touch-action:none;pointer-events:none}
+#app.shared-chrome.drawer-open{pointer-events:none}
+#app.shared-chrome .brand-mascot{flex:none;border-radius:50%}
+@media(prefers-reduced-motion:reduce){#app.shared-chrome{transition:none!important}}

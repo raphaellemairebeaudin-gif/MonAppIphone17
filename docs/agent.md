@@ -155,3 +155,7 @@ Un seul contrôleur pour le viewport Agent, ancrage de la coque à la hauteur et
 
 ## 6.8 — régression connexion
 Corrige la boucle potentielle du MutationObserver du clavier qui réécrivait class même hors Agent, monopolisation de la boucle d’événements. Nettoyage explicite des verrous de viewport à la déconnexion, gestes limités à l’application ouverte, champs de connexion accessibles. Aucun changement d’authentification serveur. Validation iPhone à faire.
+
+
+## 6.9 — navigation commune
+Les cinq onglets partagent le même en-tête avec mascotte animée, menu latéral, accès paramètres et barre d’icônes translucide. Le menu indique la page ou discussion active et verrouille le défilement de la page derrière lui. Les paramètres conservent leur écran indépendant; le compositeur et le clavier Agent restent spécifiques au chat. Aucun changement de données. Validation iPhone nécessaire.
