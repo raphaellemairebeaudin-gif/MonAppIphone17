@@ -1,4 +1,4 @@
-import {predict} from '../training/model.js?v=6.17';
+import {predict} from '../training/model.js?v=6.18';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
 import {analysisPlan} from './reasoning.js';
 import {threadFilter,nameThread} from '../core/threads.js';

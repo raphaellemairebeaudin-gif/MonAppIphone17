@@ -191,3 +191,7 @@ Rappels exprimés en langage courant (après 15 h, au courant de la journée, mi
 
 ## 6.17 — laboratoire d’intelligence
 Centre dans Paramètres > Intelligence. Classificateur statistique local entraîné sur un corpus synthétique versionné, examens distincts, scores et erreurs réels. Propose seulement une clarification pour une intention inconnue; aucun déclenchement automatique d’action. Pas de modèle génératif, pas d’entraînement neuronal, pas de Cloudflare ou Desjardins, pas de données personnelles dans le corpus. Entraînement à la demande, aucun processus permanent.
+
+
+## 6.18 — laboratoire adaptatif parallèle
+Deux Web Workers exécutent les variantes d’entraînement et examens par discipline, avec repli séquentiel. Validation indépendante identifie les points faibles, pratique synthétique additionnelle; promotion uniquement si amélioration sans perte sur les examens et abstention correcte. Résultats et plan synthétique sauvegardés localement, sans données personnelles. Le classificateur ne propose que des clarifications; aucun accès aux actions. Pas d’entraînement neuronal ni de processus permanent hors application. Cloudflare et Desjardins restent en pause.
