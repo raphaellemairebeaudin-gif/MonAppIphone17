@@ -1,5 +1,5 @@
 import {node,button} from '../core/dom.js';
-import {syncTraining} from './cloud.js?v=6.20';
+import {syncTraining} from './cloud.js?v=7.0';
 const format=n=>Number(n||0).toLocaleString('fr-CA');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 export function renderTraining(root){
@@ -13,6 +13,7 @@ export function renderTraining(root){
  const report=row.report,expanded=report?.engine==='v2',stale=Date.now()-new Date(row.updated_at).getTime()>360000;status.textContent=row.phase==='complete'?'Programme évalué · en attente de nouveaux exercices':stale?'Dernier cycle ancien · état serveur à vérifier':row.cursor===0?'Prêt · premier cycle à venir':'Centre serveur actif · cycle toutes les 2 min';
  metrics.replaceChildren(metric('Examens historiques',report?pct(report.passed,report.total)+' %':'—',report?format(report.passed)+' / '+format(report.total)+' réussis':'En attente'),metric('Entraînement',report?format(report.training):'—','Exemples du modèle actif'),metric('Cycles',format(row.cycles),'Exécutés sur le serveur'),metric('Améliorations',format(row.accepted),'Validées sans régression'));
  progress.replaceChildren(node('h2','Progression'),bar('Variantes évaluées',expanded?report.explored:row.cursor,expanded?report.searchTotal:64),node('p',row.phase==='complete'?'Programme évalué. Aucun calcul répétitif inutile.':'Deux variantes sont étudiées à chaque cycle. Les compétences les plus faibles sont prioritaires.','intelligence-caption'));if(expanded){progress.append(bar('Contrôles hors entraînement',report.audit,report.auditTotal),bar('Abstentions de sécurité',report.safetyChecks,report.safetyTotal));const focus=(report.focus||[]).map(id=>report.domains?.find(d=>d.id===id)?.label).filter(Boolean);if(focus.length)progress.append(node('p','Priorités : '+focus.join(' · '),'intelligence-caption'));}
+ if(report?.neural){const n=report.neural;progress.append(node('h2','Réseau neuronal'),bar('Candidats neuronaux',n.attempts,256),bar('Examens combinés',n.passed,n.total),node('p',n.active?'Modèle hybride actif · génération '+n.generation:'Réseau en entraînement · référence statistique active','intelligence-caption'),node('p',format(n.examples)+' exercices distincts · '+format(n.parameters)+' paramètres · '+format(n.accepted)+' promotions neuronales','intelligence-caption'));}
  domains.replaceChildren(node('h2','Compétences'));if(report?.domains)for(const d of report.domains)domains.append(bar(d.label,d.passed,d.total));else domains.append(node('p','Aucun examen reçu.','intelligence-caption'));
  history.replaceChildren(node('h2','Dernier cycle'),node('p','Dernière mise à jour serveur : '+new Date(row.updated_at).toLocaleString('fr-CA'),'intelligence-caption'));
  if(row.last_candidate){const c=row.last_candidate;history.append(node('strong',c.promoted?'Amélioration acceptée':'Modèle précédent conservé'),node('p','Dernier candidat : '+c.passed+' / '+c.total+' examens · '+c.validation+' validations réussies.','intelligence-caption'));}

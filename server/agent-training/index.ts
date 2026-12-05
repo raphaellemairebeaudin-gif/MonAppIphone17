@@ -1,5 +1,6 @@
 import {lessons,validation} from './curriculum.js';
 import {examplesFor,examRows,evaluateRows,train,validPlan,profileId,profiles,auditRows,safeImprovement} from './model.js';
+import {fit,validNet,evaluateHybrid,corpus} from './neural.js';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
@@ -35,7 +36,7 @@ Deno.serve(async req=>{
   const old=state.report;
   const ongoing=old?.engine===engine&&Number.isInteger(old.explored)&&old.explored>=0&&old.explored<=searchTotal;
   const explored=ongoing?old.explored:0;
-  if(explored>=searchTotal)return json({complete:true,explored});
+
   const order:string[]=ongoing&&Array.isArray(old.order)&&old.order.length===ids.length&&new Set(old.order).size===ids.length&&old.order.every((id:string)=>ids.includes(id))?old.order:priority(best);
   let candidate:any=null;
   const end=Math.min(searchTotal,explored+2);
@@ -46,9 +47,32 @@ Deno.serve(async req=>{
    candidate={plan:trial,profile,passed:count(result.rows),total:result.rows.length,validation:count(result.checks),audit:count(result.audit),auditTotal:result.audit.length,promoted};
    if(promoted){plan=trial;best=result;accepted++;}
   }
-  const report=summarize(best,end,order,plan);
+  const report:any=summarize(best,end,order,plan);
+  const previous=old?.neural;
+  let active=validNet(previous?.active)?previous.active:null;
+  let backup=validNet(previous?.backup)?previous.backup:null;
+  let generation=Number.isInteger(previous?.generation)?previous.generation:0;
+  let attempts=Number.isInteger(previous?.attempts)?previous.attempts:0;
+  let neuralAccepted=Number.isInteger(previous?.accepted)?previous.accepted:0;
+  // Statistical promotions must preserve the active hybrid's entire exam.
+  if(active&&plan.join(',')!==validPlan(state.plan).join(',')&&!safeImprovement(evaluateHybrid(validPlan(state.plan),active),evaluateHybrid(plan,active))){
+    plan=validPlan(state.plan);best=evaluate(plan);accepted=state.accepted;candidate={...candidate,promoted:false};Object.assign(report,summarize(best,end,order,plan));
+  }
+  let baseline=evaluateHybrid(plan,active),lastNeural:any=previous?.last||null;
+  if(attempts<256){
+    const seed=attempts+1,net=fit(seed,12);attempts++;
+    for(const threshold of [.55,.65,.75,.85]){
+      const trial={...net,threshold};const rows=evaluateHybrid(plan,trial);
+      if(validNet(trial)&&safeImprovement(baseline,rows)){backup=active;active=trial;baseline=rows;generation++;neuralAccepted++;accepted++;}
+      lastNeural={seed,threshold,passed:count(rows),total:rows.length};
+    }
+  }
+  report.neural={active,backup,generation,attempts,accepted:neuralAccepted,examples:corpus().length,passed:count(baseline),total:baseline.length,last:lastNeural,parameters:1671};
+  report.passed=count(baseline.slice(0,40));report.validation=count(baseline.slice(40,58));report.audit=count(baseline.slice(58));report.safetyChecks=baseline.filter((r:any)=>r.expected===null&&r.ok).length;
+  report.failures=baseline.slice(0,40).filter((r:any)=>!r.ok);
+  report.domains=domains.map(id=>{const a=baseline.slice(0,40).filter((x:any)=>x.expected===(id==='safety'?null:id));return {id,label:lessons.find(x=>x.id===id)?.label||'Sécurité',passed:count(a),total:a.length};});
   const filter='agent_training_status?id=eq.1&cycles=eq.'+state.cycles+'&updated_at=eq.'+encodeURIComponent(state.updated_at);
-  const result=await rest(filter,'PATCH',{plan,cursor:(end%64||64),cycles:state.cycles+1,accepted,report,last_candidate:candidate,updated_at:new Date().toISOString(),phase:end===searchTotal?'complete':'waiting'});
+  const result=await rest(filter,'PATCH',{plan,cursor:(end%64||64),cycles:state.cycles+1,accepted,report,last_candidate:candidate,updated_at:new Date().toISOString(),phase:end===searchTotal&&attempts>=256?'complete':'waiting'});
   return json({updated:result.length===1,explored:end,searchTotal,passed:report.passed,total:report.total});
  }catch{return json({error:'training unavailable'},503);}
 });

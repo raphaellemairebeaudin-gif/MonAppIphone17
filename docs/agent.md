@@ -203,3 +203,7 @@ Supabase Cron appelle une Edge Function authentifiée par un secret Vault toutes
 
 ## 6.20 — recherche adaptative et contrôle renforcé
 Le centre Supabase évalue jusqu’à 1 024 combinaisons de profils de confiance et de disciplines, avec génération de phrases synthétiques dans certains profils. Les disciplines en difficulté sont prioritaires. 40 examens historiques, 18 validations et 22 contrôles supplémentaires exclus de l’entraînement. Certains examens historiques étaient présents dans le corpus; les profils de séparation stricte sont expérimentés sans régression obligatoire. Une promotion exige au moins une amélioration, aucune régression et toutes les abstentions de sécurité correctes. Le client installe seulement le plan approuvé, et les suggestions n’exécutent aucune action. L’apprentissage est borné et peut se stabiliser; pas de modèle neuronal général, pas d’apprentissage autonome de faits externes ni de données personnelles, ni de Cloudflare.
+
+
+## 7.0 — laboratoire neuronal
+Réseau dense 96 entrées, 16 neurones cachés, 7 sorties, rétropropagation et corpus synthétique distinct des examens exacts. Deux variantes statistiques et un candidat neuronal (quatre seuils) par cycle; 256 graines au maximum. Activation atomique du meilleur hybride dans le rapport Supabase, précédent réseau conservé, synchronisation en lecture seule dans l’agent. Les suggestions restent confirmées par l’utilisateur. Ni LLM général ni apprentissage documentaire autonome dans cette version.
