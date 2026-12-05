@@ -143,3 +143,7 @@ Formulaire de connexion masqué dès le HTML, écran de lancement neutre pendant
 
 ## 6.5 — contrôles translucides Agent
 Contours fins, reflets internes, fond translucide avec flou, barre d’onglets sans texte visible (libellés accessibles conservés), champ de saisie et boutons du menu harmonisés. Aucun ajout de microphone ou d’appel sans fonctionnalité. Aucun changement du moteur, des données ou des autres pages. Rendu iOS à vérifier.
+
+
+## 6.6 — saisie extensible
+Champ de message compact puis élargi sur toute sa largeur lorsque le texte passe sur plusieurs lignes, flèche d’envoi bleu clair en bas à droite, aucun bouton + ou micro. Mesure du contenu réel (retours automatiques et manuels), hauteur plafonnée selon le viewport, défilement interne pour les longs textes, espace réservé dans le chat selon la hauteur du compositeur. Aucun changement des données ni des autres pages. Validation physique iOS nécessaire.

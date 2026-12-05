@@ -55,3 +55,15 @@ html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:
 @media(prefers-color-scheme:dark){#app.agent-layout,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
 @media(max-width:350px){#app.agent-layout nav{width:calc(100% - 28px)}#app.agent-layout nav button svg{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){#app.agent-layout nav button,#app.agent-layout #home-button,.agent-drawer .drawer-settings{transition:none!important}}
+
+/* 6.6 — adaptive glass composer, no attachment or microphone controls. */
+#app.agent-layout .chat-composer form{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:5px;min-height:48px;padding:3px 5px 3px 16px;border-radius:30px;transition:border-radius .16s ease}
+#app.agent-layout .chat-composer textarea{display:block;box-sizing:border-box;flex:1 1 0;min-width:0;width:100%;height:42px;min-height:0;max-height:none;padding:10px 0;border:0;line-height:22px;font-size:16px;resize:none;overflow-y:hidden;overflow-wrap:anywhere;background:transparent;scrollbar-width:thin}
+#app.agent-layout .chat-composer textarea::placeholder{color:var(--muted);opacity:.75}
+#app.agent-layout .chat-composer form.composer-expanded{flex-wrap:wrap;padding:10px 6px 5px 14px;gap:4px;border-radius:25px}
+#app.agent-layout .chat-composer form.composer-expanded textarea{flex:1 0 100%;width:100%;padding:8px 3px 6px 0}
+#app.agent-layout .chat-composer button.primary{flex:0 0 42px;margin:0 0 0 auto;background:#b5d7f6;color:#15171b}
+#app.agent-layout .chat-composer button.primary:disabled{background:transparent;color:var(--muted);opacity:.35}
+#app.agent-layout .chat-log{padding-bottom:calc(var(--composer-height,60px) + 95px + env(safe-area-inset-bottom))}
+#app.agent-layout.agent-typing .chat-log,#app.agent-layout.keyboard-open .chat-log{padding-bottom:calc(var(--composer-height,60px) + 18px)}
+@media(prefers-color-scheme:dark){#app.agent-layout .chat-composer button.primary:not(:disabled){background:#a8ccee;color:#15171b}}
