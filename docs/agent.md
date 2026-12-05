@@ -75,3 +75,7 @@ Paramètres plein écran, fermeture vers la page précédente, menus groupés et
 
 ## 3.9 — notifications épurées
 Menu Appareils retiré, Notifications à sa place, sans doublon. Trois interrupteurs et trois réglages horaires sauvegardés automatiquement par appareil; autorisation iOS affichée uniquement si nécessaire. Boutons de test et désactivation globale retirés de l’interface, désabonnement à la déconnexion conservé. Aucun changement serveur ou Plaid.
+
+
+## 3.10 — autorisation contextuelle
+Suppression du bouton d’autorisation. Le premier interrupteur activé demande directement la permission iOS et inscrit uniquement la catégorie choisie. En cas de refus, l’interrupteur revient à l’état désactivé; une autorisation déjà refusée doit être rétablie dans iOS. Aucun changement serveur.
