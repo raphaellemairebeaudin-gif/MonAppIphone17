@@ -163,3 +163,7 @@ Les cinq onglets partagent le même en-tête avec mascotte animée, menu latéra
 
 ## 6.10 — chrome flottant identique
 Même géométrie et positionnement de la mascotte, du bouton menu et de la navigation sur tous les onglets; contenu des quatre pages défilant derrière le chrome translucide avec marges de sécurité. Aucun changement de données ou de logique métier. Validation iPhone nécessaire.
+
+
+## 6.11 — titres sans doublons
+Masquage visuel des titres principaux redondants dans Notes, Tâches, Objectifs et Ma vie. La capsule sous la mascotte reste visible; sous-titres, actions de création et titres des sections internes conservés.

@@ -106,3 +106,14 @@ body.agent-keyboard-lock{position:fixed;inset:0;width:100%}
 #app.shared-chrome:not(.agent-layout).keyboard-open #page{padding-bottom:24px}
 #app.shared-chrome.drawer-open:not(.agent-layout){position:fixed}
 @media(max-width:350px){#app.shared-chrome nav{width:calc(100% - 28px)}#app.shared-chrome nav button svg{width:24px;height:24px}}
+
+/* 6.11 — the capsule beneath the mascot is the only visible main page title.
+   Keep subtitles, create buttons and genuine nested section headings. */
+#app.shared-chrome #page .page-host[data-view="notes"] .page-heading h1,
+#app.shared-chrome #page .page-host[data-view="tasks"] .page-heading h1,
+#app.shared-chrome #page .page-host[data-view="goals"] .goal-screen>h1,
+#app.shared-chrome #page .page-host[data-view="goals"] .organizer>h1,
+#app.shared-chrome #page .page-host[data-view="life"]>.screen-title{display:none}
+#app.shared-chrome #page .page-host[data-view="notes"] .page-heading p,
+#app.shared-chrome #page .page-host[data-view="tasks"] .page-heading p{margin-top:0}
+#app.shared-chrome #page .page-host[data-view="life"]>.life-intro{margin-top:0}
