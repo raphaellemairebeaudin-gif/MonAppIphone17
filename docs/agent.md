@@ -211,3 +211,7 @@ Réseau dense 96 entrées, 16 neurones cachés, 7 sorties, rétropropagation et 
 
 ## 7.1 — bibliothèque documentaire autonome
 Une notion publique par cycle, 29 sujets et sept domaines. Extraits Wikipédia datés, attribués et liés à une révision; validation structurelle, pas de validation scientifique indépendante. Échec : conservation des documents antérieurs, nouvelle tentative après six heures; succès : révision après sept jours. Aucune donnée privée envoyée. La bibliothèque est consultable par correspondance de notions; les documents ne modifient ni les poids du réseau ni les autorisations. La recherche continue après la fin des examens neuronaux.
+
+
+### Cadence V7.2
+Le job existant `agent-training-cycle` est réglé à `30 seconds` avec `cron.alter_job`. Les limites du programme et le contrôle de promotion restent inchangés. Le téléphone conserve son intervalle d’affichage de 15 secondes. Retour à la cadence précédente : `select cron.alter_job(job_id := (select jobid from cron.job where jobname = 'agent-training-cycle'), schedule := '*/2 * * * *');`.
