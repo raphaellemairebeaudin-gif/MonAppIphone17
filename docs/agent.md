@@ -67,3 +67,7 @@ Déclenchement des rappels à la minute prévue via vérification SQL filtrée. 
 
 ## 3.7 — fondations Plaid
 Écran Finances → Connexion bancaire. Tables bank_connections et bank_transactions protégées par RLS et accessibles en lecture au propriétaire seulement; table privée bank_private.tokens destinée aux références Vault. Aucun identifiant bancaire ni clé Plaid dans le client. Aucune connexion réelle activée; compte développeur Trial, configuration serveur, test Sandbox, validation des permissions et du coût requis. Les transactions bancaires restent distinctes des imports CSV. Préférence pour Hosted Link sur origine Plaid afin de ne pas charger son SDK dans l’origine de la PWA; vérifier disponibilité et tarification avant activation.
+
+
+## 3.8 — paramètres et connecteurs
+Paramètres plein écran, fermeture vers la page précédente, menus groupés et recherche des connecteurs. Catalogue informatif : Desjardins en pause, Apple Santé import manuel, Gmail/Agenda/Drive à venir. Aucun nouveau service activé. Notifications déplacées sans changement serveur. Connexion bancaire retirée de Finances, tables et module Plaid conservés sans activation. Imports CSV et Apple Santé restent dans Ma vie.
