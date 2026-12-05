@@ -74,3 +74,5 @@ button,select,input,textarea{max-width:100%;min-width:0}button{overflow-wrap:any
 #app.agent-layout .chat-log .welcome{min-height:120px}
 
 .remember-session{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}.remember-session input{accent-color:var(--ink);width:22px;height:22px;padding:0;flex:none}
+
+.push-settings form{margin-top:14px;gap:12px}.push-settings label:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}.push-settings select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:8px}.push-settings .secondary{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px}

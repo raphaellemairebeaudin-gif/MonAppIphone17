@@ -1,1 +1,4 @@
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mon-app-'))await caches.delete(key);await self.clients.claim();})()));
+
+self.addEventListener('push',e=>{let body='Tu as un rappel à consulter.';try{const p=e.data?.json();if(typeof p?.body==='string'&&p.body.length<=200)body=p.body;}catch{}e.waitUntil(self.registration.showNotification('Mon espace',{body,tag:'mon-espace-reminder'}));});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const target=new URL('./',self.registration.scope).href;for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true})){if(c.url.startsWith(target)){await c.focus();return;}}await self.clients.openWindow(target);})());});

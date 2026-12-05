@@ -52,3 +52,7 @@ Option Rester connecté cochée par défaut. Seuls le jeton de renouvellement ro
 
 ## 3.3 — objectifs connectés
 Suivi automatique volontaire des séances, minutes, jours actifs ou tâches cochées (par date d'échéance de la tâche), depuis une date choisie jusqu'à aujourd'hui ou l'échéance de l'objectif. Calcul à la consultation, sans écraser la progression manuelle; les anciens objectifs restent manuels. Toutes les séances/tâches de la période sont comptées, sans filtre de type. Les doublons manuels/Apple peuvent influer sur les résultats. Les données incomplètes ou indisponibles ne sont pas assimilées à zéro. Pas de rapprochement bancaire automatique. RLS existante conservée.
+
+
+## 3.4 — Web Push
+Abonnement par appareil, opt-in iOS, clés VAPID côté Supabase, notifications génériques, horaire quotidien et heures silencieuses, rappels tâches et objectifs manuels. Test limité à un par jour. Désabonnement à la déconnexion. Fonction Edge personal-push et cron horaire minute 5. Pas de rappel individuel à la minute ni d'alertes automatiques pour objectifs connectés ou recommandations. Livraison réelle à vérifier sur iPhone. Limite serveur actuelle 100 appareils par passage.
