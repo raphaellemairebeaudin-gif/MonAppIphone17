@@ -83,3 +83,7 @@ Suppression du bouton d’autorisation. Le premier interrupteur activé demande 
 
 ## 4.0 — socle de refonte
 Système visuel commun, navigation par icônes, transitions légères, tâches et notes à création sur demande, menus d’actions, cochage optimiste, conversation plus éditoriale. Pas de modification de schéma ni d’intégration bancaire. Tests de syntaxe uniquement; validation physique iOS nécessaire. Les pages sont toujours recréées à la navigation; persistance des brouillons et véritable optimisation du clavier restent à traiter.
+
+
+## 4.1 — continuité des écrans
+Agent, notes et tâches conservés en mémoire pendant la session; brouillons, contexte et position de lecture restent accessibles. Les autres pages sont recréées pour éviter des données obsolètes. Les listes se rechargent après 15 secondes en revenant si aucun formulaire n’est ouvert. Le clavier utilise VisualViewport et masque la navigation pendant la saisie; validation iOS nécessaire. Les écrans conservés sont supprimés à la déconnexion ou au changement d’utilisateur. Aucun stockage local supplémentaire des brouillons. Aucun changement Supabase.
