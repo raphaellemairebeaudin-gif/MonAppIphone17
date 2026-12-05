@@ -159,3 +159,7 @@ Corrige la boucle potentielle du MutationObserver du clavier qui réécrivait cl
 
 ## 6.9 — navigation commune
 Les cinq onglets partagent le même en-tête avec mascotte animée, menu latéral, accès paramètres et barre d’icônes translucide. Le menu indique la page ou discussion active et verrouille le défilement de la page derrière lui. Les paramètres conservent leur écran indépendant; le compositeur et le clavier Agent restent spécifiques au chat. Aucun changement de données. Validation iPhone nécessaire.
+
+
+## 6.10 — chrome flottant identique
+Même géométrie et positionnement de la mascotte, du bouton menu et de la navigation sur tous les onglets; contenu des quatre pages défilant derrière le chrome translucide avec marges de sécurité. Aucun changement de données ou de logique métier. Validation iPhone nécessaire.
