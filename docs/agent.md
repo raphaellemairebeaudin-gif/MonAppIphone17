@@ -59,3 +59,7 @@ Abonnement par appareil, opt-in iOS, clés VAPID côté Supabase, notifications 
 
 ## 3.5 — rappels individuels
 Heure facultative à la création, héritée par les occurrences récurrentes. Modification de l’heure sur une occurrence existante uniquement. Vérification serveur toutes les cinq minutes dans le fuseau de l’appareil, fenêtre de cinq minutes, suppression des doublons par appareil/tâche/date, regroupement des tâches simultanées. Heures silencieuses : rappels individuels ignorés, non reportés. Notification générique, ouverture de Tâches au toucher. Pas de garantie de livraison ni de minute exacte; test physique requis. Les rappels quotidiens restent indépendants.
+
+
+## 3.6 — alertes intelligentes
+Déclenchement des rappels à la minute prévue via vérification SQL filtrée. Alertes objectifs manuels et connectés : échéance dans trois jours, dépassée, ou cible atteinte, une seule fois par objectif et état, regroupées par appareil au rappel quotidien. Recommandations facultatives : tâche prioritaire en retard ou déficit sur budget déclaré, maximum une par sept jours; désactivées par défaut. Notifications sans détails personnels; ouverture de la page concernée. Pas de promesse de livraison exacte, ni d'analyse IA externe. Tests iPhone à faire.
