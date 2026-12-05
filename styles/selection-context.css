@@ -1,0 +1,18 @@
+
+/* Preserve native editing and selection only for conversation content and notes.
+   Editable controls elsewhere retain their standard editing behavior. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chat-log .bubble,.chat-log .bubble *, .notes-screen .note-open strong,.notes-screen .note-open small,
+.chat-composer textarea,.notes-screen input,.notes-screen textarea,
+input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable=true]{
+-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.drawer-thread-list .drawer-row,.drawer-thread-list .drawer-row *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+dialog.thread-context{position:fixed;inset:auto;margin:0;width:min(240px,calc(100vw - 24px));max-width:none;padding:6px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);box-shadow:0 12px 38px #0003;overflow:hidden}
+dialog.thread-context::backdrop{background:transparent}
+.thread-context button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;min-height:46px;border:0;border-radius:11px;background:transparent;text-align:left;color:var(--ink);font-size:15px}
+.thread-context button:active{background:var(--soft)}
+.thread-context .thread-delete{color:#d93035}
+@media(prefers-color-scheme:dark){.thread-context .thread-delete{color:#ff696d}}
+.thread-context svg{height:20px;width:20px;flex:none}
+.thread-context p{font-size:12px;color:var(--muted);padding:6px 12px;margin:0}
+@media(prefers-reduced-motion:no-preference){dialog.thread-context[open]{animation:thread-context-in .13s ease-out}@keyframes thread-context-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}}
