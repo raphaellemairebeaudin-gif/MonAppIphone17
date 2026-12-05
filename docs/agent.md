@@ -79,3 +79,7 @@ Menu Appareils retiré, Notifications à sa place, sans doublon. Trois interrupt
 
 ## 3.10 — autorisation contextuelle
 Suppression du bouton d’autorisation. Le premier interrupteur activé demande directement la permission iOS et inscrit uniquement la catégorie choisie. En cas de refus, l’interrupteur revient à l’état désactivé; une autorisation déjà refusée doit être rétablie dans iOS. Aucun changement serveur.
+
+
+## 4.0 — socle de refonte
+Système visuel commun, navigation par icônes, transitions légères, tâches et notes à création sur demande, menus d’actions, cochage optimiste, conversation plus éditoriale. Pas de modification de schéma ni d’intégration bancaire. Tests de syntaxe uniquement; validation physique iOS nécessaire. Les pages sont toujours recréées à la navigation; persistance des brouillons et véritable optimisation du clavier restent à traiter.

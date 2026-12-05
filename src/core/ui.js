@@ -1,0 +1,3 @@
+import {node,button} from './dom.js';
+export function pageHeading(title,subtitle,actionLabel,onAction){const h=node('div','','page-heading'),copy=node('div');copy.append(node('h1',title));if(subtitle)copy.append(node('p',subtitle));h.append(copy);if(onAction){const add=button('+','round-add');add.setAttribute('aria-label',actionLabel);add.onclick=onAction;h.append(add);}return h;}
+export function actionMenu(entries){const details=node('details','','action-menu'),summary=node('summary','•••');summary.setAttribute('aria-label','Options');details.append(summary);const list=node('div','','action-menu-popover');for(const [label,fn] of entries){const b=button(label,'');b.onclick=()=>{details.open=false;fn();};list.append(b);}details.append(list);return details;}
