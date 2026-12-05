@@ -91,3 +91,7 @@ Agent, notes et tâches conservés en mémoire pendant la session; brouillons, c
 
 ## 4.2 — interactions et fiabilité
 Menus d’options en panneaux modaux communs, fermeture au changement de page, protection des requêtes contre une session remplacée pendant leur exécution, reprise du chargement de l’agent après échec, raccourcis de conversation reconnus, rappels horaires explicites en langage naturel. Pas de changement de données ni de service externe. Tests syntaxiques et parseur; rendu iOS à vérifier.
+
+
+## 4.3 — gestes et actions conversationnelles
+Fermeture du panneau contextuel par glissement du haut du panneau (distance ou vitesse), confirmation d’ajouts et de changements de tâches directement dans le chat, modification explicite d’une tâche du jour si son titre correspond exactement et uniquement. Annulation des confirmations au changement de page. Aucune IA externe ni changement Supabase. Test du moteur de gestes et de l’interprétation; validation physique iPhone restante.

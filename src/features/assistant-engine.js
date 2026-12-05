@@ -1,3 +1,4 @@
+import {exactTasks} from './task-mutation.js';
 import {activityReport} from './activity.js';
 import {transactionsReport} from './transaction-import.js';
 import {extractPreferences,preferenceContext} from './personal-memory.js';
@@ -50,15 +51,27 @@ export async function answer(text,{history=[],context=null,resolvedIntent=null,k
    const payload=intent.payload;
    if(!payload||payload.error)return payload?.error||'Quelle tâche veux-tu ajouter ?';
    const repeat=repeatLabel(payload.recurrence);
-   if(!approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+(payload.reminder_time?' à '+payload.reminder_time:'')+' ?'))return 'Création annulée.';
+   if(!await approve('Créer « '+payload.title+' » '+(repeat?'— '+repeat+' — à partir du ':'pour le ')+payload.due_date+(payload.reminder_time?' à '+payload.reminder_time:'')+' ?'))return 'Création annulée.';
    await createTask(payload);
    return 'Tâche ajoutée : '+payload.title+' — '+(repeat?repeat+' à partir du ':'')+payload.due_date+(payload.reminder_time?' · Rappel '+payload.reminder_time:'')+'.';
   }
   const split=raw.indexOf('|'),title=(split<0?raw:raw.slice(0,split)).trim(),body=split<0?'':raw.slice(split+1).trim();
   if(!title||title.length>200||body.length>50000)return 'Utilise un titre de 200 caractères maximum et un contenu de 50 000 caractères maximum.';
-  if(!approve('Créer la note « '+title+' » ?'))return 'Création annulée.';
+  if(!await approve('Créer la note « '+title+' » ?'))return 'Création annulée.';
   const rows=await data('personal_notes','','POST',{title,body});if(!rows?.length)throw Error('Création non confirmée');
   return 'Note ajoutée : '+title+'.';
+ }
+ if(kind==='taskToggle'){
+  if(privateMode)return 'Le mode temporaire ne modifie pas tes tâches.';
+  const today=dateKey();await materialize(today,today);
+  const {rows,truncated}=await readAll('personal_tasks','?select=id,title,due_date,completed&skipped=eq.false&due_date=eq.'+today+'&order=id.asc');
+  const found=exactTasks(rows,intent.title);
+  if(truncated||found.length!==1)return found.length?'Plusieurs tâches peuvent correspondre. Ouvre Tâches pour choisir la bonne.':'Je ne trouve pas cette tâche exacte aujourd’hui. Donne-moi son titre complet ou ouvre Tâches.';
+  const t=found[0];if(t.completed===intent.completed)return '« '+t.title+' » est déjà '+(t.completed?'terminée':'non terminée')+'.';
+  if(!await approve((intent.completed?'Terminer':'Rouvrir')+' « '+t.title+' » aujourd’hui ?'))return 'Modification annulée.';
+  const updated=await data('personal_tasks','?id=eq.'+encodeURIComponent(t.id)+'&completed=eq.'+t.completed,'PATCH',{completed:intent.completed});
+  if(!updated?.length)return 'La tâche a changé entre-temps. Vérifie son état.';
+  return '« '+t.title+' » est maintenant '+(intent.completed?'terminée.':'à faire.');
  }
  if(kind==='taskEdit')return 'Je comprends que tu veux modifier une tâche. Pour le moment, ouvre l’espace Tâches pour la cocher ou la supprimer. La modification depuis le chat reste à développer.';
  if(kind==='taskCreateHelp')return (intent.payload?.error||'Quelle tâche veux-tu ajouter et pour quel jour ?')+source;

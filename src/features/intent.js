@@ -1,3 +1,4 @@
+import {taskMutation} from './task-mutation.js';
 // Interpret intent separately from execution. Topic alone never triggers a data read.
 import {naturalCommand} from './natural-command.js';
 export const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/[-–]/g,' ').replace(/\s+/g,' ').trim();
@@ -16,8 +17,8 @@ export function followUp(n,context){
  if(!context?.topic)return null;
  const topic=context.topic;
  if(/^(?:non |finalement |plutot |en fait )?(?:annule|laisse tomber|oublie la demande|stop|non merci)$/.test(n))return {kind:'cancel',topic};
- if(context.kind==='tasks'&&/^(?:et |pour |plutot |finalement |non )?(?:apres demain|aujourd hui|demain|cette semaine|la semaine prochaine|hier)$/.test(n))return {kind:'tasks',topic,query:n};
- if(context.kind==='tasks'&&/^(?:et |seulement |juste )?(?:les )?(?:terminees|restantes|a faire|en cours|en retard)$/.test(n))return {kind:/en retard/.test(n)?'overdue':'tasks',topic,query:context.query||'aujourd hui',filter:/terminees/.test(n)?'done':'pending'};
+ if(['tasks','brief','overdue'].includes(context.kind)&&/^(?:et |pour |plutot |finalement |non )?(?:apres demain|aujourd hui|demain|cette semaine|la semaine prochaine|hier)$/.test(n))return {kind:'tasks',topic,query:n};
+ if(['tasks','brief','overdue'].includes(context.kind)&&/^(?:et |seulement |juste )?(?:les )?(?:terminees|restantes|a faire|en cours|en retard)$/.test(n))return {kind:/en retard/.test(n)?'overdue':'tasks',topic,query:context.query||'aujourd hui',filter:/terminees/.test(n)?'done':'pending'};
  if(/^(?:et |alors )?(?:comment (?:je peux |puis je |faire pour )?(?:ameliorer|optimiser|economiser|faire mieux|m organiser|reduire)(?: ca| cela| plus)?|(?:donne moi |as tu )?(?:des |un )?conseils?|que me conseilles tu|comment faire mieux|qu est ce que tu me conseilles|comment je peux economiser plus)$/.test(n))return {kind:topic==='tasks'?'taskAdvice':topic==='notes'?'noteAdvice':'domainAdvice',topic};
  if(context.kind==='topicClarify'&&/^(?:consulter|voir|afficher|analyser)(?: les informations| mes donnees| ca)?$/.test(n))return {kind:topic==='tasks'?'tasks':topic==='notes'?'notes':'domainQuery',topic};
  if(context.kind==='taskClarify'&&/^(?:ajouter|creer)(?: une tache)?$/.test(n))return {kind:'taskCreateHelp',topic:'tasks'};
@@ -44,6 +45,7 @@ export function interpret(text,context=null){
  if(/^(?:quoi de neuf|que dois je surveiller|mes alertes|bilan general|bilan de ma vie)$/.test(n))return result('insights');
  if(/\b(?:ne|n)\s+.{0,50}\b(?:pas|plus|jamais)\b|\b(?:pas besoin de|sans afficher|sans montrer)\b/.test(n))return result('negative');
  if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
+ const mutation=taskMutation(text);if(mutation)return mutation;
  const continuation=followUp(n,context);if(continuation)return continuation;
  const natural=naturalCommand(text,context);if(natural)return natural;
  if(/^(?:souviens|te souviens|tu te souviens|qu as tu retenu|memoire\s*:|rappelle moi ce que)/.test(n))return result('memory');
