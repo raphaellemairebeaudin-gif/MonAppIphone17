@@ -71,3 +71,7 @@ Déclenchement des rappels à la minute prévue via vérification SQL filtrée. 
 
 ## 3.8 — paramètres et connecteurs
 Paramètres plein écran, fermeture vers la page précédente, menus groupés et recherche des connecteurs. Catalogue informatif : Desjardins en pause, Apple Santé import manuel, Gmail/Agenda/Drive à venir. Aucun nouveau service activé. Notifications déplacées sans changement serveur. Connexion bancaire retirée de Finances, tables et module Plaid conservés sans activation. Imports CSV et Apple Santé restent dans Ma vie.
+
+
+## 3.9 — notifications épurées
+Menu Appareils retiré, Notifications à sa place, sans doublon. Trois interrupteurs et trois réglages horaires sauvegardés automatiquement par appareil; autorisation iOS affichée uniquement si nécessaire. Boutons de test et désactivation globale retirés de l’interface, désabonnement à la déconnexion conservé. Aucun changement serveur ou Plaid.
