@@ -147,3 +147,7 @@ Contours fins, reflets internes, fond translucide avec flou, barre d’onglets s
 
 ## 6.6 — saisie extensible
 Champ de message compact puis élargi sur toute sa largeur lorsque le texte passe sur plusieurs lignes, flèche d’envoi bleu clair en bas à droite, aucun bouton + ou micro. Mesure du contenu réel (retours automatiques et manuels), hauteur plafonnée selon le viewport, défilement interne pour les longs textes, espace réservé dans le chat selon la hauteur du compositeur. Aucun changement des données ni des autres pages. Validation physique iOS nécessaire.
+
+
+## 6.7 — positionnement clavier Agent
+Un seul contrôleur pour le viewport Agent, ancrage de la coque à la hauteur et au décalage visibles, verrouillage temporaire du document, suppression du défilement automatique au simple focus, champ de saisie à 2 px du bord visible. La barre d’assistance native iOS ne peut pas être masquée de façon fiable par une PWA. Validation sur iPhone nécessaire.

@@ -28,7 +28,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  function reply(content){local.push({role:'assistant',content});redraw();}
  function resize(){
  if(!visible()||!input.clientWidth)return;
- const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;
+ const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;const previousHeight=input.getBoundingClientRect().height;const wasExpanded=form.classList.contains('composer-expanded');
  form.classList.remove('composer-expanded');
  input.style.height='0px';
  const singleHeight=input.scrollHeight;
@@ -39,13 +39,13 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  const height=Math.min(max,Math.max(42,measured));
  input.style.height=height+'px';
  input.style.overflowY=measured>max?'auto':'hidden';
- if(near&&!root.closest('.drawer-open'))requestAnimationFrame(()=>{if(visible()&&!root.closest('.drawer-open'))log.scrollTop=log.scrollHeight;});
+ if(near&&(Math.abs(previousHeight-height)>1||wasExpanded!==expanded)&&!root.closest('.drawer-open'))requestAnimationFrame(()=>{if(visible()&&!root.closest('.drawer-open'))log.scrollTop=log.scrollHeight;});
 }
  let resizeFrame=0;
  function scheduleResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(resize);}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!active()){observer.disconnect();return;}const height=Math.ceil(composer.getBoundingClientRect().height);if(height>0)log.style.setProperty('--composer-height',height+'px');}):null;
  observer?.observe(composer);
- input.addEventListener('focus',scheduleResize);
+ // Focus alone must not scroll the conversation.
  scheduleResize();
  input.addEventListener('input',()=>{resize();send.disabled=busy||!ready||!input.value.trim();});
  function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=!input.value.trim();hint();requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});flush();}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
