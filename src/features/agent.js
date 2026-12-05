@@ -6,7 +6,7 @@ import {threadFilter,nameThread} from '../core/threads.js';
 import {icon} from '../core/icons.js';
 import {requestedCategory,beginGoal,advanceGoal,saveGoal} from './goal-chat.js';
 import {readHistory} from './personal-memory.js?v=6.2';
-import {enrich} from './knowledge.js';
+import {enrich} from './knowledge.js?v=7.1';
 import {verifyUnderstanding} from './understanding-check.js?v=6.16';
 import {understand} from './learning.js?v=6.16';
 import {rememberContext} from './intent.js?v=6.16';

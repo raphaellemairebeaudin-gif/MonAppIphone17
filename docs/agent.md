@@ -207,3 +207,7 @@ Le centre Supabase évalue jusqu’à 1 024 combinaisons de profils de confiance
 
 ## 7.0 — laboratoire neuronal
 Réseau dense 96 entrées, 16 neurones cachés, 7 sorties, rétropropagation et corpus synthétique distinct des examens exacts. Deux variantes statistiques et un candidat neuronal (quatre seuils) par cycle; 256 graines au maximum. Activation atomique du meilleur hybride dans le rapport Supabase, précédent réseau conservé, synchronisation en lecture seule dans l’agent. Les suggestions restent confirmées par l’utilisateur. Ni LLM général ni apprentissage documentaire autonome dans cette version.
+
+
+## 7.1 — bibliothèque documentaire autonome
+Une notion publique par cycle, 29 sujets et sept domaines. Extraits Wikipédia datés, attribués et liés à une révision; validation structurelle, pas de validation scientifique indépendante. Échec : conservation des documents antérieurs, nouvelle tentative après six heures; succès : révision après sept jours. Aucune donnée privée envoyée. La bibliothèque est consultable par correspondance de notions; les documents ne modifient ni les poids du réseau ni les autorisations. La recherche continue après la fin des examens neuronaux.

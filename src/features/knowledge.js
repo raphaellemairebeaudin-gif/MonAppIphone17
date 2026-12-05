@@ -1,3 +1,5 @@
+import {lookupLearned,generalQuestion} from '../training/knowledge-catalog.js?v=7.1';
+import {syncTraining} from '../training/cloud.js?v=7.0';
 import {normalize,interpret} from './intent.js';
 import {verifyUnderstanding} from './understanding-check.js';
 // Never send user text to the public source. Only constant public article titles.
@@ -83,9 +85,13 @@ export async function enrich(text,intent,{privateMode=false,approvePublic=()=>fa
  const uncertain=intent.confidence==='uncertain'||intent.kind==='taskCreateHelp';
  const words=await vocabulary();const gaps=lexicalGaps(text,words);
  const id=publicTopic(text);
- const mayResearch=!privateMode&&(explicit||uncertain||['domainAdvice','taskAdvice','noteAdvice'].includes(intent.kind));
- let result=mayResearch&&id?await lookup(id):null;
- if(explicit&&!privateMode&&!id&&word&&approvePublic(word))result=await dictionaryLookup(word);
+ const general=generalQuestion(text);
+ const mayResearch=!privateMode&&(explicit||general||uncertain||['domainAdvice','taskAdvice','noteAdvice'].includes(intent.kind));
+ let learned=null;
+ if(mayResearch){try{const state=await syncTraining();learned=lookupLearned(text,state?.report?.knowledge?.documents);}catch{}}
+ let result=learned||(mayResearch&&id?await lookup(id):null);
+ if(general&&learned&&['unknown','domainAdvice','domainQuery','taskAdvice','noteAdvice','topicClarify'].includes(intent.kind))return {intent:{kind:'publicDefinition',topic:null},knowledge:learned,gaps};
+ if(explicit&&!result&&!privateMode&&!id&&word&&approvePublic(word))result=await dictionaryLookup(word);
  if(explicit&&result)return {intent:{kind:'publicDefinition',topic:null},knowledge:result,gaps};
  if(explicit&&!privateMode)return {intent:{kind:'publicDefinition',topic:null},knowledge:{hint:id?catalog.find(x=>x.id===id).hint:'Je n’ai pas obtenu de définition publique vérifiée pour ce mot.',unavailable:true},gaps};
  const next=result?reanalyze(text,intent,id):intent;
