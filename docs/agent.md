@@ -127,3 +127,7 @@ En-tête compact avec mascotte existante, navigation par libellés et menu bas a
 
 ## 6.1 — écran Agent uniquement
 Menu latéral avec décalage de l’écran et accès paramètres en bas, bulles de conversation, en-tête centré, saisie proche du clavier via VisualViewport. Barre de navigation masquée au focus. Les autres écrans gardent leur présentation 6.0. Pas de changement de données. Validation iPhone nécessaire.
+
+
+## 6.2 — discussions parallèles
+Historique principal inchangé (thread_id NULL), discussions séparées synchronisées dans agent_threads, filtrage par propriétaire et clé étrangère composite. Recherche locale des titres, nom automatique au premier message, création depuis le menu. Changement de discussion bloqué pendant une réponse. Brouillon non enregistré non conservé lors du changement de discussion. Zoom bloqué autant que Safari le permet, scroll Agent verrouillé lorsque menu ouvert. Aucun changement visuel des autres pages.

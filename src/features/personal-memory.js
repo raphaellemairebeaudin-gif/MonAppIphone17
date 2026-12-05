@@ -12,9 +12,9 @@ export function extractPreferences(history){
  }
  return [...result.values()].reverse().slice(0,12);
 }
-export async function readHistory(){
- const rows=[];
- for(let offset=0;offset<2000;offset+=200){const batch=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=200&offset='+offset);rows.push(...batch);if(batch.length<200)break;}
+export async function readHistory(threadId=undefined){
+ const rows=[];const filter=threadId===undefined?'':threadId===null?'&thread_id=is.null':'&thread_id=eq.'+encodeURIComponent(threadId);
+ for(let offset=0;offset<2000;offset+=200){const batch=await data('agent_messages','?select=id,role,content,created_at&order=created_at.desc,id.desc&limit=200&offset='+offset+filter);rows.push(...batch);if(batch.length<200)break;}
  return rows.reverse();
 }
 export function preferenceContext(history,text){
