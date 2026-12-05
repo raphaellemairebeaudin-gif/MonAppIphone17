@@ -135,3 +135,7 @@ Historique principal inchangé (thread_id NULL), discussions séparées synchron
 
 ## 6.3 — verrouillage du défilement du menu
 Un seul conteneur vertical pour les onglets et discussions; pied du menu fixe. Verrouillage du document et de l’écran Agent à sa hauteur et position initiales, sauvegarde/restauration du scroll, arrêt de l’auto-scroll clavier tant que le menu est ouvert. Aucun changement des autres écrans ni des données. À valider sur Safari iOS.
+
+
+## 6.4 — démarrage sans flash de connexion
+Formulaire de connexion masqué dès le HTML, écran de lancement neutre pendant la restauration sécurisée. Session valide : accès Agent (ou destination explicite d'une notification). Session absente/invalide : connexion. Erreur réseau temporaire : réessayer sans présenter le formulaire. Aucun changement des jetons, de Supabase ou des autres pages.
