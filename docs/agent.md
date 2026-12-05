@@ -239,3 +239,7 @@ Modèle autoregressif statistique conditionnel à transitions de mots apprises (
 
 ## 8.3 — compétences quotidiennes réelles
 Date, jour, heure, demain et hier calculés à partir de l’horloge et du fuseau local de l’appareil; salutations naturelles. Route prioritaire en lecture seule, y compris en mode temporaire. Les deux formulations de la capture font partie des tests. Pas de nouvelle capacité générale ni de fournisseur externe activé. Les compétences temporelles ne doivent pas être déduites des poids du modèle.
+
+
+## 9.0 — refonte généraliste
+Archive `archive/v8.3`; ancien cron désactivé, état conservé. Nouveau routeur `agent-v9` avec modèle compatible tool calling (OpenAI ou Hugging Face), recherche Brave facultative, horloge Toronto, propositions validées de tâches récurrentes, notes, objectifs et budget. Confirmation client avant écriture et RLS existante. Lectures privées affichées temporairement, non envoyées au modèle. Consentement distinct par compte; 12 messages récents maximum; quota 100 appels modèle/jour, 3 appels par demande. Pas de suppression, édition, transaction ou entraînement des poids. Secrets Edge Function: AGENT_LLM_PROVIDER, AGENT_LLM_MODEL (support tool calling), AGENT_LLM_KEY, AGENT_LLM_OWNER (UUID Auth), AGENT_SEARCH_KEY (Brave). Aucun fournisseur activé sans configuration. L’ancien moteur reste uniquement pour la confidentialité et mode temporaire. Tests contractuels synthétiques; test fournisseur à effectuer après configuration.
