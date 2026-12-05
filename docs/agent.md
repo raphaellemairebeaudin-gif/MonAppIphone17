@@ -99,3 +99,7 @@ Fermeture du panneau contextuel par glissement du haut du panneau (distance ou v
 
 ## 4.4 — corrections issues de la validation iPhone
 Demandes de suppression de conversation reconnues explicitement, confirmation dans le chat, suppression limitée à agent_messages. Affichage optimiste des messages, états vides dédiés, domaines en liste, formulaires masqués jusqu’à l’ajout ou modification. Aucun changement Supabase ni Plaid. Validation physique suivante nécessaire.
+
+
+## 5.0 — direction visuelle
+Mascotte vectorielle originale, en-tête centré, navigation monochrome, objectifs en liste ouverte, conversation plus calme et composants proches des références iOS. Version déplacée dans les paramètres. Aucun changement serveur. Rendu physique à valider.
