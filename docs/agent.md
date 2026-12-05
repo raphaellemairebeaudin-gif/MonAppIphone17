@@ -219,3 +219,7 @@ Le job existant `agent-training-cycle` est réglé à `30 seconds` avec `cron.al
 
 ## 7.3 — compréhension documentaire
 Les demandes sur les propres connaissances de l’agent passent avant les intentions personnelles. Détection tolérante aux fautes, inventaire multithème, suivi de contexte documentaire, explication d’une notion à partir d’une source enregistrée. Aucune mutation personnelle via ce chemin. Les réponses restent composées à partir de modèles de texte et de documents, sans LLM général.
+
+
+## 7.4 — multivariantes adaptatives
+128 profils × 64 combinaisons = 8192 configurations statistiques. 2048 candidats neuronaux maximum avec six largeurs, quatre durées et quatre taux d’apprentissage. Jusqu’à 16 configurations statistiques et 8 réseaux par appel, arrêt adaptatif à 350/850 ms entre candidats, réutilisation des poids du meilleur réseau lorsque compatible. Les anciens modèles restent lisibles et les promotions exigent les 80 contrôles sans régression. Les modèles ont encore une seule couche cachée. Aucun calcul d’entraînement sur le téléphone.

@@ -1,5 +1,5 @@
-import {lookupLearned,generalQuestion} from '../training/knowledge-catalog.js?v=7.3';
-import {syncTraining} from '../training/cloud.js?v=7.3';
+import {lookupLearned,generalQuestion} from '../training/knowledge-catalog.js?v=7.4';
+import {syncTraining} from '../training/cloud.js?v=7.4';
 import {normalize,interpret} from './intent.js';
 import {verifyUnderstanding} from './understanding-check.js';
 // Never send user text to the public source. Only constant public article titles.

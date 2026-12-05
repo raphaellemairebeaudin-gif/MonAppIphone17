@@ -1,10 +1,11 @@
 import {lessons,prefixes,negatives,practice,validation} from './curriculum.js?v=6.18';
 const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
-export const profiles=[
+const legacyProfiles=[
  [.75,.5,.45,false],[.75,.5,.45,true],[.55,.35,.50,false],[.55,.35,.50,true],[.45,.25,.55,false],[.45,.25,.55,true],[.65,.30,.60,false],[.65,.30,.60,true]
 ].flatMap(x=>[{min:x[0],margin:x[1],ratio:x[2],grammar:x[3],clean:false},{min:x[0],margin:x[1],ratio:x[2],grammar:x[3],clean:true}]);
-export const profileId=plan=>{const match=plan.find(x=>typeof x==='string'&&/^profile:(?:[0-9]|1[0-5])$/.test(x));return match?Number(match.slice(8)):0;};
+export const profiles=[...legacyProfiles,...Array.from({length:112},(_,i)=>({min:[.32,.42,.52,.62,.72,.82,.92][i%7],margin:[.18,.28,.38,.48][Math.floor(i/7)%4],ratio:[.42,.58][Math.floor(i/28)%2],grammar:Boolean(Math.floor(i/56)),clean:true}))];
+export const profileId=plan=>{const match=plan.find(x=>typeof x==='string'&&/^profile:(?:[0-9]|[1-9][0-9]|1[01][0-9]|12[0-7])$/.test(x));return match?Number(match.slice(8)):0;};
 export function validPlan(plan){if(!Array.isArray(plan))return [];const result=lessons.map(l=>l.id).filter(id=>plan.includes(id));const profile=profileId(plan);if(profile)result.push('profile:'+profile);return result;}
 export const auditRows=[
  ['tasks','pourrais-tu ouvrir ma liste de choses à faire'],['tasks','fais-moi voir mon programme'],
