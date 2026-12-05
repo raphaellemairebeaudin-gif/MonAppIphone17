@@ -82,3 +82,14 @@
 @media(prefers-reduced-transparency:reduce){
  #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.agent-layout .chat-composer form{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* Extend into the full web viewport; safe-area padding belongs to controls,
+   not a separate opaque status-bar strip. */
+#app.agent-layout:not(.drawer-open):not(.agent-typing):not(.keyboard-open){
+ position:fixed;inset:0;width:100%;height:100%;max-height:none;min-height:0;border-radius:0;
+}
+#app.agent-layout .chat-log{grid-row:1 / -1;min-height:0;max-height:100%;align-self:stretch}
+#app.agent-layout .topbar{background:transparent}
+#app.agent-layout .topbar::before,#app.agent-layout .topbar::after{display:none!important}
+/* The empty welcome screen remains centered, outside the system indicators. */
+#app.agent-layout .chat-log:has(>.welcome:only-child){grid-row:2}
