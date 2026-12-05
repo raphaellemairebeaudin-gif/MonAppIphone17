@@ -37,3 +37,21 @@ html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:
 
 /* 6.4 — neutral launch screen, never flash the sign-in form during session restoration. */
 .launch-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--surface);color:var(--ink);padding:24px;text-align:center}.launch-mark{width:84px;height:84px;border-radius:50%;overflow:hidden}.launch-mark agent-mascot{width:100%;height:100%}.launch-screen p{max-width:280px;margin:0;font-size:14px}.launch-screen p:empty{display:none}.launch-screen button{min-width:132px}
+
+/* 6.5 — translucent, softly bevelled controls. Agent and its drawer only. */
+#app.agent-layout,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(255,255,255,.80) 0%,rgba(246,246,247,.64) 46%,rgba(255,255,255,.78) 100%);--control-edge:rgba(115,115,120,.25);--control-light:rgba(255,255,255,.95);--control-shadow:rgba(30,30,38,.045);--control-selected:rgba(30,30,35,.085)}
+#app.agent-layout #home-button,#app.agent-layout .brand-label,#app.agent-layout .chat-composer form,#app.agent-layout nav,.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--control-glass);border:1px solid var(--control-edge);box-shadow:inset 0 1px 2px var(--control-light),inset 0 -1px 2px var(--control-light),0 5px 16px var(--control-shadow);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
+#app.agent-layout #home-button{width:46px;height:46px;padding:11px;border-radius:50%;color:var(--ink)}#app.agent-layout #home-button svg{width:24px;height:24px;stroke-width:2}
+#app.agent-layout .brand-label{padding:7px 15px;font-size:15px;font-weight:650;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.agent-layout .chat-composer{padding-inline:16px;padding-bottom:8px}#app.agent-layout .chat-composer form{min-height:49px;border-radius:32px;padding:3px 5px 3px 16px}
+#app.agent-layout .chat-composer textarea{padding-block:10px;background:transparent}
+#app.agent-layout .chat-composer button.primary{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;color:var(--surface);background:var(--ink);box-shadow:none}#app.agent-layout .chat-composer button.primary:disabled{background:transparent;color:var(--ink);opacity:.35}
+#app.agent-layout nav{width:calc(100% - 44px);max-width:500px;min-height:64px;padding:4px;gap:1px;border-radius:40px;margin-bottom:calc(6px + env(safe-area-inset-bottom))}
+#app.agent-layout nav button{min-height:54px;height:54px;gap:0;border-radius:32px;color:var(--ink);padding:0;transition:background .22s ease,transform .16s ease}
+#app.agent-layout nav button span{display:none}#app.agent-layout nav button svg{width:27px;height:27px;stroke-width:1.9}
+#app.agent-layout nav button[aria-current=page]{background:var(--control-selected);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
+#app.agent-layout #home-button:active,#app.agent-layout .chat-composer button.primary:active,.agent-drawer .drawer-settings:active{transform:scale(.94);transition:transform .14s ease}
+.agent-drawer .drawer-settings{color:var(--ink);width:46px;height:46px}.agent-drawer .drawer-footer input{color:var(--ink);height:46px}
+@media(prefers-color-scheme:dark){#app.agent-layout,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
+@media(max-width:350px){#app.agent-layout nav{width:calc(100% - 28px)}#app.agent-layout nav button svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){#app.agent-layout nav button,#app.agent-layout #home-button,.agent-drawer .drawer-settings{transition:none!important}}

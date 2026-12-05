@@ -139,3 +139,7 @@ Un seul conteneur vertical pour les onglets et discussions; pied du menu fixe. V
 
 ## 6.4 — démarrage sans flash de connexion
 Formulaire de connexion masqué dès le HTML, écran de lancement neutre pendant la restauration sécurisée. Session valide : accès Agent (ou destination explicite d'une notification). Session absente/invalide : connexion. Erreur réseau temporaire : réessayer sans présenter le formulaire. Aucun changement des jetons, de Supabase ou des autres pages.
+
+
+## 6.5 — contrôles translucides Agent
+Contours fins, reflets internes, fond translucide avec flou, barre d’onglets sans texte visible (libellés accessibles conservés), champ de saisie et boutons du menu harmonisés. Aucun ajout de microphone ou d’appel sans fonctionnalité. Aucun changement du moteur, des données ou des autres pages. Rendu iOS à vérifier.
