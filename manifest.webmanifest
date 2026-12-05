@@ -8,15 +8,9 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./assets/mascot-icon-180.png",
+      "src": "./assets/mascot-head-180.png",
       "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/mascot-face-hd.webp",
-      "sizes": "768x768",
-      "type": "image/webp",
       "purpose": "any"
     }
   ]

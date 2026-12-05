@@ -175,3 +175,7 @@ Document verrouillé pendant l’utilisation de l’application, coque fixe hors
 
 ## 6.13 — icône de la PWA
 Portrait original du personnage, PNG opaque 180×180 pour Apple touch icon et favicon, image WebP haute définition pour le manifeste. Aucun changement d’identité de la PWA, de session ou de données. Le raccourci iOS existant peut conserver son ancienne icône jusqu’à sa réinstallation.
+
+
+## 6.14 — mascotte noire et or
+Icône PNG 180×180 à fond transparent; portrait WebP 384×384 avec cercle doré partagé par les cinq pages et le lancement. Déformation locale des pixels d'origine pour clignements, regard, sourcils et sourire; une seule horloge, 24 images/s maximum, arrêt hors écran ou onglet masqué, réduction des animations respectée. Les états réflexion, compréhension reconnue, clarification et erreur sont liés à l'analyse existante, pas à une estimation probabiliste. Les expressions reviennent au calme après quelques secondes. Aucun changement de données, connecteurs ni coûts. Validation visuelle iPhone requise.

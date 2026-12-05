@@ -129,3 +129,6 @@ body:has(#app:not([hidden])){position:fixed;inset:0;width:100%}
 #app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child){padding:8px var(--gutter)}
 #app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child) .welcome{margin:auto 0}
 #app.shared-chrome .topbar,#app.shared-chrome nav{overscroll-behavior:none}
+
+/* 6.14 — original black and gold portrait on every shared header. */
+agent-mascot{background:#120e09 url('../assets/mascot-gold-badge.webp') center/cover no-repeat}agent-mascot canvas{transform:none;transform-origin:center}#app.shared-chrome .brand-mascot{border:0;background-color:#120e09}.launch-mark{background:#120e09}
