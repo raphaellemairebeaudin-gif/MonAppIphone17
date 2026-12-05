@@ -24,11 +24,12 @@
 .assistant-reading .answer-source-link{display:block;padding:7px 0;color:var(--ink);font-weight:550;text-decoration:none;line-height:1.35}
 .assistant-reading .answer-source-link small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
 .assistant-reading>:last-child{margin-bottom:0}
-/* Opaque, unblurred chrome, no fading over conversation text. */
-#app.agent-layout .topbar::before,#app.agent-layout .chat-composer::before,#app.agent-layout .bottom-fade{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;box-shadow:none}
-#app.agent-layout .topbar::before{inset:0}
-#app.agent-layout .chat-composer::before{inset:0 0 -12px}
-#app.agent-layout .bottom-fade{margin-top:0}
-#app.agent-layout .topbar,#app.agent-layout .chat-composer{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
-#app.agent-layout .chat-composer form,#app.agent-layout nav,#app.agent-layout .brand-label,#app.agent-layout #home-button{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
-#app.agent-layout .topbar::after,#app.agent-layout .chat-composer::after{display:none}
+/* Floating controls only: the message layer extends behind them without a mask or blur. */
+#app.agent-layout .topbar,#app.agent-layout .chat-composer{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+#app.agent-layout .topbar::before,#app.agent-layout .topbar::after,#app.agent-layout .chat-composer::before,#app.agent-layout .chat-composer::after,#app.agent-layout .bottom-fade{display:none!important;content:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+#app.agent-layout .chat-log{grid-row:1 / -1;align-self:stretch;max-height:100%;-webkit-mask-image:none;mask-image:none;filter:none}
+#app.agent-layout .topbar button,#app.agent-layout .chat-composer form{pointer-events:auto}
+#app.agent-layout .chat-composer form,#app.agent-layout nav,#app.agent-layout .brand-label,#app.agent-layout #home-button,#app.agent-layout #profile-button{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app.agent-layout .chat-composer .chat-status:not(:empty){width:fit-content;max-width:100%;margin:0 auto 4px;padding:4px 10px;border-radius:12px;background:var(--card)}
+#app.agent-layout .chat-composer .chat-status:empty{display:none}
+#app.agent-layout.drawer-open .chat-composer form,#app.agent-layout.drawer-open .topbar button{pointer-events:none}
