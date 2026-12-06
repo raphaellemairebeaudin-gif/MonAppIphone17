@@ -23,7 +23,7 @@ function load(uid){try{const v=JSON.parse(localStorage.getItem(key(uid))||'null'
 function save(uid,v){try{localStorage.setItem(key(uid),JSON.stringify(v));}catch{}}
 function current(){return sessionIdentity()?.uid||null;}
 function candidate(text,images){if(images?.length||sensitive.test(text))return null;const m=matchRequest(text);if(!m)return null;const a=validateAction(m.name,m.args);return a?{rule:m.rule,action:a}:null;}
-export function localResult(text,images){const uid=current(),c=candidate(text,images);if(!uid||!c||load(uid).skills[c.rule]?.count!==2)return null;return {local:true,reply:'Je peux traiter cette demande moi-même, sans appeler le modèle externe.',proposals:[c.action],reads:[],sources:[]};}
+export function localResult(text,images,allowUntrained=false){const uid=current(),c=candidate(text,images);if(!uid||!c||(!allowUntrained&&load(uid).skills[c.rule]?.count!==2))return null;return {local:true,reply:'Je peux traiter cette demande moi-même, sans appeler le modèle externe.',proposals:[c.action],reads:[],sources:[]};}
 export async function observeSuccess(text,images,action,uid,isLocal){try{if(!uid||current()!==uid)return;const c=candidate(text,images);if(!c||JSON.stringify(c.action)!==JSON.stringify(action))return;const v=load(uid);if(isLocal){if(v.skills[c.rule]?.count===2){v.localSuccesses++;save(uid,v);}return;}
 const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(action)));
 const fingerprint=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
