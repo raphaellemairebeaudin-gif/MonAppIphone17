@@ -210,3 +210,12 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 #app .note-photo-trash svg{width:19px;height:19px}
 #app .note-photo-handle{bottom:0;right:0;width:44px;height:44px;border:0;border-radius:0;background:transparent;cursor:nwse-resize;box-shadow:none}
 #app .note-photo-handle::after{content:'';position:absolute;right:1px;bottom:1px;width:21px;height:21px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);border-bottom-right-radius:10px;filter:drop-shadow(0 0 1px var(--surface));pointer-events:none}
+
+/* Free image positioning is relative to the note, not to the text cursor.
+   Both dimensions are independently persisted; the corner stretches the frame. */
+#app .note-writing-surface{container-type:inline-size}
+#app .notes-screen.editing-note .note-body-input[contenteditable]{
+ min-height:max(180px,calc(var(--shell-height,100vh) - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),var(--photo-extent,0px))!important
+}
+#app .note-body-input img.note-photo-free{position:absolute;max-width:none;max-height:none;object-fit:fill;z-index:1}
+#app .note-body-input img.note-photo-free.note-photo-selected{z-index:2}
