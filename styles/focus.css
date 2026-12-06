@@ -1,0 +1,24 @@
+/* Unified focus treatment: no blue system rings after touch or dialog autofocus.
+   Keep a neutral, visible indicator for physical keyboard navigation. */
+:root{--focus-ring:#777;--selection-fill:rgba(115,115,125,.25)}
+@media(prefers-color-scheme:dark){:root{--focus-ring:#bdbdc3;--selection-fill:rgba(180,180,190,.30)}}
+:where(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]){
+ -webkit-tap-highlight-color:transparent;
+}
+:is(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]):focus{
+ outline:none!important
+}
+:is(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]):focus-visible{
+ outline:2px solid var(--focus-ring)!important;outline-offset:3px
+}
+@media(pointer:coarse){
+ :is(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]):focus-visible{
+  outline:none!important
+ }
+ html.keyboard-navigation :is(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]):focus-visible{
+  outline:2px solid var(--focus-ring)!important;outline-offset:3px
+ }
+}
+/* Do not disable editable selection or the native caret. */
+::selection{background:var(--selection-fill);color:inherit}
+input,textarea,[contenteditable=true]{caret-color:var(--ink)}
