@@ -171,3 +171,6 @@ body:has(#app:not([hidden])){position:relative;inset:auto}
 #app.agent-layout .chat-composer .chat-attach{flex:0 0 38px;align-self:flex-end;margin:0 0 2px}
 #app.agent-layout .chat-composer form button.primary{flex:0 0 42px;margin:0;align-self:flex-end}
 #app.agent-layout .chat-composer form input[type=file][hidden]{display:none!important}
+
+/* Response provenance is secondary metadata, never part of the answer text. */
+.assistant-reading>.answer-origin{display:block;margin:8px 0 0;color:var(--muted);font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.01em;text-align:left}
