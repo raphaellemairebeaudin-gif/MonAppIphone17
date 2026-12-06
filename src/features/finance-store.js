@@ -4,7 +4,7 @@ export const money=(c,currency='CAD')=>{if(c==null||!Number.isSafeInteger(Number
 export const accountLabels={chequing:'Compte courant',savings:'Épargne',credit:'Carte de crédit',loan:'Prêt',investment:'Placement',other:'Autre compte'};
 export async function financeSnapshot(){
  const results=await Promise.allSettled([
- data('bank_connections','?select=id,institution,status,last_synced_at&environment=eq.production&order=created_at.desc'),
+ data('bank_connections','?select=id,institution,status,last_synced_at,environment&environment=eq.sandbox&order=created_at.desc'),
  data('bank_accounts','?select=connection_id,account_id,name,account_type,mask,currency,balance_cents,available_cents,limit_cents,statement_balance_cents,minimum_payment_cents,payment_due_on,as_of&order=name.asc&limit=200'),
  data('personal_review_items','?select=id,title,kind,amount_cents,importance&domain=eq.finance&order=created_at.desc&limit=500'),
  data('personal_transactions','?select=id,occurred_on,description,amount_cents&order=occurred_on.desc,id.desc&limit=101')]);
