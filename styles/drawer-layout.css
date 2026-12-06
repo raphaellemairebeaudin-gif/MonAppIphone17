@@ -29,3 +29,8 @@ html.drawer-lock,body.drawer-lock{background:var(--drawer-bg)}
 @media(max-width:360px){.agent-drawer .drawer-footer{padding-inline:4px;gap:5px}.agent-drawer .drawer-settings{width:44px;min-width:44px;height:44px}.agent-drawer .drawer-footer input{padding-inline:9px}.agent-drawer .drawer-row{gap:10px;padding-inline:10px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){#app.shared-chrome.drawer-open{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--drawer-bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Settings is a full-screen destination, not a transformed drawer surface. */
+#app.settings-layout:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;transform:none!important;transition:none!important;border-radius:0;box-shadow:none;overflow:hidden;z-index:2;grid-template-rows:minmax(0,1fr)}
+#app.settings-layout:not([hidden]) #page{grid-row:1;min-height:0;max-height:100%;width:100%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain}
+#app.settings-layout.keyboard-open:not([hidden]){height:calc(100dvh - var(--keyboard-inset,0px));max-height:calc(100dvh - var(--keyboard-inset,0px))}
