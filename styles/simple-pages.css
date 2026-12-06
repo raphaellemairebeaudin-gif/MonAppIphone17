@@ -1,0 +1,53 @@
+/* Only the three everyday pages. Shared header, navigation, Agent and note editor stay untouched. */
+#app .task-screen,#app .finance-screen,#app .notes-screen:not(.editing-note){gap:20px}
+#app .task-screen .page-heading p{display:none}
+#app .task-screen .page-heading{margin:0;min-height:44px;justify-content:flex-end}
+#app .task-screen .page-heading>div:empty{display:none}
+#app .task-screen .round-add{width:44px;height:44px;min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--lg-rim);box-shadow:inset 0 1px 1px var(--lg-light)}
+#app .task-screen .tabs{background:transparent;border:1px solid var(--lg-rim);border-radius:30px;padding:4px;box-shadow:none}
+#app .task-screen .tabs button{min-height:42px;border-radius:26px;background:transparent;color:var(--muted);font-size:14px}
+#app .task-screen .tabs button[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--lg-rim),inset 0 1px 1px var(--lg-light)}
+#app .task-screen .list,#app .notes-browser .list{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+#app .task-screen .list .item{padding:15px 2px;min-height:67px;gap:12px;border-bottom:1px solid var(--line)}
+#app .task-screen .item .copy strong{font-weight:550;font-size:16px}
+#app .task-screen .item .copy small{font-size:12px;line-height:1.4;color:var(--muted)}
+#app .task-screen .item input[type=checkbox]{border-radius:50%;width:25px;height:25px}
+#app .task-screen .item.done .copy{opacity:.55}
+#app .task-screen .status{font-size:12px;padding:0 2px;color:var(--muted);margin:0}
+#app .task-screen .status:empty{display:none}
+#app .task-screen .task-reminder-editor,#app .task-screen>form{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;gap:14px}
+#app .task-screen>form{border-top:1px solid var(--line);padding-top:20px}
+#app .task-screen input:not([type=checkbox]),#app .task-screen select{background:transparent;box-shadow:none;border:1px solid var(--lg-rim);border-radius:18px;min-height:44px}
+#app .notes-browser{gap:22px}
+#app .notes-toolbar{gap:8px}
+#app .notes-search{box-shadow:inset 0 1px 1px var(--lg-light);background:transparent}
+#app .notes-browser .list{gap:24px}
+#app .notes-month-title{font-size:12px;font-weight:600;margin:0 2px 7px}
+#app .notes-month-list{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0}
+#app .notes-browser .note-open{min-height:70px;padding:14px 2px;gap:10px}
+#app .notes-preview-copy strong{font-weight:550;font-size:16px}
+#app .notes-preview-copy small{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+#app .notes-preview-meta svg{width:13px;height:13px;opacity:.55}
+#app .notes-add{background:var(--surface);box-shadow:inset 0 1px 1px var(--lg-light)}
+#app .task-screen .empty-state,#app .notes-browser .empty-state{background:transparent;border:0;box-shadow:none;text-align:center;padding:42px 12px}
+#app .task-screen .empty-symbol,#app .notes-browser .empty-symbol{background:transparent;box-shadow:none;border:0;color:var(--muted)}
+#app .finance-screen{gap:18px}
+#app .finance-heading{margin:0 2px;min-height:32px}
+#app .finance-heading h2{font-size:16px;font-weight:600;letter-spacing:-.02em}
+#app .finance-glass{background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 2px;gap:8px}
+#app .finance-overview{padding:8px 2px 22px;border-bottom:1px solid var(--line)}
+#app .finance-big{font-size:40px;font-weight:650}
+#app .finance-overview .finance-metric strong{font-size:clamp(23px,6vw,34px)}
+#app .finance-accounts{gap:0}
+#app .finance-accounts>.finance-glass{padding:16px 2px;border-bottom:1px solid var(--line)}
+#app .finance-accounts>.finance-glass:last-child{border-bottom:0}
+#app .finance-account-top{margin-bottom:0}
+#app .finance-symbol{background:transparent;border:0;width:32px;height:36px;color:var(--muted)}
+#app .finance-balance{font-size:27px}
+#app .finance-icon{box-shadow:inset 0 1px 1px var(--lg-light)}
+#app .finance-filters{margin:10px 0 4px;gap:8px}
+#app .finance-filters input,#app .finance-filters select{background:transparent;border-radius:24px;box-shadow:none}
+#app .finance-history-card{padding:0 2px}
+#app .finance-transaction{min-height:60px;padding:13px 0}
+#app .finance-link{color:var(--ink);font-weight:550;min-height:44px}
+#app .finance-extras{border-top:1px solid var(--line);padding-top:8px}
