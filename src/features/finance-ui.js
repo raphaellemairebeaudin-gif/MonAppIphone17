@@ -10,13 +10,13 @@ const section=()=>node('section','','finance-glass');
 const accountKey=a=>JSON.stringify([a.connection_id,a.account_id]);
 export function renderFinance(root,{settings,budget,goals}={}){
  const box=node('section','','finance-screen'),overview=node('div'),accounts=node('div'),history=node('div'),budgetArea=node('div'),status=node('p','','finance-status');status.setAttribute('role','status');
- const refresh=button('','finance-icon');refresh.append(icon('refresh'));refresh.setAttribute('aria-label','Actualiser les données enregistrées');refresh.title='Actualiser';const head=heading('Vue d’ensemble',refresh);
+ const refresh=button('','finance-icon');refresh.append(icon('refresh'));refresh.setAttribute('aria-label','Actualiser les données enregistrées');refresh.title='Actualiser';const head=heading('Vue d’ensemble');
  const controls=node('div','','finance-filters'),accountSelect=node('select'),periodSelect=node('select'),search=node('input'),list=node('div','','finance-transaction-list'),more=button('Voir plus','finance-link'),historyStatus=node('p','','finance-status');
  accountSelect.setAttribute('aria-label','Compte');periodSelect.setAttribute('aria-label','Période');search.type='search';search.placeholder='Rechercher';search.setAttribute('aria-label','Rechercher dans les transactions affichées');
  for(const [v,label] of [['all','Toutes les dates'],['month','Ce mois-ci'],['30','30 derniers jours']]){const o=node('option',label);o.value=v;periodSelect.append(o);}
  controls.append(accountSelect,periodSelect,search);history.append(heading('Transactions'),controls,historyStatus,list,more);more.hidden=true;
- const imported=button('Importer un relevé CSV','finance-link');const extras=node('div','','finance-extras');extras.append(imported);
- box.append(head,overview,status,heading('Mes comptes et cartes'),accounts,history,heading('Mon budget'),budgetArea,extras);root.append(box);
+ const imported=button('Importer un relevé CSV','finance-link');const extras=node('div','','finance-extras');extras.append(imported);const dock=node('div','','everyday-dock finance-dock');const accountsJump=button('Comptes','everyday-action'),historyJump=button('Transactions','everyday-action');accountsJump.onclick=()=>accounts.scrollIntoView({block:'start',behavior:'auto'});historyJump.onclick=()=>history.scrollIntoView({block:'start',behavior:'auto'});dock.append(accountsJump,historyJump,refresh);
+ box.append(head,overview,status,heading('Mes comptes et cartes'),accounts,history,heading('Mon budget'),budgetArea,extras,dock);root.append(box);
  let snapshot=null,rows=[],offset=0,hasMore=false,revision=0,historyRev=0,lastLoad=0,loading=null,historyBusy=false,mode='main';
  function drawOverview(){overview.replaceChildren();const card=section();card.classList.add('finance-overview');const groups=totals(snapshot.accounts);
  if(!groups.length){card.append(node('small','Solde des comptes'),node('strong','—','finance-big'),node('p',snapshot.connections.length?'Aucun solde synchronisé pour le moment.':'Connecte ton institution pour afficher tes soldes.'));if(!snapshot.connections.length){const b=button('Connecteurs','finance-link');b.onclick=settings;card.append(b);}}
