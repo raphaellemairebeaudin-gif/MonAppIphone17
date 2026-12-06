@@ -9,19 +9,19 @@ const login=document.querySelector('#login'),app=document.querySelector('#app'),
 const settingsOverlay=document.createElement('section');settingsOverlay.id='settings-overlay';settingsOverlay.hidden=true;settingsOverlay.setAttribute('role','dialog');settingsOverlay.setAttribute('aria-modal','true');settingsOverlay.setAttribute('aria-label','Paramètres');settingsOverlay.tabIndex=-1;
 const settingsContent=document.createElement('div');settingsContent.className='settings-overlay-content';settingsOverlay.append(settingsContent);document.body.append(settingsOverlay);
 let settingsEpoch=0,settingsFrame=0,settingsMotion=null,settingsClosing=false;
-const reduceSettingsMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||typeof settingsContent.animate!=='function';
+const reduceSettingsMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||typeof settingsOverlay.animate!=='function';
 function stopSettingsMotion(){settingsMotion?.cancel();settingsMotion=null;}
 function closeSettings(restore=true){
  if(settingsClosing&&restore)return;
  const epoch=++settingsEpoch;cancelAnimationFrame(settingsFrame);settingsFrame=0;stopSettingsMotion();settingsClosing=true;
  if(settingsOverlay.contains(document.activeElement))document.activeElement.blur();
  agentDrawer.close(false,true);
- if(restore&&!app.hidden)navigate('agent');
+ if(restore&&!app.hidden){navigate('agent');app.inert=true;}
  function finish(){if(epoch!==settingsEpoch)return;stopSettingsMotion();settingsOverlay.hidden=true;settingsContent.replaceChildren();settingsOverlay.style.removeProperty('--settings-visible-height');settingsOverlay.style.removeProperty('--settings-visible-top');settingsOverlay.removeAttribute('aria-busy');settingsClosing=false;app.inert=app.hidden;if(restore&&!app.hidden)document.querySelector('#home-button')?.focus({preventScroll:true});}
  if(!restore||settingsOverlay.hidden||reduceSettingsMotion()){finish();return;}
  app.inert=true;settingsOverlay.setAttribute('aria-busy','true');
- // Keep the backdrop opaque during the short content exit, avoiding a modal flash.
- settingsMotion=settingsContent.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(12px)'}],{duration:145,easing:'cubic-bezier(.4,0,.8,1)',fill:'both'});
+ // Reveal the already-restored Agent with a short crossfade, never a blank background.
+ settingsMotion=settingsOverlay.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'both'});
  settingsMotion.finished.then(finish,()=>{});
 }
 function syncSettingsViewport(){if(settingsOverlay.hidden)return;const v=window.visualViewport;if(v){settingsOverlay.style.setProperty('--settings-visible-height',Math.round(v.height)+'px');settingsOverlay.style.setProperty('--settings-visible-top',Math.max(0,Math.round(v.offsetTop))+'px');}}
@@ -33,7 +33,7 @@ function openSettings(){
  render('profile',settingsContent,user,logout,navigate,null,()=>closeSettings(),threadId);
  settingsOverlay.hidden=false;settingsContent.scrollTop=0;syncSettingsViewport();settingsOverlay.focus({preventScroll:true});app.inert=true;
  if(!reduceSettingsMotion()){
-  settingsMotion=settingsContent.animate([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'translateX(0)'}],{duration:210,easing:'cubic-bezier(.22,.8,.22,1)',fill:'both'});
+  settingsMotion=settingsContent.animate([{opacity:.72,transform:'translateX(9px)'},{opacity:1,transform:'translateX(0)'}],{duration:190,easing:'cubic-bezier(.22,.8,.22,1)',fill:'both'});
   const motion=settingsMotion;motion.finished.then(()=>{if(epoch===settingsEpoch&&settingsMotion===motion)stopSettingsMotion();},()=>{});
  }
  // The cover remains opaque while the drawer closes beneath it.
