@@ -219,3 +219,9 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 }
 #app .note-body-input img.note-photo-free{position:absolute;max-width:none;max-height:none;object-fit:fill;z-index:1}
 #app .note-body-input img.note-photo-free.note-photo-selected{z-index:2}
+
+/* Keep the writing controls in the bounded keyboard shell, with a measured
+   fallback correction for delayed iOS viewport/layout updates. */
+#app.note-keyboard-visible .notes-screen.editing-note .note-format-toolbar{position:relative;z-index:5;flex-shrink:0;transform:translateY(var(--note-toolbar-shift,0px));transition:none}
+#app.note-keyboard-visible .notes-screen.editing-note .note-format-toolbar.note-format-panel{max-height:min(245px,calc(var(--note-visible-height,100dvh)*.43));overflow-y:auto}
+#app.note-keyboard-visible .notes-screen.editing-note .note-editor-actions{display:none!important}
