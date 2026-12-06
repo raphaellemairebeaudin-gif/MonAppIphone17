@@ -34,3 +34,14 @@ html.drawer-lock,body.drawer-lock{background:var(--drawer-bg)}
 #app.settings-layout:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;transform:none!important;transition:none!important;border-radius:0;box-shadow:none;overflow:hidden;z-index:2;grid-template-rows:minmax(0,1fr)}
 #app.settings-layout:not([hidden]) #page{grid-row:1;min-height:0;max-height:100%;width:100%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain}
 #app.settings-layout.keyboard-open:not([hidden]){height:calc(100dvh - var(--keyboard-inset,0px));max-height:calc(100dvh - var(--keyboard-inset,0px))}
+
+/* Settings cover sits outside the sliding app and drawer stacking contexts. */
+#settings-overlay:not([hidden]){position:fixed;inset:var(--settings-visible-top,0px) 0 auto;width:100%;height:var(--settings-visible-height,100dvh);z-index:1000;isolation:isolate;background:var(--settings-bg);color:var(--ink);overflow:hidden;outline:none;touch-action:pan-y;overscroll-behavior:none}
+#settings-overlay .settings-overlay-content{height:100%;min-height:0;width:100%;max-width:720px;margin:0 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#settings-overlay .settings-overlay-content::-webkit-scrollbar{display:none}
+#settings-overlay .settings-icon-button{background:transparent;border:1px solid var(--lg-rim);box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)}
+#settings-overlay .settings-group,#settings-overlay .settings-shell .push-settings,#settings-overlay .settings-permission{background:var(--lg-panel);border:1px solid var(--lg-rim);border-radius:var(--lg-radius);box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)!important}
+#settings-overlay .settings-tabs,#settings-overlay .settings-search{background:var(--lg-field);border:1px solid var(--lg-rim);border-radius:24px;box-shadow:inset 0 1px 1px var(--lg-light);color:var(--ink)}
+#settings-overlay .settings-tabs button[aria-pressed=true]{background:var(--lg-panel);box-shadow:inset 0 1px 1px var(--lg-light),0 1px 4px var(--lg-depth);color:var(--ink)}
+#settings-overlay .settings-search input{background:transparent;border:0;box-shadow:none}
+@media(prefers-reduced-transparency:reduce){#settings-overlay .settings-icon-button{background:var(--card)}}
