@@ -16,6 +16,7 @@ export function installViewport(app){
    const focused=document.activeElement;
    const editing=focused&&['INPUT','TEXTAREA','SELECT'].includes(focused.tagName)&&!['checkbox','radio','button'].includes(focused.type);
    if(activeNote()){
+    const portal=document.querySelector('body > .note-save-portal');
     const rect=app.getBoundingClientRect();
     const height=viewport.height;
     const visibleBottom=height+viewport.offsetTop;
@@ -24,7 +25,7 @@ export function installViewport(app){
     // Follow both resize and pan events, even during focus transfer.
     const next=shrink>90||((editing||noteKeyboard)&&shrink>3);
     if(next){
-     const available=Math.max(0,Math.round(visibleBottom-rect.top));
+     const available=Math.max(0,Math.round(height));
      if(available!==noteHeight){noteHeight=available;app.style.setProperty('--note-visible-height',available+'px');}
     }else{
      noteBaseline=Math.max(window.innerHeight,height);
@@ -32,6 +33,15 @@ export function installViewport(app){
     }
     if(next!==noteKeyboard||app.classList.contains('keyboard-open')!==next){
      noteKeyboard=next;app.classList.toggle('keyboard-open',next);
+    }
+    // Fixed anchor has no transform. Its child moves on the compositor,
+    // independently of the editor's scroll position and layout height.
+    if(portal){
+     const anchorTop=portal.getBoundingClientRect().top;
+     const y=Math.round(visibleBottom-anchorTop);
+     const value=y+'px';
+     if(portal.style.getPropertyValue('--note-save-y')!==value)portal.style.setProperty('--note-save-y',value);
+     portal.classList.toggle('note-save-keyboard',next);
     }
     return;
    }
@@ -43,7 +53,7 @@ export function installViewport(app){
   });
  }
  viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update);
- window.addEventListener('resize',update);document.addEventListener('focusin',update);document.addEventListener('focusout',update);
+ window.addEventListener('resize',update);window.addEventListener('scroll',update,{passive:true});document.addEventListener('focusin',update);document.addEventListener('focusout',update);
  new MutationObserver(update).observe(app,{attributes:true,attributeFilter:['data-screen','hidden']});
  const page=app.querySelector('#page');if(page)new MutationObserver(records=>{if(records.some(r=>r.target.classList?.contains('notes-screen')))update();}).observe(page,{subtree:true,attributes:true,attributeFilter:['class']});
  update();

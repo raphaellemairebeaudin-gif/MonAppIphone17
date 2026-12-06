@@ -33,10 +33,10 @@
  outline:none!important;overflow-y:auto;overscroll-behavior-y:contain;scroll-margin:0;overflow-anchor:none
 }
 #app .notes-screen.editing-note .note-editor-actions{position:static;display:flex;justify-content:flex-end;background:transparent;padding:8px 0}
-#app .note-editor-save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--lg-rim);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:650;font-size:14px;box-shadow:inset 0 1px 1px var(--lg-light),0 3px 12px var(--lg-depth)}
-#app .note-editor-save svg{width:21px;height:21px}
-#app .note-editor-save{pointer-events:auto}
-#app .note-editor-save:disabled{opacity:.5}
+.note-editor-save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--lg-rim);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:650;font-size:14px;box-shadow:inset 0 1px 1px var(--lg-light),0 3px 12px var(--lg-depth)}
+.note-editor-save svg{width:21px;height:21px}
+.note-editor-save{pointer-events:auto}
+.note-editor-save:disabled{opacity:.5}
 
 /* One bounded writing surface. Neither the form nor the save button changes
    position strategy when the keyboard opens. The text area alone scrolls. */
@@ -68,3 +68,26 @@
 #app .note-editor-bar{margin-bottom:8px}
 #app .notes-screen.editing-note .note-editor-actions{position:static;inset:auto;flex:none;justify-content:flex-end;padding:4px 0 0;margin:0;pointer-events:auto;transition:none}
 @media(max-height:420px){#app.keyboard-open .note-editor-bar{margin-bottom:0}}
+
+/* The save capsule lives outside #app and #page while editing.
+   Its zero-height fixed anchor is never scrolled or resized with the text. */
+body > .note-save-portal{
+ position:fixed;top:0;right:max(var(--gutter),calc((100% - 720px)/2));
+ height:0;display:flex;justify-content:flex-end;z-index:12;
+ margin:0;padding:0;pointer-events:none;overflow:visible
+}
+body > .note-save-portal .note-editor-save{
+ transform:translate3d(0,calc(var(--note-save-y,var(--shell-height,100dvh)) - 100% - 12px - env(safe-area-inset-bottom)),0);
+ pointer-events:auto;transition:none;will-change:transform;flex:none
+}
+body > .note-save-portal.note-save-keyboard .note-editor-save{
+ transform:translate3d(0,calc(var(--note-save-y,var(--shell-height,100dvh)) - 100% - 8px),0)
+}
+/* Reserve room for the floating capsule, with no dependency on scroll offset. */
+#app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ padding-bottom:calc(72px + env(safe-area-inset-bottom))
+}
+#app.shared-chrome[data-screen="notes"].keyboard-open #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ padding-bottom:64px
+}
+body:has(#app[hidden]) > .note-save-portal{display:none}
