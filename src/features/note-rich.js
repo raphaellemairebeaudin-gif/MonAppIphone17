@@ -29,7 +29,7 @@ export function cleanRich(html){
 export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
  let range=null,mode='main',busy=false,highlightColor='violet',paletteOpen=false;
  const commandButtons=[];
- let photoEpoch=0,photoPending=false,photoDialog=null;
+ let photoEpoch=0,photoPending=false,photoInput=null;
  function remember(){const s=getSelection();if(s?.rangeCount&&body.contains(s.anchorNode)&&body.contains(s.focusNode))range=s.getRangeAt(0).cloneRange();}
  function restore(){
   body.focus({preventScroll:true});const s=getSelection();if(!s)return false;
@@ -97,46 +97,36 @@ export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
   dialog.showModal();input.focus();
  }
  function cancelPhoto(){
-  photoEpoch++;photoPending=false;if(photoDialog?.open)photoDialog.close();photoDialog=null;onPhotoStatus('',false);
+  photoEpoch++;photoPending=false;photoInput?.remove();photoInput=null;onPhotoStatus('',false);
  }
  function choosePhoto(){
-  if(busy||photoPending||photoDialog?.open)return;
+  if(busy||photoPending)return;
+  // Direct synchronous user activation opens the native iOS photo chooser.
+  // No capture attribute: the OS offers camera, library and files itself.
   remember();const position=range?.cloneRange();const epoch=++photoEpoch;
-  const dialog=document.createElement('dialog');dialog.className='thread-context thread-confirm note-photo-dialog';photoDialog=dialog;
-  dialog.setAttribute('aria-label','Ajouter une photo');
-  const card=document.createElement('div');card.className='thread-confirm-content';
-  const h=document.createElement('h3');h.textContent='Ajouter une photo';card.append(h);
-  const choices=document.createElement('div');choices.className='note-photo-choices';card.append(choices);
-  for(const [camera,label,ico] of [[true,'Prendre une photo','camera'],[false,'Photothèque','photo']]){
-   const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;if(camera)input.setAttribute('capture','environment');
-   const button=document.createElement('button');button.type='button';button.append(svg(ico),document.createTextNode(label));
-   button.onclick=()=>{input.value='';input.click();};
-   input.addEventListener('change',async()=>{
-    const file=input.files?.[0];if(!file||epoch!==photoEpoch)return;
-    photoPending=true;onPhotoStatus('Préparation de la photo…',true);
-    dialog.close();
-    try{
-     const src=await compressPhoto(file);
-     if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;
-     const img=document.createElement('img');img.src=src;img.alt='Photo';img.draggable=false;
-     if(new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length+src.length+256>RICH_LIMIT)throw Error('La note a atteint sa limite de stockage. Supprime une photo ou crée une autre note.');
-     // Insert without replacing selected text or forcing the keyboard to reopen.
-     const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();
-     if(r!==position)r.selectNodeContents(body);
-     r.collapse(false);
-     const fragment=document.createDocumentFragment(),after=document.createElement('br');
-     fragment.append(document.createElement('br'),img,after);r.insertNode(fragment);r.setStartAfter(after);r.collapse(true);range=r;
-     onChange();refresh();onPhotoStatus('',false);
-    }catch(e){if(epoch===photoEpoch)onPhotoStatus(e?.message||'Impossible d’ajouter cette photo.',false);}
-    finally{if(epoch===photoEpoch)photoPending=false;}
-   });
-   choices.append(button,input);
-  }
-  const cancel=document.createElement('button');cancel.type='button';cancel.className='note-photo-cancel';cancel.textContent='Annuler';cancel.onclick=()=>dialog.close();card.append(cancel);
-  dialog.append(card);document.body.append(dialog);
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>{if(photoDialog===dialog)photoDialog=null;dialog.remove();},{once:true});
-  dialog.showModal();
+  photoInput?.remove();
+  const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;
+  photoInput=input;body.closest('form').append(input);
+  function cleanup(){input.remove();if(photoInput===input)photoInput=null;}
+  input.addEventListener('cancel',cleanup,{once:true});
+  input.addEventListener('change',async()=>{
+   const file=input.files?.[0];cleanup();if(!file||epoch!==photoEpoch)return;
+   photoPending=true;onPhotoStatus('Préparation de la photo…',true);
+   try{
+    const src=await compressPhoto(file);
+    if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;
+    const img=document.createElement('img');img.src=src;img.alt='Photo';img.draggable=false;
+    if(new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length+src.length+256>RICH_LIMIT)throw Error('La note a atteint sa limite de stockage. Supprime une photo ou crée une autre note.');
+    const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();
+    if(r!==position)r.selectNodeContents(body);
+    r.collapse(false);
+    const fragment=document.createDocumentFragment(),after=document.createElement('br');
+    fragment.append(document.createElement('br'),img,after);r.insertNode(fragment);r.setStartAfter(after);r.collapse(true);range=r;
+    onChange();refresh();onPhotoStatus('',false);
+   }catch(e){if(epoch===photoEpoch)onPhotoStatus(e?.message||'Impossible d’ajouter cette photo.',false);}
+   finally{if(epoch===photoEpoch)photoPending=false;}
+  },{once:true});
+  input.click();
  }
  function removePhoto(img){
   if(busy||photoPending)return;
