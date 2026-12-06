@@ -8,7 +8,7 @@ export function installViewport(app){
  function release(){
   if(!held)return;
   held=false;baseline=0;hadKeyboard=false;lastHeight=lastTop=-1;
-  app.classList.remove('note-typing','keyboard-open');
+  app.classList.remove('note-typing','keyboard-open','note-keyboard-visible');
   app.style.removeProperty('--note-visible-height');app.style.removeProperty('--note-visible-top');
   document.documentElement.classList.remove('note-keyboard-lock');document.body.classList.remove('note-keyboard-lock');
  }
@@ -26,7 +26,10 @@ export function installViewport(app){
    const height=Math.round(viewport.height),top=Math.max(0,Math.round(viewport.offsetTop||0));
    const shrunk=baseline-height>90||window.innerHeight-height>90;
    if(shrunk)hadKeyboard=true;
-   if((hadKeyboard&&!shrunk&&baseline-height<20)||(!editing&&!shrunk)){
+   // Software keyboard visibility is independent of editor focus.
+   const keyboardVisible=shrunk||(app.classList.contains('note-keyboard-visible')&&baseline-height>=20);
+   app.classList.toggle('note-keyboard-visible',keyboardVisible);
+   if((hadKeyboard&&!shrunk&&baseline-height<20)||(!editing&&!keyboardVisible)){
     if(editing)document.activeElement.blur();
     release();return;
    }

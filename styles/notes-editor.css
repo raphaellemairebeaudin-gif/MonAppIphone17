@@ -191,3 +191,8 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 #app .note-format-toolbar .note-color-row{justify-content:space-around}
 #app .note-format-toolbar .note-color-row .note-tool{height:32px;min-width:36px;flex-basis:36px}
 @media(max-width:350px){#app .note-tool{min-width:40px;flex-basis:40px}}
+
+/* Swap the footer controls only while the software keyboard is visible. */
+#app .notes-screen.editing-note .note-format-toolbar{display:none}
+#app.note-keyboard-visible .notes-screen.editing-note .note-format-toolbar{display:flex}
+#app.note-keyboard-visible .notes-screen.editing-note .note-editor-actions{display:none}
