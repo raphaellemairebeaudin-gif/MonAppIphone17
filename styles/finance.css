@@ -1,0 +1,35 @@
+/* Finance uses the existing Mon espace palette and Liquid Glass material. */
+.finance-screen{display:flex;flex-direction:column;gap:14px;min-width:0;padding-bottom:8px}
+.finance-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 0}
+.finance-heading h2{font-size:19px;letter-spacing:-.035em;margin:0;font-weight:650}
+.finance-glass{background:var(--lg-panel,var(--card));border:1px solid var(--lg-rim,var(--line));border-radius:var(--lg-radius,24px);box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth);padding:18px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.finance-glass p{font-size:14px;margin:0;color:var(--muted)}
+.finance-glass small,.finance-metric small,.finance-transaction small{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+.finance-big{font-size:36px;letter-spacing:-.055em;line-height:1.2;font-variant-numeric:tabular-nums}
+.finance-balance{font-size:29px;letter-spacing:-.045em;line-height:1.25;font-variant-numeric:tabular-nums}
+.finance-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.finance-metric strong{display:block;margin-top:4px;font-size:clamp(15px,4.4vw,22px);font-weight:650;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.finance-overview .finance-metric strong{font-size:clamp(19px,5vw,29px)}
+.finance-accounts{display:grid;gap:10px}
+.finance-account-top{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:6px}
+.finance-account-top>div{min-width:0;overflow-wrap:anywhere}
+.finance-account-top strong{font-size:16px}
+.finance-symbol{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--lg-field,var(--soft));border:1px solid var(--lg-rim,var(--line))}
+.finance-symbol svg,.finance-icon svg{width:21px;height:21px}
+.finance-icon{border:1px solid var(--lg-rim,var(--line));border-radius:50%;background:transparent;display:grid;place-items:center;width:40px;height:40px;color:var(--ink)}
+.finance-link{align-self:flex-start;border:0;background:transparent;padding:8px 0;min-height:36px;font-size:13px;font-weight:600;color:var(--ink);text-align:left}
+.finance-link:active,.finance-icon:active{opacity:.65}
+.finance-status{margin:0;font-size:12px;color:var(--muted)}
+.finance-status:empty{display:none}
+.finance-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.finance-filters select,.finance-filters input{width:100%;min-width:0;min-height:42px;font:inherit;font-size:16px;padding:9px 12px;border-radius:18px;color:var(--ink);background:var(--lg-field,var(--soft));border:1px solid var(--lg-rim,var(--line))}
+.finance-filters input{grid-column:1/-1}
+.finance-history-card{padding:2px 16px;gap:0}
+.finance-transaction{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
+.finance-transaction:last-child{border-bottom:0}
+.finance-transaction-copy{min-width:0;flex:1;overflow-wrap:anywhere}
+.finance-transaction-copy strong{font-size:14px;font-weight:600}
+.finance-amount{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.finance-amount.positive{color:var(--ink)}
+.finance-connection-list{display:grid;gap:4px}
+.finance-extras{display:flex;flex-wrap:wrap;gap:12px}
