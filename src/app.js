@@ -20,7 +20,7 @@ function navigate(page,initialMessage=null){agentDrawer.close(false);closeAction
  entry.host.hidden=false;entry.host.inert=false;root.scrollTop=entry.scroll;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&page!=='agent')entry.host.animate?.([{opacity:.82,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
 }
-function openSession(){login.hidden=true;launch.hidden=true;app.inert=false;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);}
+function openSession(){login.hidden=true;launch.hidden=true;app.inert=false;app.hidden=false;const requested=new URLSearchParams(location.search).get('page');navigate(['tasks','goals','life'].includes(requested)?requested:'agent');if(requested)history.replaceState(null,'',location.pathname+location.hash);clearInterval(expiryTimer);expiryTimer=setInterval(checkSession,30000);scheduleReminders('open');}
 async function checkSession(){if(checking||app.hidden)return;checking=true;const epoch=authEpoch;try{const user=await renewSession();if(epoch===authEpoch&&!user)showLogin();}catch{/* retry on network recovery */}finally{checking=false;}}
 async function startup(){
  if(starting)return;starting=true;const epoch=++authEpoch;
@@ -41,25 +41,45 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('keyboard-navigation');},true);
 document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('keyboard-navigation'),{capture:true,passive:true});
 
- // Launch only after a successful task write, on an authenticated iOS device.
+ // Apple Reminders: foreground launch, successful task writes, and safe return handling.
  import {data as syncData} from './core/data.js?v=9.51';
  import {sessionIdentity as syncIdentity} from './core/auth.js';
- let remindersTimer,remindersRunning=false,remindersDirty=false;
- async function syncRemindersAfterWrite(){
-  if(remindersRunning||document.hidden||!remindersDirty)return;
-  remindersRunning=true;const identity=syncIdentity();
+ let remindersTimer,remindersRunning=false,remindersDirty=false,remindersOpen=false,remindersOwner='',remindersLaunchAt=0;
+ const isRemindersDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const launchStampKey=uid=>'mon-espace.reminders-launch:'+uid;
+ function lastRemindersLaunch(uid){try{return Math.max(remindersLaunchAt,Number(sessionStorage.getItem(launchStampKey(uid)))||0);}catch{return remindersLaunchAt;}}
+ async function syncReminders(){
+  if(remindersRunning||document.hidden||app.hidden||(!remindersDirty&&!remindersOpen))return;
+  remindersRunning=true;const identity=syncIdentity(),dirty=remindersDirty,opening=remindersOpen;
+  remindersDirty=remindersOpen=false;let failed=false;
   try{
-   if(!identity){remindersDirty=false;return;}
+   if(!identity||identity.uid!==remindersOwner)return;
+   if(!dirty&&opening&&Date.now()-lastRemindersLaunch(identity.uid)<120000)return;
    const rows=await syncData('reminders_bridge_keys','?select=last_synced_at&limit=1');
    const now=syncIdentity();
-   if(!now||now.uid!==identity.uid||now.generation!==identity.generation){remindersDirty=false;return;}
-   if(!rows?.[0]?.last_synced_at){remindersDirty=false;return;}
-   if(document.hidden)return;
-   remindersDirty=false;
+   if(!now||now.uid!==identity.uid||now.generation!==identity.generation)return;
+   if(!rows?.[0]?.last_synced_at)return;
+   if(document.hidden){remindersDirty=remindersDirty||dirty;return;}
+   remindersLaunchAt=Date.now();
+   try{sessionStorage.setItem(launchStampKey(identity.uid),String(remindersLaunchAt));}catch{}
    location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Mon espace');
-  }catch{}finally{remindersRunning=false;}
+  }catch{failed=true;if(syncIdentity()?.uid===identity?.uid)remindersDirty=remindersDirty||dirty;}
+  finally{remindersRunning=false;if(!failed&&remindersDirty&&!document.hidden&&navigator.onLine)scheduleReminders('write');}
  }
- function scheduleReminders(){if(!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))return;remindersDirty=true;clearTimeout(remindersTimer);remindersTimer=setTimeout(syncRemindersAfterWrite,850);}
- window.addEventListener('mon-espace:tasks-changed',scheduleReminders);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remindersDirty)scheduleReminders();});
- window.addEventListener('online',()=>{if(remindersDirty)scheduleReminders();});
+ function scheduleReminders(reason='write'){
+  if(!isRemindersDevice()||app.hidden)return;
+  const uid=syncIdentity()?.uid;if(!uid)return;
+  if(remindersOwner!==uid){remindersOwner=uid;remindersDirty=remindersOpen=false;remindersLaunchAt=0;}
+  if(reason==='write')remindersDirty=true;
+  else if(Date.now()-lastRemindersLaunch(uid)>=120000)remindersOpen=true;
+  if(!remindersDirty&&!remindersOpen)return;
+  clearTimeout(remindersTimer);remindersTimer=setTimeout(syncReminders,850);
+ }
+ window.addEventListener('mon-espace:tasks-changed',()=>scheduleReminders('write'));
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){clearTimeout(remindersTimer);return;}
+  if(!app.hidden){if(currentPage==='tasks')mounted.get('tasks')?.controller?.resume?.();scheduleReminders('open');}
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted)scheduleReminders('open');});
+ window.addEventListener('online',()=>{if(remindersDirty||remindersOpen)scheduleReminders('open');});
+ // iOS suspends standalone web apps on exit; do not attempt external navigation in pagehide.
