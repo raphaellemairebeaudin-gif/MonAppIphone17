@@ -18,4 +18,38 @@ function open(row=null){if(busy)return;selected=row?.id||null;title.value=row?.t
 function close(){form.hidden=true;box.classList.remove('editing-note');browse.hidden=false;selected=null;dirty=false;}
 form.addEventListener('input',()=>dirty=true);search.addEventListener('input',showList);add.onclick=()=>open();cancel.onclick=()=>{if(!busy&&(!dirty||confirm('Fermer sans enregistrer ?')))close();};
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!title.value.trim())return;busy=true;save.disabled=true;const payload={title:title.value.trim(),body:body.value};title.disabled=body.disabled=true;try{const result=await data('personal_notes',selected?idQuery(selected):'',selected?'PATCH':'POST',payload);if(!result?.length)throw Error();close();await load();status.textContent='Note enregistrée.';}catch{status.textContent='Note non enregistrée.';}finally{busy=false;save.disabled=false;title.disabled=body.disabled=false;}});
-del.onclick=async()=>{if(busy||!selected||!confirm('Supprimer cette note ?'))return;busy=true;del.disabled=true;try{await data('personal_notes',idQuery(selected),'DELETE');close();await load();}catch{status.textContent='Suppression impossible.';}finally{busy=false;del.disabled=false;}};load();return {resume(){if(!busy&&form.hidden&&Date.now()-lastLoad>15000)load();}};}
+// Reuse the exact discussion-confirmation classes and top-layer dialog.
+let deleteDialog=null;
+del.onclick=()=>{
+ if(busy||!selected||deleteDialog?.open)return;
+ const id=selected,note=rows.find(r=>r.id===id);
+ document.activeElement?.blur();
+ const dialog=node('dialog','','thread-context thread-confirm');
+ const card=node('div','','thread-confirm-content');
+ const heading=node('h3','Supprimer la note ?');
+ const description=node('p','La note « '+(note?.title||'Sans titre')+' » sera supprimée définitivement.','thread-confirm-description');
+ const feedback=node('p','','thread-confirm-status');feedback.setAttribute('role','status');
+ const buttons=node('div','','thread-confirm-actions');
+ const back=button('Annuler','thread-confirm-cancel'),remove=button('Supprimer','thread-delete');
+ buttons.append(back,remove);card.append(heading,description,feedback,buttons);dialog.append(card);
+ dialog.setAttribute('aria-label','Supprimer la note');
+ deleteDialog=dialog;document.body.append(dialog);
+ back.onclick=()=>{if(!busy)dialog.close();};
+ dialog.addEventListener('click',e=>{if(e.target===dialog&&!busy)dialog.close();});
+ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ dialog.addEventListener('close',()=>{if(deleteDialog===dialog)deleteDialog=null;dialog.remove();if(del.isConnected&&!del.closest('[hidden]'))del.focus({preventScroll:true});},{once:true});
+ remove.onclick=async()=>{
+  if(busy||selected!==id||!box.isConnected||!dialog.open)return;
+  busy=true;del.disabled=back.disabled=remove.disabled=true;save.disabled=true;remove.textContent='Suppression…';dialog.setAttribute('aria-busy','true');feedback.textContent='';
+  try{
+   await data('personal_notes',idQuery(id),'DELETE');
+   const remaining=await data('personal_notes',idQuery(id)+'&select=id&limit=1');
+   if(!Array.isArray(remaining)||remaining.length)throw Error('Suppression non confirmée');
+   if(dialog.open)dialog.close();
+   if(box.isConnected&&selected===id){close();await load();}
+  }catch{if(dialog.open)feedback.textContent='La suppression n’a pas été confirmée. Tu peux réessayer.';}
+  finally{busy=false;del.disabled=back.disabled=remove.disabled=save.disabled=false;remove.textContent='Supprimer';dialog.removeAttribute('aria-busy');}
+ };
+ dialog.showModal();back.focus({preventScroll:true});
+};
+load();return {suspend(){if(deleteDialog?.open&&!busy)deleteDialog.close();},resume(){if(!busy&&form.hidden&&Date.now()-lastLoad>15000)load();}};}
