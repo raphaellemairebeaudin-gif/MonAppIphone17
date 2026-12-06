@@ -5,9 +5,26 @@ import {node,button} from '../core/dom.js';
 const endpoint=SUPABASE_URL+'/functions/v1/reminders-bridge';
 const hex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
 export function renderReminders(root){
+ const identity=sessionIdentity()?.uid||'';
+ const consentKey='mon-espace.reminders-install-consent:'+identity;
+ const intro=node('div','','settings-group'),install=button('Connecter','settings-row'),installation=node('p','','settings-info');
+ intro.append(node('strong','Rappels Apple'),installation,install);root.append(intro);
+ let consent=false;try{consent=localStorage.getItem(consentKey)==='yes';}catch{}
+ function drawInstall(){install.textContent=consent?'Configuration du raccourci':'Connecter';installation.textContent=consent?'Installation autorisée sur cet appareil. Le raccourci complet préconfiguré n’est pas encore disponible.':'Associe Rappels pour afficher tes tâches sur le widget iPhone.';}
+ function promptInstall(){
+  if(consent){installation.textContent='Installation autorisée. Le raccourci préconfiguré doit encore être finalisé et signé par Apple. La connexion manuelle existante reste accessible.';return;}
+  const d=node('dialog','','thread-context thread-confirm'),card=node('div','','thread-confirm-content'),actions=node('div','','thread-confirm-actions');
+  const later=button('Pas maintenant','thread-confirm-cancel'),yes=button('Installer','choice');
+  card.append(node('h3','Installer le raccourci ?'),node('p','Autoriser une fois l’installation du raccourci Mon espace pour synchroniser tes tâches avec Rappels Apple. Apple demandera aussi son autorisation.','thread-confirm-description'),actions);actions.append(later,yes);d.append(card);document.body.append(d);
+  later.onclick=()=>d.close();yes.onclick=()=>{consent=true;try{localStorage.setItem(consentKey,'yes');}catch{}d.close();drawInstall();};
+  d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ }
+ install.onclick=promptInstall;drawInstall();
+
+ const legacy=node('details'),summary=node('summary','Configuration manuelle existante');legacy.append(summary);root.append(legacy);
  const g=node('div','','settings-group'),state=node('p','Vérification…','settings-info'),create=button('Générer une clé privée','settings-row'),revoke=button('Déconnecter Rappels','settings-row'),copyUrl=button('Copier l’adresse de synchronisation','settings-row'),copyKey=button('Copier la clé privée','settings-row'),secret=node('input'),info=node('p','La clé donne accès uniquement aux tâches et permet de les marquer terminées. Ne la partage pas.','settings-info');
- secret.type='password';secret.readOnly=true;secret.hidden=true;copyKey.hidden=true;create.disabled=revoke.disabled=true;g.append(state,create,secret,copyKey,copyUrl,revoke,info);root.append(g);
- const guide=node('div','','settings-group');guide.append(node('strong','Configuration iPhone'),node('p','Crée une liste « Mon espace » dans Rappels. Dans Raccourcis, utilise Obtenir le contenu de l’URL (GET), avec l’en-tête X-Reminders-Key et la clé privée. La réponse contient la liste tasks, avec id, title, date, time, priority, completed, skipped et marker. Recherche les rappels par leur marqueur dans les notes pour éviter les doublons.','settings-info'),node('p','Le raccourci doit être installé et testé sur ton iPhone. Une automatisation horaire peut ensuite le lancer. Rien ne se synchronise tant que le raccourci n’est pas configuré.','settings-info'));root.append(guide);
+ secret.type='password';secret.readOnly=true;secret.hidden=true;copyKey.hidden=true;create.disabled=revoke.disabled=true;g.append(state,create,secret,copyKey,copyUrl,revoke,info);legacy.append(g);
+ const guide=node('div','','settings-group');guide.append(node('strong','Configuration iPhone'),node('p','Crée une liste « Mon espace » dans Rappels. Dans Raccourcis, utilise Obtenir le contenu de l’URL (GET), avec l’en-tête X-Reminders-Key et la clé privée. La réponse contient la liste tasks, avec id, title, date, time, priority, completed, skipped et marker. Recherche les rappels par leur marqueur dans les notes pour éviter les doublons.','settings-info'),node('p','Le raccourci doit être installé et testé sur ton iPhone. Une automatisation horaire peut ensuite le lancer. Rien ne se synchronise tant que le raccourci n’est pas configuré.','settings-info'));legacy.append(guide);
  let key='',busy=false;
  function show(connected){state.textContent=connected?'Clé active — raccourci iPhone à configurer ou déjà configuré.':'Non connecté';create.textContent=connected?'Remplacer la clé privée':'Générer une clé privée';create.disabled=busy;revoke.disabled=busy||!connected;}
  async function refresh(){try{const rows=await data('reminders_bridge_keys','?select=created_at&limit=1');show(rows.length>0);}catch{state.textContent='Connexion indisponible.';create.disabled=true;revoke.disabled=true;}}
