@@ -1,4 +1,4 @@
-import {data} from '../core/data.js';
+import {data} from '../core/data.js?v=9.51';
 export async function materialize(start,end){await data('rpc/materialize_task_series','','POST',{p_start:start,p_end:end});}
 export async function createTask(payload){
  const {recurrence,...task}=payload;
