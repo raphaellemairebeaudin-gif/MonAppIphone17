@@ -2,7 +2,7 @@ import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=
 import {setMascotMood} from './core/mascot.js?v=6.14';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
-import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {render} from './views.js?v=9.50';
+import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {render} from './views.js?v=9.51';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','life','tasks','notes','goals','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent',returnPage='agent';const mounted=new Map();let mountedUser=null,threadId=null,threadTitle='Mon espace';
 function showLogin(){setMascotMood('neutral');launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','shared-chrome','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
@@ -40,3 +40,26 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 // Distinguish touch focus from keyboard navigation, including iPad/iPhone keyboards.
 document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('keyboard-navigation');},true);
 document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('keyboard-navigation'),{capture:true,passive:true});
+
+ // Launch only after a successful task write, on an authenticated iOS device.
+ import {data as syncData} from './core/data.js?v=9.51';
+ import {sessionIdentity as syncIdentity} from './core/auth.js';
+ let remindersTimer,remindersRunning=false,remindersDirty=false;
+ async function syncRemindersAfterWrite(){
+  if(remindersRunning||document.hidden||!remindersDirty)return;
+  remindersRunning=true;const identity=syncIdentity();
+  try{
+   if(!identity){remindersDirty=false;return;}
+   const rows=await syncData('reminders_bridge_keys','?select=last_synced_at&limit=1');
+   const now=syncIdentity();
+   if(!now||now.uid!==identity.uid||now.generation!==identity.generation){remindersDirty=false;return;}
+   if(!rows?.[0]?.last_synced_at){remindersDirty=false;return;}
+   if(document.hidden)return;
+   remindersDirty=false;
+   location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Mon espace');
+  }catch{}finally{remindersRunning=false;}
+ }
+ function scheduleReminders(){if(!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))return;remindersDirty=true;clearTimeout(remindersTimer);remindersTimer=setTimeout(syncRemindersAfterWrite,850);}
+ window.addEventListener('mon-espace:tasks-changed',scheduleReminders);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remindersDirty)scheduleReminders();});
+ window.addEventListener('online',()=>{if(remindersDirty)scheduleReminders();});
