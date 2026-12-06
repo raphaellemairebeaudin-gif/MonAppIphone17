@@ -16,8 +16,6 @@
 #app .note-editor-control{width:46px;height:46px;min-height:46px;border:1px solid var(--lg-rim);border-radius:50%;display:grid;place-items:center;padding:10px;color:var(--ink);background:transparent;box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)}
 #app .note-editor-control svg{width:24px;height:24px}
 #app .note-editor-delete{color:var(--lg-danger)}
-#app .note-editor-meta{font-size:12px;color:var(--muted);margin:0;text-transform:capitalize}
-#app .note-editor-meta:empty{display:none}
 /* Override generic organizer inputs, including WebKit's native field appearance. */
 #app .notes-screen.editing-note form>input:not([type=checkbox]):not([type=radio]){
  -webkit-appearance:none;appearance:none;width:100%;min-width:0;box-sizing:border-box;
@@ -28,11 +26,45 @@
 #app .notes-screen.editing-note form>input::placeholder{text-align:center;color:var(--muted);opacity:.65}
 #app .notes-screen.editing-note form>input:focus-visible{outline:1px dashed var(--lg-rim);outline-offset:4px}
 @media(pointer:coarse){#app .notes-screen.editing-note form>input:focus-visible{outline:none}}
-#app .notes-screen.editing-note form>textarea{font-size:17px;line-height:1.65;min-height:50dvh;min-height: max(220px,calc(var(--shell-height,100dvh) - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));resize:vertical;padding:4px 0;background:transparent;border:0;box-shadow:none}
+#app .notes-screen.editing-note form>textarea{
+ -webkit-appearance:none;appearance:none;display:block;flex:1 1 0;width:100%;min-width:0;min-height:0;height:0;max-height:none;
+ font-size:17px;line-height:1.65;resize:none;padding:4px 0;margin:0;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ outline:none!important;overflow-y:auto;overscroll-behavior-y:contain;scroll-margin:0
+}
 #app .notes-screen.editing-note .note-editor-actions{position:static;display:flex;justify-content:flex-end;background:transparent;padding:8px 0}
 #app .note-editor-save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--lg-rim);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:650;font-size:14px;box-shadow:inset 0 1px 1px var(--lg-light),0 3px 12px var(--lg-depth)}
 #app .note-editor-save svg{width:21px;height:21px}
-#app:not(.keyboard-open) .notes-screen.editing-note .note-editor-actions{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:max(var(--gutter),calc((100% - 720px)/2));z-index:2;padding:0;pointer-events:none}
 #app .note-editor-save{pointer-events:auto}
-#app.keyboard-open .notes-screen.editing-note form>textarea{min-height:180px}
 #app .note-editor-save:disabled{opacity:.5}
+
+/* One bounded writing surface. Neither the form nor the save button changes
+   position strategy when the keyboard opens. The text area alone scrolls. */
+#app.shared-chrome[data-screen="notes"]:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ grid-template-rows:minmax(0,1fr);overflow:hidden
+}
+#app.shared-chrome[data-screen="notes"]:has(.page-host[data-view="notes"]:not([hidden]) .editing-note):not(.keyboard-open){
+ position:relative;inset:auto;height:var(--shell-height,100dvh);max-height:none
+}
+#app.shared-chrome[data-screen="notes"].keyboard-open:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ position:fixed;inset:var(--note-visible-top,0px) 0 auto;
+ height:var(--note-visible-height,100dvh);max-height:var(--note-visible-height,100dvh);width:100%;min-height:0;
+ transition:none
+}
+#app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ position:relative;grid-row:1;grid-column:1;align-self:stretch;height:100%;max-height:none;min-height:0;
+ overflow:hidden;overscroll-behavior:none;box-sizing:border-box;
+ padding:calc(env(safe-area-inset-top) + 10px) var(--gutter) calc(12px + env(safe-area-inset-bottom))
+}
+#app.shared-chrome[data-screen="notes"].keyboard-open #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ padding:calc(env(safe-area-inset-top) + 10px) var(--gutter) 8px
+}
+#app [data-view="notes"]:not([hidden]):has(.editing-note),#app .notes-screen.editing-note{
+ height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden
+}
+#app .notes-screen.editing-note form{flex:1 1 0;min-height:0;height:100%;overflow:hidden;gap:10px}
+#app .note-editor-bar,#app .notes-screen.editing-note form>input,#app .notes-screen.editing-note .note-editor-actions{flex:none}
+#app .notes-screen.editing-note form>input{scroll-margin:0}
+#app .note-editor-bar{margin-bottom:8px}
+#app .notes-screen.editing-note .note-editor-actions{position:static;inset:auto;flex:none;justify-content:flex-end;padding:4px 0 0;margin:0;pointer-events:auto}
+@media(max-height:420px){#app.keyboard-open .note-editor-bar{margin-bottom:0}}
