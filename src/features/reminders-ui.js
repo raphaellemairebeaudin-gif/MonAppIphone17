@@ -10,7 +10,7 @@ export function renderReminders(root){
  const intro=node('div','','settings-group'),install=button('Connecter','settings-row'),installation=node('p','','settings-info');
  intro.append(node('strong','Rappels Apple'),installation,install);root.append(intro);
  let consent=false;try{consent=localStorage.getItem(consentKey)==='yes';}catch{}
- function drawInstall(){install.textContent=consent?'Configuration du raccourci':'Connecter';installation.textContent=consent?'Installation autorisée sur cet appareil. Le raccourci complet préconfiguré n’est pas encore disponible.':'Associe Rappels pour afficher tes tâches sur le widget iPhone.';}
+ function drawInstall(){install.textContent=consent?'Configuration du raccourci':'Connecter';installation.textContent=consent?'Installation autorisée sur cet appareil. Le raccourci complet préconfiguré n’est pas encore disponible.':'Associe Rappels une seule fois. La synchronisation reste autorisée jusqu’à ta déconnexion.';}
  function promptInstall(){
   if(consent){installation.textContent='Installation autorisée. Le raccourci préconfiguré doit encore être finalisé et signé par Apple. La connexion manuelle existante reste accessible.';return;}
   const d=node('dialog','','thread-context thread-confirm'),card=node('div','','thread-confirm-content'),actions=node('div','','thread-confirm-actions');
@@ -30,7 +30,7 @@ export function renderReminders(root){
    const code=hex(crypto.getRandomValues(new Uint8Array(32)));
    const hash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))));
    if(await data('rpc/reminders_pair_begin','','POST',{p_hash:hash})!==true)throw Error();
-   pairStatus.textContent='Ouverture du raccourci Mon espace. Le jumelage expire après 5 minutes.';
+   pairStatus.textContent='Ouverture du raccourci Mon espace. Seul le code initial est valable 5 minutes. La connexion reste active jusqu’à sa révocation.';
    location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Mon espace')+'&input=text&text='+encodeURIComponent(code);
   }catch{pairStatus.textContent='Jumelage indisponible. Réessaie.';}finally{pair.disabled=false;}
  };
