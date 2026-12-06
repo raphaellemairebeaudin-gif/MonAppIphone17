@@ -1,10 +1,10 @@
 // Notes use the same document lock and visual viewport shell as Agent.
-// Only the textarea scrolls. Save is an ordinary flex footer inside that shell.
+// Only the writing surface scrolls. Save is an ordinary flex footer inside that shell.
 export function installViewport(app){
  const viewport=window.visualViewport;if(!viewport)return;
  let frame=0,held=false,baseline=0,hadKeyboard=false,lastHeight=-1,lastTop=-1;
  const activeNote=()=>!app.hidden&&app.dataset.screen==='notes'&&app.querySelector('.page-host[data-view="notes"]:not([hidden]) .editing-note');
- const focusedNote=()=>document.activeElement?.matches('.notes-screen.editing-note form>input,.notes-screen.editing-note form>textarea');
+ const focusedNote=()=>document.activeElement?.matches('.notes-screen.editing-note .note-title-input,.notes-screen.editing-note .note-body-input');
  function release(){
   if(!held)return;
   held=false;baseline=0;hadKeyboard=false;lastHeight=lastTop=-1;
