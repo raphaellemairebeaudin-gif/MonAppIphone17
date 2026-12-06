@@ -1,6 +1,6 @@
 import {compressPhoto,safePhoto} from './note-photo.js?v=9.37';
 import {renderAssistant} from './message-format.js?v=9.6';
-import {converse,perform,readForUser,errorText,enabled as v9Enabled} from './agent-v9.js?v=9.46';
+import {converse,perform,readForUser,errorText,enabled as v9Enabled} from './agent-v9.js?v=9.51';
 import {everydayReply} from './everyday.js?v=8.3';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
 import {analysisPlan} from './reasoning.js';
