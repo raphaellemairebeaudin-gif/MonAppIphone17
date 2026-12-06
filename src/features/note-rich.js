@@ -1,5 +1,6 @@
+import {safePhoto,compressPhoto,RICH_LIMIT} from './note-photo.js?v=9.37';
 // Rich notes are always reconstructed from an allowlist, never trusted HTML.
-const tags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','DEL','MARK','SPAN','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','A','HR','TABLE','TBODY','THEAD','TR','TD','TH']);
+const tags=new Set(['IMG','P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','DEL','MARK','SPAN','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','A','HR','TABLE','TBODY','THEAD','TR','TD','TH']);
 const palette={blue:'#a4d5f5',mint:'#9ee5cc',orange:'#ffd09a',pink:'#f6afd1',violet:'#d9b8f7'};
 const colorName=value=>Object.keys(palette).find(k=>{const h=palette[k];const rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');return String(value).toLowerCase().replace(/\s/g,'')===h||String(value).replace(/\s/g,'')==='rgb('+rgb+')';});
 const classes=new Set(['note-highlight','note-align-left','note-align-center','note-align-right','note-checklist','note-checked','note-dash-list','note-mono',...Object.keys(palette).map(k=>'note-highlight-'+k)]);
@@ -12,6 +13,7 @@ export function cleanRich(html){
   if(n.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH','FORM','TEMPLATE'].includes(n.tagName))return;
   if(!tags.has(n.tagName)){for(const child of n.childNodes)copy(child,parent);return;}
   const e=document.createElement(n.tagName.toLowerCase());
+  if(n.tagName==='IMG'){const src=safePhoto(n.getAttribute('src'));if(!src)return;e.src=src;e.alt='Photo';e.draggable=false;parent.append(e);return;}
   for(const c of n.classList)if(classes.has(c))e.classList.add(c);
   if(n.tagName==='A'){const url=safeLink(n.getAttribute('href'));if(url){e.setAttribute('href',url);e.target='_blank';e.rel='noopener noreferrer';}}
   if(n.tagName==='LI'&&n.getAttribute('data-checked')==='true')e.setAttribute('data-checked','true');
@@ -24,9 +26,10 @@ export function cleanRich(html){
  }
  for(const n of template.content.childNodes)copy(n,out);return out;
 }
-export function attachRichEditor(body,toolbar,onChange){
+export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
  let range=null,mode='main',busy=false,highlightColor='violet',paletteOpen=false;
  const commandButtons=[];
+ let photoEpoch=0,photoPending=false,photoDialog=null;
  function remember(){const s=getSelection();if(s?.rangeCount&&body.contains(s.anchorNode)&&body.contains(s.focusNode))range=s.getRangeAt(0).cloneRange();}
  function restore(){
   body.focus({preventScroll:true});const s=getSelection();if(!s)return false;
@@ -48,7 +51,7 @@ export function attachRichEditor(body,toolbar,onChange){
  outdent:'M3 4h18M3 20h18M11 9h10M11 15h10M8 8l-5 4 5 4z',
  left:'M3 5h18M3 10h12M3 15h18M3 20h12',center:'M3 5h18M6 10h12M3 15h18M6 20h12',right:'M3 5h18M9 10h12M3 15h18M9 20h12',
  separator:'M3 12h18',quote:'M4 5v14M9 6h12M9 12h12M9 18h12',row:'M3 3h18v12H3zM3 9h18M12 3v12M12 17v6M9 20h6',
- more:'M4 12h.1M12 12h.1M20 12h.1'
+ photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9h.1',camera:'M3 7h4l2-3h6l2 3h4v13H3zM12 10a4 4 0 1 0 0 8 4 4 0 1 0 0-8',more:'M4 12h.1M12 12h.1M20 12h.1'
  };
  let group=toolbar;
  function svg(name){const ns='http://www.w3.org/2000/svg',v=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');v.setAttribute('fill','none');v.setAttribute('stroke','currentColor');v.setAttribute('stroke-width',name==='more'?'3':'1.8');v.setAttribute('stroke-linecap','round');v.setAttribute('stroke-linejoin','round');p.setAttribute('d',icons[name]);v.append(p);return v;}
@@ -92,6 +95,58 @@ export function attachRichEditor(body,toolbar,onChange){
   cancel.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   ok.onclick=()=>{const url=safeLink(input.value.trim());if(!url){msg.textContent='Entre une adresse HTTP ou HTTPS valide.';return;}dialog.close();range=old;if(!restore())return;const a=document.createElement('a');a.href=url;a.textContent=getSelection()?.toString()||url;insert(a.outerHTML);};
   dialog.showModal();input.focus();
+ }
+ function cancelPhoto(){
+  photoEpoch++;photoPending=false;if(photoDialog?.open)photoDialog.close();photoDialog=null;onPhotoStatus('',false);
+ }
+ function choosePhoto(){
+  if(busy||photoPending||photoDialog?.open)return;
+  remember();const position=range?.cloneRange();const epoch=++photoEpoch;
+  const dialog=document.createElement('dialog');dialog.className='thread-context thread-confirm note-photo-dialog';photoDialog=dialog;
+  dialog.setAttribute('aria-label','Ajouter une photo');
+  const card=document.createElement('div');card.className='thread-confirm-content';
+  const h=document.createElement('h3');h.textContent='Ajouter une photo';card.append(h);
+  const choices=document.createElement('div');choices.className='note-photo-choices';card.append(choices);
+  for(const [camera,label,ico] of [[true,'Prendre une photo','camera'],[false,'Photothèque','photo']]){
+   const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;if(camera)input.setAttribute('capture','environment');
+   const button=document.createElement('button');button.type='button';button.append(svg(ico),document.createTextNode(label));
+   button.onclick=()=>{input.value='';input.click();};
+   input.addEventListener('change',async()=>{
+    const file=input.files?.[0];if(!file||epoch!==photoEpoch)return;
+    photoPending=true;onPhotoStatus('Préparation de la photo…',true);
+    dialog.close();
+    try{
+     const src=await compressPhoto(file);
+     if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;
+     const img=document.createElement('img');img.src=src;img.alt='Photo';img.draggable=false;
+     if(new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length+src.length+256>RICH_LIMIT)throw Error('La note a atteint sa limite de stockage. Supprime une photo ou crée une autre note.');
+     // Insert without replacing selected text or forcing the keyboard to reopen.
+     const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();
+     if(r!==position)r.selectNodeContents(body);
+     r.collapse(false);
+     const fragment=document.createDocumentFragment(),after=document.createElement('br');
+     fragment.append(document.createElement('br'),img,after);r.insertNode(fragment);r.setStartAfter(after);r.collapse(true);range=r;
+     onChange();refresh();onPhotoStatus('',false);
+    }catch(e){if(epoch===photoEpoch)onPhotoStatus(e?.message||'Impossible d’ajouter cette photo.',false);}
+    finally{if(epoch===photoEpoch)photoPending=false;}
+   });
+   choices.append(button,input);
+  }
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='note-photo-cancel';cancel.textContent='Annuler';cancel.onclick=()=>dialog.close();card.append(cancel);
+  dialog.append(card);document.body.append(dialog);
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('close',()=>{if(photoDialog===dialog)photoDialog=null;dialog.remove();},{once:true});
+  dialog.showModal();
+ }
+ function removePhoto(img){
+  if(busy||photoPending)return;
+  const dialog=document.createElement('dialog');dialog.className='thread-context thread-confirm';
+  const card=document.createElement('div');card.className='thread-confirm-content';
+  const h=document.createElement('h3');h.textContent='Supprimer cette photo ?';
+  const actions=document.createElement('div');actions.className='thread-confirm-actions';
+  const back=document.createElement('button'),remove=document.createElement('button');back.type=remove.type='button';back.textContent='Annuler';remove.textContent='Supprimer';remove.className='thread-delete';
+  back.onclick=()=>dialog.close();remove.onclick=()=>{if(body.contains(img)){img.remove();range=null;onChange();refresh();}dialog.close();};
+  actions.append(back,remove);card.append(h,actions);dialog.append(card);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
  }
  function align(side){
   if(!restore())return;let e=getSelection().anchorNode;if(e?.nodeType===3)e=e.parentElement;
@@ -138,6 +193,7 @@ export function attachRichEditor(body,toolbar,onChange){
    add('Aa','Format',()=>switchMode('format')).classList.add('note-aa');
    add('check','Liste de vérification',checklist);
    add('table','Insérer un tableau',table);
+   add('photo','Ajouter une photo',choosePhoto);
    add('link','Ajouter un lien',link);
    add('undo','Annuler',()=>run('undo'));add('redo','Rétablir',()=>run('redo'));
    inlineTools();lists();
@@ -160,8 +216,8 @@ export function attachRichEditor(body,toolbar,onChange){
  body.addEventListener('input',changed);
  body.addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData?.getData('text/plain')||'';run('insertText',text);});
  body.addEventListener('drop',e=>e.preventDefault());
- body.addEventListener('click',e=>{const a=e.target.closest('a');if(a)e.preventDefault();const li=e.target.closest('ul.note-checklist>li');if(li&&e.clientX<li.getBoundingClientRect().left+24){li.toggleAttribute('data-checked',!li.hasAttribute('data-checked'));if(li.hasAttribute('data-checked'))li.setAttribute('data-checked','true');changed();}});
+ body.addEventListener('click',e=>{if(e.target.tagName==='IMG'){e.preventDefault();removePhoto(e.target);return;}const a=e.target.closest('a');if(a)e.preventDefault();const li=e.target.closest('ul.note-checklist>li');if(li&&e.clientX<li.getBoundingClientRect().left+24){li.toggleAttribute('data-checked',!li.hasAttribute('data-checked'));if(li.hasAttribute('data-checked'))li.setAttribute('data-checked','true');changed();}});
  document.addEventListener('selectionchange',()=>{if(body.isConnected&&body.contains(getSelection()?.anchorNode)){remember();refresh();}});
  build();
- return {load(row){range=null;mode='main';paletteOpen=false;highlightColor='violet';body.replaceChildren();if(row?.rich_body)body.append(...cleanRich(row.rich_body).childNodes);else body.textContent=row?.body||'';build();},read(){const cleaned=cleanRich(body.innerHTML);return {body:body.innerText,rich_body:cleaned.innerHTML};},setBusy(value){busy=value;body.contentEditable=value?'false':'true';for(const b of toolbar.querySelectorAll('button'))b.disabled=value;},reset(){range=null;mode='main';paletteOpen=false;build();}};
+ return {cancelPhoto,isPhotoPending:()=>photoPending,load(row){cancelPhoto();range=null;mode='main';paletteOpen=false;highlightColor='violet';body.replaceChildren();if(row?.rich_body)body.append(...cleanRich(row.rich_body).childNodes);else body.textContent=row?.body||'';build();},read(){const cleaned=cleanRich(body.innerHTML);return {body:body.innerText,rich_body:cleaned.innerHTML};},setBusy(value){busy=value;body.contentEditable=value?'false':'true';for(const b of toolbar.querySelectorAll('button'))b.disabled=value;},reset(){range=null;mode='main';paletteOpen=false;build();}};
 }

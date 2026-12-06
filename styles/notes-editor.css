@@ -196,3 +196,11 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 #app .notes-screen.editing-note .note-format-toolbar{display:none}
 #app.note-keyboard-visible .notes-screen.editing-note .note-format-toolbar{display:flex}
 #app.note-keyboard-visible .notes-screen.editing-note .note-editor-actions{display:none}
+
+/* Photo attachments flow with the text, never with the keyboard toolbar. */
+#app .note-body-input img{display:block;max-width:100%;height:auto;margin:10px auto;border-radius:12px;object-fit:contain;-webkit-user-drag:none}
+.note-photo-choices{display:grid;gap:8px;margin:16px 0}
+.note-photo-choices button,.note-photo-cancel{display:flex;align-items:center;gap:12px;justify-content:flex-start;width:100%;min-height:48px;padding:10px 16px;border:1px solid var(--lg-rim);border-radius:22px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;text-align:left}
+.note-photo-choices button svg{width:23px;height:23px;flex:none}
+.note-photo-cancel{justify-content:center}
+.note-photo-choices input[hidden]{display:none!important}
