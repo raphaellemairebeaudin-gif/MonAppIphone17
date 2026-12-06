@@ -1,5 +1,5 @@
-import {data} from '../core/data.js?v=9.49';
-import {renderReminders} from './reminders-ui.js?v=9.48';
+import {data} from '../core/data.js?v=9.50';
+import {renderReminders} from './reminders-ui.js?v=9.50';
 import {enabled,setEnabled,status as languageStatus} from './agent-v9.js?v=9.5';
 import {node,button} from '../core/dom.js';
 import {renderPush} from './push-ui.js';
@@ -32,6 +32,6 @@ export function renderSettings(root,user,onLogout,onClose){
  d.showModal();
  };return;
  }const q=input.value.trim().toLocaleLowerCase('fr');const found=catalog.filter(x=>!(x.reminders&&remindersConnected)&&(x.name+' '+x.type+' '+x.description).toLocaleLowerCase('fr').includes(q));if(!found.length){results.append(node('p','Aucun résultat.','settings-empty'));return;}for(const type of [...new Set(found.map(x=>x.type))]){results.append(node('h2',type));const g=node('div','','settings-group');for(const c of found.filter(x=>x.type===type)){const item=node('div','','connector-row'),logo=node('span','','connector-icon '+c.tone),copy=node('div','','settings-copy');logo.append(icon(c.icon));copy.append(node('strong',c.name),node('small',c.description));item.append(logo,copy);if(c.reminders){const connect=button('Connecter','connector-state');connect.onclick=()=>open('reminders');item.append(connect);}else item.append(node('span',c.state,'connector-state'));g.append(item);}results.append(g);}}
- available.onclick=()=>{mode='available';draw();};connected.onclick=()=>{mode='connected';draw();};input.oninput=draw;draw();data('reminders_bridge_keys','?select=created_at&limit=1').then(rows=>{if(view!=='connectors'||!results.isConnected)return;remindersConnected=Array.isArray(rows)&&rows.length>0;loaded=true;draw();}).catch(()=>{});}
+ available.onclick=()=>{mode='available';draw();};connected.onclick=()=>{mode='connected';draw();};input.oninput=draw;draw();data('reminders_bridge_keys','?select=last_synced_at&limit=1').then(rows=>{if(view!=='connectors'||!results.isConnected)return;remindersConnected=Array.isArray(rows)&&Boolean(rows[0]?.last_synced_at);loaded=true;draw();}).catch(()=>{});}
  }open('main');
 }
