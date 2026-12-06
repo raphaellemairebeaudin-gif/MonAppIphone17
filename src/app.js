@@ -8,14 +8,37 @@ const login=document.querySelector('#login'),app=document.querySelector('#app'),
 // Settings is an independent opaque modal surface, outside the sliding app.
 const settingsOverlay=document.createElement('section');settingsOverlay.id='settings-overlay';settingsOverlay.hidden=true;settingsOverlay.setAttribute('role','dialog');settingsOverlay.setAttribute('aria-modal','true');settingsOverlay.setAttribute('aria-label','Paramètres');settingsOverlay.tabIndex=-1;
 const settingsContent=document.createElement('div');settingsContent.className='settings-overlay-content';settingsOverlay.append(settingsContent);document.body.append(settingsOverlay);
-let settingsEpoch=0,settingsFrame=0;
-function closeSettings(restore=true){++settingsEpoch;cancelAnimationFrame(settingsFrame);settingsFrame=0;if(settingsOverlay.contains(document.activeElement))document.activeElement.blur();agentDrawer.close(false,true);settingsOverlay.hidden=true;settingsContent.replaceChildren();settingsOverlay.style.removeProperty('--settings-visible-height');settingsOverlay.style.removeProperty('--settings-visible-top');app.inert=app.hidden;if(restore&&!app.hidden){navigate('agent');document.querySelector('#home-button')?.focus({preventScroll:true});}}
+let settingsEpoch=0,settingsFrame=0,settingsMotion=null,settingsClosing=false;
+const reduceSettingsMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||typeof settingsContent.animate!=='function';
+function stopSettingsMotion(){settingsMotion?.cancel();settingsMotion=null;}
+function closeSettings(restore=true){
+ if(settingsClosing&&restore)return;
+ const epoch=++settingsEpoch;cancelAnimationFrame(settingsFrame);settingsFrame=0;stopSettingsMotion();settingsClosing=true;
+ if(settingsOverlay.contains(document.activeElement))document.activeElement.blur();
+ agentDrawer.close(false,true);
+ if(restore&&!app.hidden)navigate('agent');
+ function finish(){if(epoch!==settingsEpoch)return;stopSettingsMotion();settingsOverlay.hidden=true;settingsContent.replaceChildren();settingsOverlay.style.removeProperty('--settings-visible-height');settingsOverlay.style.removeProperty('--settings-visible-top');settingsOverlay.removeAttribute('aria-busy');settingsClosing=false;app.inert=app.hidden;if(restore&&!app.hidden)document.querySelector('#home-button')?.focus({preventScroll:true});}
+ if(!restore||settingsOverlay.hidden||reduceSettingsMotion()){finish();return;}
+ app.inert=true;settingsOverlay.setAttribute('aria-busy','true');
+ // Keep the backdrop opaque during the short content exit, avoiding a modal flash.
+ settingsMotion=settingsContent.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(12px)'}],{duration:145,easing:'cubic-bezier(.4,0,.8,1)',fill:'both'});
+ settingsMotion.finished.then(finish,()=>{});
+}
 function syncSettingsViewport(){if(settingsOverlay.hidden)return;const v=window.visualViewport;if(v){settingsOverlay.style.setProperty('--settings-visible-height',Math.round(v.height)+'px');settingsOverlay.style.setProperty('--settings-visible-top',Math.max(0,Math.round(v.offsetTop))+'px');}}
 window.visualViewport?.addEventListener('resize',syncSettingsViewport);window.visualViewport?.addEventListener('scroll',syncSettingsViewport);
 settingsOverlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSettings();return;}if(e.key==='Tab'){const controls=[...settingsOverlay.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,a[href]')].filter(el=>el.getClientRects().length);if(!controls.length){e.preventDefault();return;}if(e.shiftKey&&(document.activeElement===controls[0]||document.activeElement===settingsOverlay)){e.preventDefault();controls.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===controls.at(-1)){e.preventDefault();controls[0].focus();}}});
-function openSettings(){if(!settingsOverlay.hidden)return;const user=currentUser();if(!user){checkSession();return;}document.activeElement?.blur();const epoch=++settingsEpoch;render('profile',settingsContent,user,logout,navigate,null,()=>closeSettings(),threadId);settingsOverlay.hidden=false;settingsContent.scrollTop=0;syncSettingsViewport();settingsOverlay.focus({preventScroll:true});
- // Paint the cover first, then restore Agent and close the drawer underneath it.
- settingsFrame=requestAnimationFrame(()=>{settingsFrame=requestAnimationFrame(()=>{settingsFrame=0;if(epoch!==settingsEpoch||settingsOverlay.hidden)return;agentDrawer.close(false,true);navigate('agent');app.inert=true;});});}
+function openSettings(){
+ if(!settingsOverlay.hidden)return;const user=currentUser();if(!user){checkSession();return;}
+ document.activeElement?.blur();const epoch=++settingsEpoch;stopSettingsMotion();settingsClosing=false;
+ render('profile',settingsContent,user,logout,navigate,null,()=>closeSettings(),threadId);
+ settingsOverlay.hidden=false;settingsContent.scrollTop=0;syncSettingsViewport();settingsOverlay.focus({preventScroll:true});app.inert=true;
+ if(!reduceSettingsMotion()){
+  settingsMotion=settingsContent.animate([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'translateX(0)'}],{duration:210,easing:'cubic-bezier(.22,.8,.22,1)',fill:'both'});
+  const motion=settingsMotion;motion.finished.then(()=>{if(epoch===settingsEpoch&&settingsMotion===motion)stopSettingsMotion();},()=>{});
+ }
+ // The cover remains opaque while the drawer closes beneath it.
+ settingsFrame=requestAnimationFrame(()=>{settingsFrame=requestAnimationFrame(()=>{settingsFrame=0;if(epoch!==settingsEpoch||settingsOverlay.hidden)return;agentDrawer.close(false,true);navigate('agent');app.inert=true;});});
+}
 function showLogin(){closeSettings(false);setMascotMood('neutral');launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','shared-chrome','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
 async function logout(){try{await disableDevice();}catch{if(!confirm('Impossible de désactiver les rappels de cet appareil. Se déconnecter quand même ?'))return;}const closing=signOut();showLogin();try{await closing;}catch{error.textContent='Session locale fermée. La révocation distante n’a pas pu être confirmée.';}}
 function navigate(page,initialMessage=null){if(page==='profile'){openSettings();return;}if(!settingsOverlay.hidden&&page!=='agent')closeSettings(false);agentDrawer.close(false);closeActionMenu();const user=currentUser();if(!user){checkSession();return;}if(!pages.has(page))page='agent';
