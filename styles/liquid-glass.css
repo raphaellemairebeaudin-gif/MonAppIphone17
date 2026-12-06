@@ -121,3 +121,30 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.shared-chrome nav{background:var(--card)}
 }
+
+/* Optical clarity: a glass edge, not a filter over the scrolling text.
+   No tint in the interior of floating controls, so the content behind
+   keeps its original contrast. The selection is an outlined capsule. */
+#app.shared-chrome #home-button,#app.shared-chrome .brand-label,
+#app.shared-chrome nav,#app.shared-chrome .topbar .profile-button,
+#app.agent-layout .chat-composer form,#app .settings-icon-button,
+.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{
+ background:transparent;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)
+}
+#app.shared-chrome nav button[aria-current=page]{
+ background:transparent;
+ box-shadow:inset 0 0 0 1px var(--lg-rim),inset 0 1px 1px var(--lg-light),0 1px 3px var(--lg-depth)
+}
+/* The modal retains its readable tinted surface, without filtering the page. */
+dialog.thread-context,.action-sheet-surface,.action-menu-popover{
+ -webkit-backdrop-filter:none;backdrop-filter:none
+}
+@media(prefers-reduced-transparency:reduce){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,
+ #app.shared-chrome nav,#app.shared-chrome .topbar .profile-button,
+ #app.agent-layout .chat-composer form,#app .settings-icon-button,
+ .agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--card)}
+ #app.shared-chrome nav button[aria-current=page]{background:var(--soft)}
+}
