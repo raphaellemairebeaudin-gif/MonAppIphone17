@@ -159,3 +159,35 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 #app .note-underline-tool{text-decoration:underline}
 #app .note-strike-tool{text-decoration:line-through}
 .note-link-input{width:100%;min-height:44px;border:1px solid var(--lg-rim);border-radius:18px;background:transparent;color:var(--ink);padding:8px 12px;font-size:16px}
+
+/* Notes toolbar based on the native Format panel; never scroll the editor shell. */
+#app .note-format-toolbar{display:flex;flex-direction:column;gap:4px;align-items:stretch;overflow:visible;touch-action:auto;padding:3px 5px;border-radius:26px;background:transparent}
+#app .note-tools-strip,#app .note-format-styles,#app .note-format-group,#app .note-color-row{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+#app .note-tools-strip::-webkit-scrollbar,#app .note-format-styles::-webkit-scrollbar,#app .note-format-group::-webkit-scrollbar{display:none}
+#app .note-tool{display:flex;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;height:42px;border-radius:999px;font-size:21px;font-weight:500}
+#app .note-tool svg{width:23px;height:23px;flex:none}
+#app .note-aa{font-size:22px;font-weight:500}
+#app .note-tool.note-bold-tool{font-weight:750}
+#app .note-format-toolbar.note-format-panel{border-radius:26px;padding:8px;gap:6px;background:var(--lg-panel);max-height:min(245px,43dvh);overflow-y:auto;overscroll-behavior:contain}
+#app .note-format-heading{display:flex;align-items:center;justify-content:space-between;padding-left:8px;flex:none}
+#app .note-format-heading strong{font-size:16px;font-weight:700}
+#app .note-format-heading .note-tool{height:32px;min-width:32px;flex-basis:32px;background:var(--lg-field)}
+#app .note-format-heading svg{width:18px;height:18px}
+#app .note-format-styles,#app .note-format-group,#app .note-color-row{flex:none}
+#app .note-format-styles .note-tool{width:auto;flex:0 0 auto;padding:0 12px;height:36px;font-size:14px;font-weight:650}
+#app .note-format-group{background:var(--lg-field);border-radius:20px;padding:2px}
+#app .note-format-group .note-tool{height:34px;flex-basis:40px;min-width:40px}
+#app .note-format-group .note-tool svg{width:20px;height:20px}
+#app .note-format-panel .note-tool[aria-pressed=true]{background:var(--ink);color:var(--surface);box-shadow:none}
+#app .note-color-tool::after{content:'';width:16px;height:16px;border-radius:50%;background:var(--note-swatch);border:1px solid var(--lg-rim)}
+#app .note-swatch-blue{--note-swatch:#a4d5f5}#app .note-swatch-mint{--note-swatch:#9ee5cc}#app .note-swatch-orange{--note-swatch:#ffd09a}#app .note-swatch-pink{--note-swatch:#f6afd1}#app .note-swatch-violet{--note-swatch:#d9b8f7}
+#app .note-body-input .note-highlight-blue{background:#a4d5f5;color:#19212b}
+#app .note-body-input .note-highlight-mint{background:#9ee5cc;color:#192b25}
+#app .note-body-input .note-highlight-orange{background:#ffd09a;color:#342419}
+#app .note-body-input .note-highlight-pink{background:#f6afd1;color:#34202b}
+#app .note-body-input .note-highlight-violet{background:#d9b8f7;color:#2c2038}
+#app .note-body-input .note-dash-list{list-style-type:'–  '}
+#app .note-body-input .note-mono{font-family:ui-monospace,monospace}
+#app .note-format-toolbar .note-color-row{justify-content:space-around}
+#app .note-format-toolbar .note-color-row .note-tool{height:32px;min-width:36px;flex-basis:36px}
+@media(max-width:350px){#app .note-tool{min-width:40px;flex-basis:40px}}
