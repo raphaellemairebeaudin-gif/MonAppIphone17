@@ -156,3 +156,18 @@ body:has(#app:not([hidden])){position:relative;inset:auto}
 #app.agent-layout .chat-sent-photos{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 #app.agent-layout .chat-sent-photos .chat-sent-photo{width:min(105px,100%);height:auto;max-height:160px;margin:0 0 8px;object-fit:contain}
 #app.agent-layout .chat-sent-photos .chat-sent-photo:only-child{width:min(240px,100%);max-height:300px}
+
+/* Compact composer: controls never create extra rows above or below the text. */
+#app.agent-layout .chat-composer form,
+#app.agent-layout .chat-composer form.composer-expanded{
+ display:flex;flex-wrap:nowrap;align-items:flex-end;gap:5px;
+ padding:3px 5px;min-height:48px;box-sizing:border-box
+}
+#app.agent-layout .chat-composer form textarea,
+#app.agent-layout .chat-composer form.composer-expanded textarea{
+ flex:1 1 0%;width:0;min-width:0;min-height:0;max-height:none;
+ padding:7px 0;line-height:22px;box-sizing:border-box;margin:0;
+}
+#app.agent-layout .chat-composer .chat-attach{flex:0 0 38px;align-self:flex-end;margin:0 0 2px}
+#app.agent-layout .chat-composer form button.primary{flex:0 0 42px;margin:0;align-self:flex-end}
+#app.agent-layout .chat-composer form input[type=file][hidden]{display:none!important}

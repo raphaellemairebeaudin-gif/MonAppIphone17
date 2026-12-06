@@ -41,18 +41,18 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  function reply(content){local.push({role:'assistant',content});redraw();}
  function resize(){
  if(!visible()||!input.clientWidth)return;
- const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;const previousHeight=input.getBoundingClientRect().height;const wasExpanded=form.classList.contains('composer-expanded');
- form.classList.remove('composer-expanded');
+ const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;
+ const previousHeight=input.getBoundingClientRect().height;
+ // Keep a single row for the plus, text and send button at all text lengths.
+ // Measure with zero height so deleting text shrinks the composer immediately.
  input.style.height='0px';
- const singleHeight=input.scrollHeight;
- const expanded=singleHeight>44||input.value.includes('\n');
- form.classList.toggle('composer-expanded',expanded);
  const measured=input.scrollHeight;
- const max=Math.max(66,Math.min(176,Math.floor((window.visualViewport?.height||window.innerHeight)*.34)));
- const height=Math.min(max,Math.max(42,measured));
+ const max=Math.max(56,Math.min(154,Math.floor((window.visualViewport?.height||window.innerHeight)*.32)));
+ const height=Math.min(max,Math.max(36,measured));
+ form.classList.toggle('composer-expanded',height>44);
  input.style.height=height+'px';
  input.style.overflowY=measured>max?'auto':'hidden';
- if(near&&(Math.abs(previousHeight-height)>1||wasExpanded!==expanded)&&!root.closest('.drawer-open'))requestAnimationFrame(()=>{if(visible()&&!root.closest('.drawer-open'))log.scrollTop=log.scrollHeight;});
+ if(near&&Math.abs(previousHeight-height)>1&&!root.closest('.drawer-open'))requestAnimationFrame(()=>{if(visible()&&!root.closest('.drawer-open'))log.scrollTop=log.scrollHeight;});
 }
  let resizeFrame=0;
  function scheduleResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(resize);}
