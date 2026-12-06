@@ -1,0 +1,29 @@
+
+/* Dedicated writing mode, scoped to the visible Notes editor. */
+#app.shared-chrome[data-screen="notes"]:has(.page-host[data-view="notes"]:not([hidden]) .editing-note) .topbar,
+#app.shared-chrome[data-screen="notes"]:has(.page-host[data-view="notes"]:not([hidden]) .editing-note) nav{display:none}
+#app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ grid-row:1 / -1;padding:calc(env(safe-area-inset-top) + 10px) var(--gutter) calc(80px + env(safe-area-inset-bottom));overflow-y:auto;min-height:0
+}
+#app.shared-chrome[data-screen="notes"].keyboard-open #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ padding-bottom:calc(80px + var(--keyboard-inset,0px))
+}
+#app .notes-screen.editing-note{gap:4px}
+#app .notes-screen.editing-note form{display:flex;flex-direction:column;gap:12px;padding:0;background:transparent;border:0;box-shadow:none}
+#app .notes-screen.editing-note form[hidden]{display:none!important}
+#app .note-editor-bar{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:10px;margin-bottom:18px}
+#app .note-editor-label{justify-self:center;border:1px solid var(--lg-rim);border-radius:999px;padding:8px 15px;font-size:15px;font-weight:650;white-space:nowrap;box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)}
+#app .note-editor-control{width:46px;height:46px;min-height:46px;border:1px solid var(--lg-rim);border-radius:50%;display:grid;place-items:center;padding:10px;color:var(--ink);background:transparent;box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)}
+#app .note-editor-control svg{width:24px;height:24px}
+#app .note-editor-delete{color:var(--lg-danger)}
+#app .note-editor-meta{font-size:12px;color:var(--muted);margin:0;text-transform:capitalize}
+#app .note-editor-meta:empty{display:none}
+#app .notes-screen.editing-note form>input{font-size:29px;line-height:1.25;letter-spacing:-.035em;padding:6px 0;min-height:48px;font-weight:700;border:0;background:transparent;box-shadow:none}
+#app .notes-screen.editing-note form>textarea{font-size:17px;line-height:1.65;min-height:50dvh;min-height: max(220px,calc(var(--shell-height,100dvh) - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));resize:vertical;padding:4px 0;background:transparent;border:0;box-shadow:none}
+#app .notes-screen.editing-note .note-editor-actions{position:static;display:flex;justify-content:flex-end;background:transparent;padding:8px 0}
+#app .note-editor-save{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid var(--lg-rim);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:650;font-size:14px;box-shadow:inset 0 1px 1px var(--lg-light),0 3px 12px var(--lg-depth)}
+#app .note-editor-save svg{width:21px;height:21px}
+#app:not(.keyboard-open) .notes-screen.editing-note .note-editor-actions{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:max(var(--gutter),calc((100% - 720px)/2));z-index:2;padding:0;pointer-events:none}
+#app .note-editor-save{pointer-events:auto}
+#app.keyboard-open .notes-screen.editing-note form>textarea{min-height:180px}
+#app .note-editor-save:disabled{opacity:.5}
