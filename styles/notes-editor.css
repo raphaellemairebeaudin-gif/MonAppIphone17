@@ -113,3 +113,10 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
  #app .notes-screen.editing-note,
  #app .notes-screen.editing-note form{overflow:clip}
 }
+
+#app .note-editor-label{
+ box-sizing:border-box;width:var(--page-title-width);max-width:100%;
+ height:var(--page-title-height);min-height:var(--page-title-height);
+ padding:0 10px;line-height:calc(var(--page-title-height) - 2px);
+ text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}

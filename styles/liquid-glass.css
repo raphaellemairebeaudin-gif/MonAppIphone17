@@ -148,3 +148,12 @@ dialog.thread-context,.action-sheet-surface,.action-menu-popover{
  .agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--card)}
  #app.shared-chrome nav button[aria-current=page]{background:var(--soft)}
 }
+
+/* Stable title capsule dimensions, regardless of the active page or thread. */
+:root{--page-title-width:180px;--page-title-height:34px}
+#app.shared-chrome .brand-label{
+ display:block;box-sizing:border-box;width:var(--page-title-width);max-width:var(--page-title-width);
+ height:var(--page-title-height);min-height:var(--page-title-height);flex:none;
+ padding:0 10px;line-height:calc(var(--page-title-height) - 2px);
+ text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
