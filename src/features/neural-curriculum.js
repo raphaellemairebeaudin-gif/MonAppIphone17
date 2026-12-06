@@ -24,6 +24,22 @@ export const exams=[
  row("Ne crée surtout pas de tâche pour demain",{kind:"reply"}),
  row("Ajoute quelque chose dans mes tâches, je te dirai quoi après",{kind:"clarify"}),
  row("Raconte-moi une histoire courte sur un robot",{kind:"reply"}),
- row("Quelles sont les nouvelles de ce matin?",{kind:"external"})
+ row("Quelles sont les nouvelles de ce matin?",{kind:"external"}),
+ row("Faudrait que je prenne mes vitamines à chaque jour dès demain",task("Prendre mes vitamines","2030-01-08","",1)),
+ row("Le 2030-01-11 à 15h je dois aller au garage, ajoute-le",task("Aller au garage","2030-01-11","15:00")),
+ row("Note sous le titre Maison : nettoyer les fenêtres",note("Maison","nettoyer les fenêtres")),
+ row("Fais-moi une note qui s'appelle Voyage avec le contenu réserver hôtel",note("Voyage","réserver hôtel")),
+ row("Peux-tu me montrer ce que j'ai de prévu dans mes tâches?",read("tasks")),
+ row("Sors-moi mes notes enregistrées",read("notes")),
+ row("Je voudrais voir mes tâches",read("tasks")),
+ row("Affiche les objectifs que j'ai enregistrés",read("goals")),
+ row("Je veux revoir mes notes",read("notes")),
+ row("Peux-tu afficher mon budget actuel de l'application?",read("budget")),
+ row("C'est quoi mon budget enregistré?",read("budget")),
+ row("J'aimerais consulter les objectifs que j'ai entrés",read("goals")),
+ row("J'ai envie de créer une tâche, mais je ne sais pas laquelle",{kind:"clarify"}),
+ row("Ne sauvegarde pas cette idée dans mes notes",{kind:"reply"}),
+ row("Quelle météo est annoncée demain?",{kind:"external"}),
+ row("Quel est le prix actuel de l'action Apple?",{kind:"external"})
 ];
 export const examDate='2030-01-07';
