@@ -106,24 +106,21 @@ export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
   // No capture attribute: the OS offers camera, library and files itself.
   remember();const position=range?.cloneRange();const epoch=++photoEpoch;
   photoInput?.remove();
-  const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;
+  const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=true;input.hidden=true;
   photoInput=input;body.closest('form').append(input);
   function cleanup(){input.remove();if(photoInput===input)photoInput=null;}
   input.addEventListener('cancel',cleanup,{once:true});
   input.addEventListener('change',async()=>{
-   const file=input.files?.[0];cleanup();if(!file||epoch!==photoEpoch)return;
-   photoPending=true;onPhotoStatus('Préparation de la photo…',true);
+   const files=Array.from(input.files||[]);cleanup();if(!files.length||epoch!==photoEpoch)return;
+   photoPending=true;onPhotoStatus('Préparation des photos…',true);
    try{
-    const src=await compressPhoto(file);
+    const sources=[];let failed=0,used=new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length;
+    for(const file of files){if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;try{const src=await compressPhoto(file);if(used+src.length+256>RICH_LIMIT){failed++;continue;}used+=src.length+256;sources.push(src);}catch{failed++;}}
     if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;
-    const img=document.createElement('img');img.src=src;img.alt='Photo';applyPhotoGeometry(img,85,50);
-    if(new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length+src.length+256>RICH_LIMIT)throw Error('La note a atteint sa limite de stockage. Supprime une photo ou crée une autre note.');
-    const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();
-    if(r!==position)r.selectNodeContents(body);
-    r.collapse(false);
-    const fragment=document.createDocumentFragment(),after=document.createElement('br');
-    fragment.append(document.createElement('br'),img,after);r.insertNode(fragment);r.setStartAfter(after);r.collapse(true);range=r;
-    onChange();refresh();onPhotoStatus('',false);
+    if(sources.length){const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();if(r!==position)r.selectNodeContents(body);r.collapse(false);const fragment=document.createDocumentFragment();let after;
+    for(const src of sources){const img=document.createElement('img');img.src=src;img.alt='Photo';applyPhotoGeometry(img,85,50);after=document.createElement('br');fragment.append(document.createElement('br'),img,after);}
+    r.insertNode(fragment);r.setStartAfter(after);r.collapse(true);range=r;onChange();refresh();}
+    onPhotoStatus(failed?failed+' photo(s) non ajoutée(s) : fichier illisible ou limite de 4 Mo atteinte.':'',false);
    }catch(e){if(epoch===photoEpoch)onPhotoStatus(e?.message||'Impossible d’ajouter cette photo.',false);}
    finally{if(epoch===photoEpoch)photoPending=false;}
   },{once:true});
