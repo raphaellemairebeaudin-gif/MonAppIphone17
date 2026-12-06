@@ -6,7 +6,7 @@ import {renderGoals} from './features/goals-ui.js?v=9.63';
 import {renderInsights} from './features/insights.js?v=9.63';
 import {renderReview} from './features/review-ui.js?v=6.0';
 import {domains} from './features/review-engine.js';
-import {renderTasks} from './features/tasks.js?v=9.63';
+import {renderTasks} from './features/tasks.js?v=9.68';
 import {renderNotes} from './features/notes.js?v=9.63';
 import {renderAgent} from './features/agent.js?v=9.63';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
