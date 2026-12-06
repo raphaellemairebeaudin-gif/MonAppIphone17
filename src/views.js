@@ -1,5 +1,5 @@
 import {icon} from './core/icons.js';
-import {renderSettings} from './features/settings-ui.js?v=9.48';
+import {renderSettings} from './features/settings-ui.js?v=9.49';
 import {startMessage} from './features/goal-chat.js';
 import {renderGoals} from './features/goals-ui.js?v=6.0';
 import {renderInsights} from './features/insights.js';
