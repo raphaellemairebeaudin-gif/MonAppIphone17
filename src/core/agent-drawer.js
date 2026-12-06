@@ -29,16 +29,39 @@ export function installAgentDrawer(app,navigate,selectThread,getThread,getUser,c
   dialog.addEventListener('click',e=>{if(e.target===dialog&&!deleting)dialog.close();});
   dialog.addEventListener('cancel',e=>{if(deleting)e.preventDefault();});
   cancel.onclick=()=>dialog.close();
-  del.onclick=async()=>{
-   if(deleting||!opened||uid!==getUser())return;
-   if(!canDeleteThread(t.id)){alert('Une réponse est en cours dans cette discussion. Réessaie lorsqu’elle est terminée.');dialog.close();return;}
-   if(!confirm('Supprimer définitivement « '+t.title+' » et ses messages ? Les autres discussions et pages restent intactes.'))return;
-   if(uid!==getUser()||!opened)return;
-   deleting=true;del.disabled=cancel.disabled=true;
-   try{await deleteThread(t.id);if(uid!==getUser())return;dialog.close();rows=rows.filter(r=>r.id!==t.id);if(opened)draw();onThreadDeleted(t.id);}
-   catch{if(uid===getUser())alert('Suppression non confirmée. Réouvre le menu pour vérifier.');}
-   finally{deleting=false;del.disabled=cancel.disabled=false;if(dialog.open)dialog.close();}
-  };
+  // Reuse the same top-layer dialog; no nested browser confirmation.
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+  function showConfirmation(){
+   if(deleting||!opened||uid!==getUser()||!dialog.open)return;
+   dialog.classList.add('thread-confirm');
+   dialog.style.removeProperty('left');dialog.style.removeProperty('top');
+   dialog.setAttribute('aria-label','Supprimer la conversation');
+   const card=el('div','','thread-confirm-content');
+   const h=el('h3','Supprimer la conversation ?');
+   const description=el('p','La discussion « '+t.title+' » et ses messages seront supprimés définitivement.','thread-confirm-description');
+   const status=el('p','','thread-confirm-status');status.setAttribute('role','status');
+   const actions=el('div','','thread-confirm-actions');
+   const back=el('button','Annuler','thread-confirm-cancel');back.type='button';
+   const remove=el('button','Supprimer','thread-delete');remove.type='button';
+   actions.append(back,remove);card.append(h,description,status,actions);dialog.replaceChildren(card);
+   back.onclick=()=>{if(!deleting)dialog.close();};
+   if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';remove.disabled=true;}
+   remove.onclick=async()=>{
+    if(deleting||!opened||uid!==getUser()||!dialog.open)return;
+    if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';return;}
+    deleting=true;back.disabled=remove.disabled=true;remove.textContent='Suppression…';dialog.setAttribute('aria-busy','true');status.textContent='';
+    try{
+     await deleteThread(t.id);
+     if(uid!==getUser())return;
+     if(dialog.open)dialog.close();
+     rows=rows.filter(r=>r.id!==t.id);if(opened)draw();onThreadDeleted(t.id);
+    }catch{
+     if(uid===getUser()&&dialog.open)status.textContent='La suppression n’a pas été confirmée. Tu peux réessayer.';
+    }finally{deleting=false;back.disabled=remove.disabled=false;remove.textContent='Supprimer';dialog.removeAttribute('aria-busy');}
+   };
+   back.focus({preventScroll:true});
+  }
+  del.onclick=showConfirmation;
   const rect=anchor.getBoundingClientRect();dialog.showModal();
   const w=dialog.offsetWidth,h=dialog.offsetHeight;
   dialog.style.left=Math.max(12,Math.min(rect.left+8,window.innerWidth-w-12))+'px';
@@ -50,7 +73,7 @@ export function installAgentDrawer(app,navigate,selectThread,getThread,getUser,c
  shade.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});shade.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
  shade.onclick=()=>close();
  function open(){if(opened||app.hidden||!app.classList.contains('shared-chrome'))return;document.activeElement?.blur();clearTimeout(timer);opened=true;drawer.hidden=false;drawer.inert=false;shade.hidden=false;app.inert=true;trigger.setAttribute('aria-expanded','true');freeze();document.documentElement.classList.add('drawer-lock');document.body.classList.add('drawer-lock');app.classList.add('drawer-open');scroll.scrollTop=0;search.value='';refresh();items.firstElementChild.focus({preventScroll:true});keepStill();}
- document.addEventListener('keydown',e=>{if(!opened||contextMenu?.open)return;if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const buttons=[...drawer.querySelectorAll('button,input')];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}}});
+ document.addEventListener('keydown',e=>{if(!opened||contextMenu?.open)return;if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const buttons=[...drawer.querySelectorAll('button,input')].filter(b=>!b.disabled);if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}}});
  return {open,close};
 }
 // One owner of the Agent viewport. Follow the visible keyboard boundary, not document scroll.

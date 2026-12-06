@@ -16,3 +16,34 @@ dialog.thread-context::backdrop{background:transparent}
 .thread-context svg{height:20px;width:20px;flex:none}
 .thread-context p{font-size:12px;color:var(--muted);padding:6px 12px;margin:0}
 @media(prefers-reduced-motion:no-preference){dialog.thread-context[open]{animation:thread-context-in .13s ease-out}@keyframes thread-context-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}}
+
+/* Local glass surfaces only. No fullscreen blur, no native confirm. */
+dialog.thread-context{
+ --thread-glass:rgba(250,250,252,.77);--thread-rim:rgba(255,255,255,.80);
+ --thread-line:rgba(50,50,60,.14);--thread-button:rgba(255,255,255,.40);
+ --thread-danger:#b92330;--thread-shadow:rgba(18,22,30,.15);
+ background:var(--thread-glass);border-color:var(--thread-rim);
+ box-shadow:inset 0 1px 1px var(--thread-rim),0 8px 32px var(--thread-shadow);
+ -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+}
+dialog.thread-context.thread-confirm{
+ position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 40px));max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:0;border-radius:30px;overflow:auto;text-align:center;
+}
+dialog.thread-confirm::backdrop{background:rgba(0,0,0,.10)}
+.thread-confirm-content{padding:24px 18px 14px}
+.thread-confirm-content h3{font-size:20px;line-height:1.22;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
+.thread-confirm .thread-confirm-description{padding:0 3px;margin:0;color:var(--ink);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.thread-confirm .thread-confirm-status{font-size:13px;line-height:1.4;color:var(--thread-danger);padding:8px 0 0}
+.thread-confirm-status:empty{display:none}
+.thread-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px;padding-top:12px;border-top:1px solid var(--thread-line)}
+.thread-confirm .thread-confirm-actions button{justify-content:center;text-align:center;padding:10px 8px;font-size:15px;font-weight:650;min-height:48px;border-radius:25px;border:1px solid var(--thread-line);background:var(--thread-button);box-shadow:inset 0 1px 1px var(--thread-rim);transition:transform .15s ease}
+.thread-confirm .thread-confirm-actions .thread-delete{color:var(--thread-danger);background:rgba(220,50,60,.075)}
+.thread-confirm .thread-confirm-actions button:active{transform:scale(.96)}
+@media(prefers-color-scheme:dark){
+ dialog.thread-context{--thread-glass:rgba(33,34,39,.84);--thread-rim:rgba(255,255,255,.16);--thread-line:rgba(255,255,255,.13);--thread-button:rgba(255,255,255,.06);--thread-danger:#ff7c85;--thread-shadow:rgba(0,0,0,.32)}
+ dialog.thread-confirm::backdrop{background:rgba(0,0,0,.22)}
+}
+@media(prefers-reduced-motion:no-preference){dialog.thread-context.thread-confirm[open]{animation:thread-confirm-in .2s cubic-bezier(.2,.8,.2,1)}@keyframes thread-confirm-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}}
+@media(prefers-reduced-transparency:reduce){dialog.thread-context{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){dialog.thread-context{background:var(--card)}}
