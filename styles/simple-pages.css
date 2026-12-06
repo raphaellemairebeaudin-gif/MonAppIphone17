@@ -57,3 +57,22 @@
 #app .task-toolbar .page-heading{flex:none}
 #app .task-toolbar .page-heading>div{display:none}
 #app .task-toolbar .tabs button{white-space:nowrap;padding:0 5px;font-size:clamp(11px,3.3vw,14px)}
+
+/* Same bottom action zone as the Agent composer. No permanent extra cards. */
+#app .everyday-dock{position:fixed;left:max(var(--gutter),calc((100% - 720px)/2 + var(--gutter)));right:max(var(--gutter),calc((100% - 720px)/2 + var(--gutter)));bottom:calc(78px + env(safe-area-inset-bottom));z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none;padding:0}
+#app .everyday-dock>*{pointer-events:auto}
+#app .everyday-action,#app .notes-footer .notes-add,#app .finance-dock .finance-icon{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border:1px solid var(--lg-rim);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth);font-size:14px;font-weight:600;padding:0 15px;white-space:nowrap}
+#app .everyday-action svg,#app .notes-footer .notes-add svg{width:21px;height:21px;flex:none}
+#app .notes-footer .notes-add,#app .finance-dock .finance-icon{width:48px;min-width:48px;height:48px;padding:0;flex:none}
+#app .notes-footer .notes-search{flex:1;min-width:0;background:var(--surface);pointer-events:auto}
+#app .finance-dock .everyday-action{flex:1;min-width:0;padding:0 8px;font-size:clamp(11px,3.4vw,14px)}
+#app.shared-chrome:not(.keyboard-open)[data-screen="tasks"] #page:has(.task-dock:not([hidden])),
+#app.shared-chrome:not(.keyboard-open)[data-screen="finance"] #page:has(.finance-dock){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+#app .task-toggle{width:44px;height:44px;flex:none;display:grid;place-items:center;margin:0;cursor:pointer}
+#app .task-screen .menu-trigger{min-width:44px;min-height:44px}
+#app .finance-screen>div,#app .task-screen>form{scroll-margin-top:calc(120px + env(safe-area-inset-top))}
+#app.keyboard-open .everyday-dock{position:static;inset:auto;margin-top:10px}
+#app.keyboard-open .notes-footer{position:sticky;bottom:0;inset-inline:auto;background:var(--surface);padding:6px 0;z-index:2}
+#app.drawer-open .everyday-dock{visibility:hidden}
+#app .everyday-dock[hidden],#app .page-host[hidden] .everyday-dock{display:none!important}
+@media(prefers-reduced-motion:no-preference){#app .everyday-action:active{transform:scale(.97)}}
