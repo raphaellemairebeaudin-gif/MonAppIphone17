@@ -120,3 +120,42 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
  padding:0 10px;line-height:calc(var(--page-title-height) - 2px);
  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
+
+/* Rich writing: one native scroll container, toolbar outside it. */
+#app .note-writing-surface{display:block}
+#app .notes-screen.editing-note .note-body-input[contenteditable]{
+ position:relative;inset:auto;display:block;width:100%;height:auto;
+ min-height:max(180px,calc(var(--shell-height,100vh) - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+ overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;caret-color:var(--ink)
+}
+#app .note-body-input[contenteditable] *{-webkit-user-select:text;user-select:text}
+#app .note-body-input:empty::before{content:attr(data-placeholder);color:var(--muted);opacity:.65;pointer-events:none}
+#app .note-body-input p,#app .note-body-input div{margin:0}
+#app .note-body-input h1{font-size:28px;line-height:1.25;margin:12px 0 6px}
+#app .note-body-input h2{font-size:22px;line-height:1.3;margin:10px 0 5px}
+#app .note-body-input h3{font-size:18px;line-height:1.4;margin:8px 0 4px}
+#app .note-body-input ul,#app .note-body-input ol{padding-left:26px;margin:6px 0}
+#app .note-body-input blockquote{margin:6px 0;padding-left:18px;border-left:2px solid var(--lg-rim)}
+#app .note-body-input mark,#app .note-body-input .note-highlight{background:#e6c65177;color:inherit}
+#app .note-body-input .note-align-left{text-align:left}
+#app .note-body-input .note-align-center{text-align:center}
+#app .note-body-input .note-align-right{text-align:right}
+#app .note-body-input a{text-decoration:underline;color:inherit}
+#app .note-body-input hr{border:0;border-top:1px solid var(--lg-rim);margin:14px 0}
+#app .note-body-input table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0}
+#app .note-body-input td,#app .note-body-input th{border:1px solid var(--lg-rim);padding:7px;min-height:32px;vertical-align:top;overflow-wrap:anywhere}
+#app .note-body-input ul.note-checklist{list-style:none;padding-left:0}
+#app .note-body-input ul.note-checklist>li{position:relative;padding-left:30px;min-height:28px}
+#app .note-body-input ul.note-checklist>li::before{content:'○';position:absolute;left:0;top:0;width:24px;text-align:center}
+#app .note-body-input ul.note-checklist>li[data-checked=true]::before{content:'✓'}
+#app .note-body-input ul.note-checklist>li[data-checked=true]{color:var(--muted);text-decoration:line-through}
+#app .note-format-toolbar{flex:0 0 auto;min-width:0;display:flex;gap:4px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;border:1px solid var(--lg-rim);border-radius:999px;padding:3px 6px;box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)}
+#app .note-format-toolbar::-webkit-scrollbar{display:none}
+#app .note-tool{flex:0 0 44px;width:44px;height:42px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:21px;line-height:1}
+#app .note-tool[aria-pressed=true]{background:var(--lg-selected);box-shadow:inset 0 0 0 1px var(--lg-rim)}
+#app .note-bold-tool{font-weight:750}
+#app .note-italic-tool{font-style:italic}
+#app .note-underline-tool{text-decoration:underline}
+#app .note-strike-tool{text-decoration:line-through}
+.note-link-input{width:100%;min-height:44px;border:1px solid var(--lg-rim);border-radius:18px;background:transparent;color:var(--ink);padding:8px 12px;font-size:16px}
