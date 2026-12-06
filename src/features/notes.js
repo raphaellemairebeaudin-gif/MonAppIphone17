@@ -11,8 +11,8 @@ tools.setAttribute('role','toolbar');tools.setAttribute('aria-label','Outils d�
 writingSurface.append(body);writingScroll.append(title,writingSurface);form.append(editorBar,writingScroll,tools,actions);
 const rich=attachRichEditor(body,tools,()=>dirty=true,(message,pending)=>{status.textContent=message;save.disabled=pending||busy;});
 form.hidden=true;const browse=node('div','','notes-browser'),toolbar=node('div','','notes-toolbar'),searchShell=node('div','','notes-search'),count=node('p','','notes-count'),footer=node('div','','notes-footer');
-const magnifier=icon('notes');magnifier.querySelector('path').setAttribute('d','M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 5 5');searchShell.append(magnifier,search);toolbar.append(searchShell,count);
-add.append(icon('plus'),node('span','Nouvelle note'));add.setAttribute('aria-label','Créer une note');footer.append(add);browse.append(toolbar,list,footer);box.append(status,browse,form);root.append(box);
+const magnifier=icon('notes');magnifier.querySelector('path').setAttribute('d','M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 5 5');searchShell.append(magnifier,search);toolbar.append(count);
+add.append(icon('plus'));add.setAttribute('aria-label','Créer une note');footer.classList.add('everyday-dock');footer.append(searchShell,add);browse.append(toolbar,list,footer);box.append(status,browse,form);root.append(box);
 const monthFormat=new Intl.DateTimeFormat('fr-CA',{month:'long',year:'numeric'}),dateFormat=new Intl.DateTimeFormat('fr-CA',{day:'numeric',month:'short'});
 function dateInfo(value){const date=new Date(value);if(!value||!Number.isFinite(date.getTime()))return {key:'unknown',label:'Sans date',short:''};return {key:date.getFullYear()+'-'+date.getMonth(),label:monthFormat.format(date),short:dateFormat.format(date)};}
 function showList(){
