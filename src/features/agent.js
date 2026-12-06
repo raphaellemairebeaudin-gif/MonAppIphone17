@@ -3,6 +3,8 @@ import {renderAssistant} from './message-format.js?v=9.6';
 import {converse,perform,readForUser,errorText} from './agent-v9.js?v=9.55';
 import {clearLearning} from './local-skills.js?v=9.55';
 import {autonomous} from './autonomous.js?v=9.55';
+import {observeRead,clearLanguageLearning} from './language-learning.js?v=9.55';
+import {sessionIdentity} from '../core/auth.js';
 import {everydayReply} from './everyday.js?v=8.3';
 import {setMascotMood,moodForIntent} from '../core/mascot.js?v=6.14';
 import {analysisPlan} from './reasoning.js';
@@ -39,7 +41,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  function hint(){status.textContent=paused?'Mémoire suspendue':'';}
  async function load(){const rows=await scoped('agent_messages','?select=id,role,content,created_at,has_photo&order=created_at.desc,id.desc&limit=100');saved=rows.reverse();context=null;redraw();}
  async function allRows(table){const rows=[];for(let offset=0;;offset+=500){const page=await data(table,'?select=id,content&order=id.asc&limit=500&offset='+offset);rows.push(...page);if(page.length<500)return rows;}}
- async function forgetMatching(term){clearLearning();const tables=['agent_messages','agent_memory'];let count=0;for(const table of tables){const rows=await allRows(table);for(const row of rows){if(matchesMemory(row.content,term)){await data(table,idQuery(row.id),'DELETE');count++;}}}local=local.filter(row=>!matchesMemory(row.content,term));return count;}
+ async function forgetMatching(term){clearLearning();clearLanguageLearning();const tables=['agent_messages','agent_memory'];let count=0;for(const table of tables){const rows=await allRows(table);for(const row of rows){if(matchesMemory(row.content,term)){await data(table,idQuery(row.id),'DELETE');count++;}}}local=local.filter(row=>!matchesMemory(row.content,term));return count;}
  function reply(content){local.push({role:'assistant',content});redraw();}
  function resize(){
  if(!visible()||!input.clientWidth)return;
@@ -75,7 +77,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
    await scoped('agent_messages','?id=not.is.null','DELETE');local=[];saved=[];context=null;goalDraft=null;choices=[];queued=null;redraw();
   }else if(cmd.kind==='all'){
    if(!await approveInChat('Supprimer définitivement tous les messages de toutes les discussions et souvenirs de ton agent ? Tes notes et tâches restent intactes.'))return;
-   clearLearning();await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];context=null;await load();reply('Historique et souvenirs supprimés.');
+   clearLearning();clearLanguageLearning();await data('agent_messages','?id=not.is.null','DELETE');await data('agent_memory','?id=not.is.null','DELETE');local=[];context=null;await load();reply('Historique et souvenirs supprimés.');
   }else if(cmd.kind==='last'){
    const last=saved.slice().reverse().find(row=>row.role==='user');
    if(local.some(row=>row.role==='user')){const i=local.findLastIndex(row=>row.role==='user');local.splice(i,1);reply('Message temporaire retiré.');}
@@ -90,12 +92,14 @@ export function renderAgent(root,initialMessage=null,threadId=null){
   }else if(cmd.kind==='private'||paused&&cmd.kind==='normal'){local.push({role:'user',content:cmd.content});redraw();const privateIntent=analysisPlan(cmd.content,verifyUnderstanding(cmd.content,understand(cmd.content,null,[])));reaction=moodForIntent(privateIntent);reply(everydayReply(cmd.content)||await answer(cmd.content,{privateMode:true,resolvedIntent:privateIntent}));
   }else if(cmd.kind==='unclear'){reply('Pour protéger ta confidentialité, ce message n’a pas été enregistré. Utilise « Oublie : texte », « Ne retiens pas : texte », « Oublie ça » ou « Ne retiens rien ».');}
   else{choices=[];const optimistic={role:'user',content:text,...(images.length?{image_data:images[0],image_list:images,has_photo:true}:{})};local.push(optimistic);redraw();status.textContent='En cours…';const rows=await scoped('agent_messages','','POST',{role:'user',content:text,...(images.length?{image_data:images[0],image_list:images}:{})}).catch(e=>{local=local.filter(x=>x!==optimistic);redraw();throw e;});local=local.filter(x=>x!==optimistic);for(const row of rows){if(images.length){photos.set(row.id,images);row.has_photo=true;}delete row.image_data;delete row.image_list;}saved.push(...rows);attachments=[];updatePhoto();if(threadId)nameThread(threadId,text).catch(()=>{});redraw();input.value='';resize();status.textContent='Je réfléchis…';let response;try{const recent=saved.filter(row=>!rows.some(x=>x.id===row.id));let visual=images;if(!visual.length&&/\b(?:photos?|images?|captures?|celle-ci|celle-la|celles-ci|celles-la)\b/i.test(text)){const previous=recent.slice().reverse().find(r=>r.has_photo);if(previous){visual=photos.get(previous.id)||[];if(!visual.length){const rr=await scoped('agent_messages',idQuery(previous.id)+'&select=image_data,image_list&limit=1');visual=photoList(rr?.[0]);if(visual.length)photos.set(previous.id,visual);}}}
-const options={approve:approveInChat,active:visible};
+const identity=sessionIdentity();let learningGroups;
+const options={approve:approveInChat,active:visible,getLearningGroups:async()=>{if(learningGroups)return learningGroups;const older=await data('agent_messages','?select=role,content,has_photo,thread_id,created_at,id&order=created_at.desc,id.desc&limit=250');if(!visible()||sessionIdentity()?.uid!==identity?.uid||sessionIdentity()?.generation!==identity?.generation)return [];const groups=new Map();for(const item of older.reverse()){const key=item.thread_id||'default';if(key===(threadId||'default'))continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);}learningGroups=[...groups.values()];return learningGroups;}};
+
 let result=await autonomous(text,recent,visual,options);
 if(!result)result=await converse(text,recent,visual);
 let notice='';
 if(result.error){const message=errorText(result.error,result)+(result.detail?'\n'+result.detail:'');if(['session','sensitive','size','invalid'].includes(result.error)){response=message;reaction='confused';}else{notice='Mode autonome — '+message+'\n\n';status.textContent='Notre IA prend le relais…';result=await autonomous(text,recent,visual,{...options,fallback:true});}}
-if(!result.error){response=notice+String(result.reply||'').slice(0,6500);const created=await perform(result,approveInChat,visible,visual,text);if(created)response+='\n\n'+created;if(Array.isArray(result.reads)&&result.reads[0]){const read=await readForUser(result.reads[0],approveInChat,visible);if(read)reply(read);}if(Array.isArray(result.sources)&&result.sources.length)response+='\n\nSources Web :\n'+result.sources.slice(0,5).map(s=>s.title+' — '+s.url).join('\n');reaction=notice?'neutral':'happy';}}catch{reaction='error';response='Je n’ai pas pu terminer cette demande. Vérifie les données avant de réessayer.';}if(active()){try{const replies=await scoped('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reaction='error';reply(response+'\n\nRéponse non sauvegardée.');}}}
+if(!result.error){response=notice+String(result.reply||'').slice(0,6500);const created=await perform(result,approveInChat,visible,visual,text);if(created)response+='\n\n'+created;if(Array.isArray(result.reads)&&result.reads[0]){const read=await readForUser(result.reads[0],approveInChat,visible);if(read){reply(read);if(!result.local&&!notice&&result.reads.length===1&&!result.proposals?.length&&!result.sources?.length&&/^(?:Lecture privée :|Aucun résultat dans les 30 derniers éléments\.)/.test(read))await observeRead(text,result.reads[0],visual,identity?.uid);}}if(Array.isArray(result.sources)&&result.sources.length)response+='\n\nSources Web :\n'+result.sources.slice(0,5).map(s=>s.title+' — '+s.url).join('\n');reaction=notice?'neutral':'happy';}}catch{reaction='error';response='Je n’ai pas pu terminer cette demande. Vérifie les données avant de réessayer.';}if(active()){try{const replies=await scoped('agent_messages','','POST',{role:'assistant',content:response.slice(0,8000)});saved.push(...replies);redraw();}catch{reaction='error';reply(response+'\n\nRéponse non sauvegardée.');}}}
   input.value='';resize();hint();
  }catch{reaction='error';status.textContent='Opération non confirmée. Réessaie. Une suppression peut avoir été partielle.';try{await load();}catch{}}
  finally{busy=false;updatePhoto();input.readOnly=false;resize();mood(reaction);flush();}
