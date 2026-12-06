@@ -1,4 +1,4 @@
-import {data} from '../core/data.js?v=9.47';
+import {data} from '../core/data.js?v=9.50';
 import {sessionIdentity} from '../core/auth.js';
 import {SUPABASE_URL} from '../core/config.js';
 import {node,button} from '../core/dom.js';
@@ -20,6 +20,23 @@ export function renderReminders(root){
   d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
  install.onclick=promptInstall;drawInstall();
+ const pair=button('Jumeler le raccourci installé','settings-row'),pairStatus=node('p','','settings-info');
+ intro.append(pair,pairStatus);
+ pair.onclick=async()=>{
+  if(pair.disabled)return;
+  if(!consent){promptInstall();return;}
+  pair.disabled=true;
+  try{
+   const code=hex(crypto.getRandomValues(new Uint8Array(32)));
+   const hash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))));
+   if(await data('rpc/reminders_pair_begin','','POST',{p_hash:hash})!==true)throw Error();
+   pairStatus.textContent='Ouverture du raccourci Mon espace. Le jumelage expire après 5 minutes.';
+   location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Mon espace')+'&input=text&text='+encodeURIComponent(code);
+  }catch{pairStatus.textContent='Jumelage indisponible. Réessaie.';}finally{pair.disabled=false;}
+ };
+ const check=async()=>{try{const rows=await data('reminders_bridge_keys','?select=last_synced_at&limit=1');if(rows?.[0]?.last_synced_at)pairStatus.textContent='Synchronisation confirmée.';}catch{}};
+ const onReturn=()=>{if(!root.isConnected){document.removeEventListener('visibilitychange',onReturn);return;}if(!document.hidden)check();};
+ document.addEventListener('visibilitychange',onReturn);check();
 
  const legacy=node('details'),summary=node('summary','Configuration manuelle existante');legacy.append(summary);root.append(legacy);
  const g=node('div','','settings-group'),state=node('p','Vérification…','settings-info'),create=button('Générer une clé privée','settings-row'),revoke=button('Déconnecter Rappels','settings-row'),copyUrl=button('Copier l’adresse de synchronisation','settings-row'),copyKey=button('Copier la clé privée','settings-row'),secret=node('input'),info=node('p','La clé donne accès uniquement aux tâches et permet de les marquer terminées. Ne la partage pas.','settings-info');
