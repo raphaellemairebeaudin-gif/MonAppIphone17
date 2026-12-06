@@ -46,7 +46,7 @@ export async function neural(text,history,images,{fallback=false,approve=async()
  try{const raw=await new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>{cleanup();reject(Error('timeout'));},180000);function cleanup(){clearTimeout(timer);worker?.removeEventListener('message',message);worker?.removeEventListener('error',error);}function error(){cleanup();reject(Error('worker'));}function message(e){const m=e.data;if(m?.id!==id)return;if(m.type==='progress'){progress('Installation du moteur autonome : '+Math.round(m.progress*100)+' %');return;}cleanup();if(m.type==='result')resolve(m.content);else reject(Error('model'));}worker.addEventListener('message',message);worker.addEventListener('error',error);worker.postMessage({type:'generate',id,messages,audit:true});});
  loaded=true;if(!active()||sessionIdentity()?.uid!==identity.uid||sessionIdentity()?.generation!==identity.generation)return null;
  const result=parseNeural(raw);if(!result||result.kind==='external'||privateMode&&(result.proposals.length||result.reads.length)||!fallback&&!eligibleResult(identity.uid,result))return null;
- return result;
+ return {...result,models:related.length?['qwen','e5']:['qwen']};
  }catch{failedUntil=Date.now()+60000;close();return null;}finally{busy=false;if(worker){if(document.hidden)close();else idleTimer=setTimeout(close,90000);}}
 }
 
