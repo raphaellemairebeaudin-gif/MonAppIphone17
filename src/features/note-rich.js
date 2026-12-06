@@ -1,3 +1,4 @@
+import {applyPhotoGeometry,installPhotoControls} from './note-photo-controls.js?v=9.39';
 import {safePhoto,compressPhoto,RICH_LIMIT} from './note-photo.js?v=9.37';
 // Rich notes are always reconstructed from an allowlist, never trusted HTML.
 const tags=new Set(['IMG','P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','DEL','MARK','SPAN','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','A','HR','TABLE','TBODY','THEAD','TR','TD','TH']);
@@ -13,7 +14,7 @@ export function cleanRich(html){
   if(n.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH','FORM','TEMPLATE'].includes(n.tagName))return;
   if(!tags.has(n.tagName)){for(const child of n.childNodes)copy(child,parent);return;}
   const e=document.createElement(n.tagName.toLowerCase());
-  if(n.tagName==='IMG'){const src=safePhoto(n.getAttribute('src'));if(!src)return;e.src=src;e.alt='Photo';e.draggable=false;parent.append(e);return;}
+  if(n.tagName==='IMG'){const src=safePhoto(n.getAttribute('src'));if(!src)return;e.src=src;e.alt='Photo';applyPhotoGeometry(e,n.getAttribute('data-photo-width'),n.getAttribute('data-photo-x'));parent.append(e);return;}
   for(const c of n.classList)if(classes.has(c))e.classList.add(c);
   if(n.tagName==='A'){const url=safeLink(n.getAttribute('href'));if(url){e.setAttribute('href',url);e.target='_blank';e.rel='noopener noreferrer';}}
   if(n.tagName==='LI'&&n.getAttribute('data-checked')==='true')e.setAttribute('data-checked','true');
@@ -115,7 +116,7 @@ export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
    try{
     const src=await compressPhoto(file);
     if(epoch!==photoEpoch||!body.isConnected||body.closest('[hidden]'))return;
-    const img=document.createElement('img');img.src=src;img.alt='Photo';img.draggable=false;
+    const img=document.createElement('img');img.src=src;img.alt='Photo';applyPhotoGeometry(img,85,50);
     if(new TextEncoder().encode(cleanRich(body.innerHTML).innerHTML).length+src.length+256>RICH_LIMIT)throw Error('La note a atteint sa limite de stockage. Supprime une photo ou crée une autre note.');
     const r=position&&body.contains(position.startContainer)&&body.contains(position.endContainer)?position:document.createRange();
     if(r!==position)r.selectNodeContents(body);
@@ -206,8 +207,9 @@ export function attachRichEditor(body,toolbar,onChange,onPhotoStatus=()=>{}){
  body.addEventListener('input',changed);
  body.addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData?.getData('text/plain')||'';run('insertText',text);});
  body.addEventListener('drop',e=>e.preventDefault());
- body.addEventListener('click',e=>{if(e.target.tagName==='IMG'){e.preventDefault();removePhoto(e.target);return;}const a=e.target.closest('a');if(a)e.preventDefault();const li=e.target.closest('ul.note-checklist>li');if(li&&e.clientX<li.getBoundingClientRect().left+24){li.toggleAttribute('data-checked',!li.hasAttribute('data-checked'));if(li.hasAttribute('data-checked'))li.setAttribute('data-checked','true');changed();}});
+ body.addEventListener('click',e=>{if(e.target.tagName==='IMG'){e.preventDefault();return;}const a=e.target.closest('a');if(a)e.preventDefault();const li=e.target.closest('ul.note-checklist>li');if(li&&e.clientX<li.getBoundingClientRect().left+24){li.toggleAttribute('data-checked',!li.hasAttribute('data-checked'));if(li.hasAttribute('data-checked'))li.setAttribute('data-checked','true');changed();}});
  document.addEventListener('selectionchange',()=>{if(body.isConnected&&body.contains(getSelection()?.anchorNode)){remember();refresh();}});
+ const photos=installPhotoControls(body,()=>{range=null;onChange();refresh();},removePhoto,()=>busy||photoPending);
  build();
- return {cancelPhoto,isPhotoPending:()=>photoPending,load(row){cancelPhoto();range=null;mode='main';paletteOpen=false;highlightColor='violet';body.replaceChildren();if(row?.rich_body)body.append(...cleanRich(row.rich_body).childNodes);else body.textContent=row?.body||'';build();},read(){const cleaned=cleanRich(body.innerHTML);return {body:body.innerText,rich_body:cleaned.innerHTML};},setBusy(value){busy=value;body.contentEditable=value?'false':'true';for(const b of toolbar.querySelectorAll('button'))b.disabled=value;},reset(){range=null;mode='main';paletteOpen=false;build();}};
+ return {clearPhotoSelection:photos.clear,cancelPhoto,isPhotoPending:()=>photoPending,load(row){photos.clear();cancelPhoto();range=null;mode='main';paletteOpen=false;highlightColor='violet';body.replaceChildren();if(row?.rich_body)body.append(...cleanRich(row.rich_body).childNodes);else body.textContent=row?.body||'';build();},read(){const cleaned=cleanRich(body.innerHTML);return {body:body.innerText,rich_body:cleaned.innerHTML};},setBusy(value){if(value)photos.clear();busy=value;body.contentEditable=value?'false':'true';for(const b of toolbar.querySelectorAll('button'))b.disabled=value;},reset(){range=null;mode='main';paletteOpen=false;build();}};
 }

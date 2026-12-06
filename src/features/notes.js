@@ -1,5 +1,5 @@
 import {RICH_LIMIT} from './note-photo.js?v=9.37';
-import {attachRichEditor} from './note-rich.js?v=9.38';
+import {attachRichEditor} from './note-rich.js?v=9.39';
 import {icon} from '../core/icons.js';import {data} from '../core/data.js';import {node,button,field,statusNode,idQuery} from '../core/dom.js';
 export function renderNotes(root){const box=node('section','','organizer notes-screen'),status=statusNode(),list=node('div','','list'),search=node('input'),add=button('','notes-add'),form=node('form'),title=node('input'),body=node('div'),actions=node('div','','actions'),save=node('button','Enregistrer','primary'),cancel=button('Fermer'),del=button('Supprimer');let rows=[],selected=null,busy=false,dirty=false,lastLoad=0;search.type='search';search.placeholder='Rechercher une note';search.setAttribute('aria-label','Rechercher');title.required=true;title.maxLength=200;body.contentEditable='true';body.setAttribute('role','textbox');body.setAttribute('aria-multiline','true');body.setAttribute('spellcheck','true');const editorBar=node('div','','note-editor-bar'),editorLabel=node('span','Note','note-editor-label');
 const glyph=(name,path)=>{const svg=icon(name);if(path)svg.querySelector('path').setAttribute('d',path);return svg;};
@@ -26,7 +26,7 @@ function showList(){
 }
 async function load(){status.textContent='Chargement…';try{rows=await data('personal_notes','?select=id,title,body,created_at&order=created_at.desc,id.desc&limit=500');if(!box.isConnected)return;lastLoad=Date.now();showList();status.textContent='';}catch{status.textContent='Impossible de charger les notes.';}}
 async function open(row=null){if(busy)return;if(row){busy=true;status.textContent='Chargement de la note…';try{const full=await data('personal_notes',idQuery(row.id)+'&select=id,title,body,rich_body,created_at&limit=1');if(!box.isConnected||box.closest('[hidden]'))return;if(!full?.length)throw Error();row=full[0];}catch{status.textContent='Impossible d’ouvrir la note.';return;}finally{busy=false;}}selected=row?.id||null;title.value=row?.title||'';rich.load(row);dirty=false;editorLabel.textContent=row?'Modifier la note':'Nouvelle note';form.hidden=false;box.classList.add('editing-note');browse.hidden=true;del.hidden=!selected;status.textContent='';root.closest('#page').scrollTop=0;writingScroll.scrollTop=0;if(!row)title.focus({preventScroll:true});}
-function close(){rich.cancelPhoto();document.activeElement?.blur();form.hidden=true;box.classList.remove('editing-note');browse.hidden=false;selected=null;dirty=false;root.closest('#page').scrollTop=0;}
+function close(){rich.clearPhotoSelection();rich.cancelPhoto();document.activeElement?.blur();form.hidden=true;box.classList.remove('editing-note');browse.hidden=false;selected=null;dirty=false;root.closest('#page').scrollTop=0;}
 form.addEventListener('input',()=>dirty=true);search.addEventListener('input',showList);add.onclick=()=>open();let discardDialog=null;
 cancel.onclick=()=>{
  if(busy||discardDialog?.open)return;
@@ -71,4 +71,4 @@ del.onclick=()=>{
  };
  dialog.showModal();back.focus({preventScroll:true});
 };
-load();return {suspend(){rich.cancelPhoto();if(deleteDialog?.open&&!busy)deleteDialog.close();if(discardDialog?.open)discardDialog.close();},resume(){if(!busy&&form.hidden&&Date.now()-lastLoad>15000)load();}};}
+load();return {suspend(){rich.clearPhotoSelection();rich.cancelPhoto();if(deleteDialog?.open&&!busy)deleteDialog.close();if(discardDialog?.open)discardDialog.close();},resume(){if(!busy&&form.hidden&&Date.now()-lastLoad>15000)load();}};}

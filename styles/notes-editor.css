@@ -199,3 +199,14 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 
 /* Photo attachments flow with the text, never with the keyboard toolbar. */
 #app .note-body-input img{display:block;max-width:100%;height:auto;margin:10px auto;border-radius:12px;object-fit:contain;-webkit-user-drag:none}
+
+/* Photo selection: controls are outside editable HTML and follow the image. */
+#app .note-body-input img{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#app .note-body-input img.note-photo-selected{touch-action:none;outline:1.5px solid var(--ink);outline-offset:2px;cursor:grab}
+#app .note-photo-overlay{position:absolute;z-index:4;pointer-events:none}
+#app .note-photo-overlay[hidden]{display:none!important}
+#app .note-photo-overlay button{position:absolute;pointer-events:auto;touch-action:none;padding:0;margin:0;min-width:0;min-height:0;display:grid;place-items:center}
+#app .note-photo-trash{top:4px;left:4px;width:34px;height:34px;border-radius:50%;background:var(--surface);color:var(--lg-danger);border:1px solid var(--lg-rim);box-shadow:0 2px 6px var(--lg-depth)}
+#app .note-photo-trash svg{width:19px;height:19px}
+#app .note-photo-handle{bottom:0;right:0;width:44px;height:44px;border:0;border-radius:0;background:transparent;cursor:nwse-resize;box-shadow:none}
+#app .note-photo-handle::after{content:'';position:absolute;right:1px;bottom:1px;width:21px;height:21px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);border-bottom-right-radius:10px;filter:drop-shadow(0 0 1px var(--surface));pointer-events:none}
