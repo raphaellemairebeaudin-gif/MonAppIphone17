@@ -19,8 +19,8 @@ function showList(){
 }
 async function load(){status.textContent='Chargement…';try{rows=await data('personal_notes','?select=id,title,body,created_at&order=created_at.desc,id.desc&limit=500');if(!box.isConnected)return;lastLoad=Date.now();showList();status.textContent='';}catch{status.textContent='Impossible de charger les notes.';}}
 // Keep the save control outside the scrolling and clipped editor.
-function mountSave(){actions.classList.add('note-save-portal');document.body.append(actions);}
-function unmountSave(){actions.classList.remove('note-save-portal');form.append(actions);}
+function mountSave(){/* Save stays in the fixed editor shell. */}
+function unmountSave(){}
 function open(row=null){if(busy)return;selected=row?.id||null;title.value=row?.title||'';body.value=row?.body||'';dirty=false;editorLabel.textContent=row?'Modifier la note':'Nouvelle note';form.hidden=false;box.classList.add('editing-note');browse.hidden=true;del.hidden=!selected;status.textContent='';root.closest('#page').scrollTop=0;mountSave();if(!row)title.focus({preventScroll:true});}
 function close(){unmountSave();document.activeElement?.blur();form.hidden=true;box.classList.remove('editing-note');browse.hidden=false;selected=null;dirty=false;root.closest('#page').scrollTop=0;}
 form.addEventListener('input',()=>dirty=true);search.addEventListener('input',showList);add.onclick=()=>open();let discardDialog=null;

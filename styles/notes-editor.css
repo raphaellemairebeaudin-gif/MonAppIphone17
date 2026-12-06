@@ -47,8 +47,8 @@
  position:relative;inset:auto;height:var(--shell-height,100dvh);max-height:none
 }
 #app.shared-chrome[data-screen="notes"].keyboard-open:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
- position:relative;inset:auto;
- height:var(--note-visible-height,var(--shell-height,100dvh));max-height:none;width:100%;min-height:0;
+ position:fixed;inset:var(--note-visible-top,0px) 0 auto;
+ height:var(--note-visible-height,var(--shell-height,100dvh));max-height:var(--note-visible-height,var(--shell-height,100dvh));width:100%;min-height:0;
  transition:none
 }
 #app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
@@ -69,25 +69,17 @@
 #app .notes-screen.editing-note .note-editor-actions{position:static;inset:auto;flex:none;justify-content:flex-end;padding:4px 0 0;margin:0;pointer-events:auto;transition:none}
 @media(max-height:420px){#app.keyboard-open .note-editor-bar{margin-bottom:0}}
 
-/* The save capsule lives outside #app and #page while editing.
-   Its zero-height fixed anchor is never scrolled or resized with the text. */
-body > .note-save-portal{
- position:fixed;top:0;right:max(var(--gutter),calc((100% - 720px)/2));
- height:0;display:flex;justify-content:flex-end;z-index:12;
- margin:0;padding:0;pointer-events:none;overflow:visible
+
+/* Lock the document during native keyboard interaction, as on the Agent.
+   The actual note content can still scroll with native textarea inertia. */
+html.note-keyboard-lock,body.note-keyboard-lock{
+ height:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none
 }
-body > .note-save-portal .note-editor-save{
- transform:translate3d(0,calc(var(--note-save-y,var(--shell-height,100dvh)) - 100% - 12px - env(safe-area-inset-bottom)),0);
- pointer-events:auto;transition:none;will-change:transform;flex:none
+body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100%;min-height:0}
+#app.shared-chrome[data-screen="notes"].note-typing:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
+ position:fixed;top:var(--note-visible-top,0px);left:0;right:0;bottom:auto;
+ height:var(--note-visible-height,100dvh);max-height:var(--note-visible-height,100dvh);
+ min-height:0;overflow:hidden;transition:none
 }
-body > .note-save-portal.note-save-keyboard .note-editor-save{
- transform:translate3d(0,calc(var(--note-save-y,var(--shell-height,100dvh)) - 100% - 8px),0)
-}
-/* Reserve room for the floating capsule, with no dependency on scroll offset. */
-#app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
- padding-bottom:calc(72px + env(safe-area-inset-bottom))
-}
-#app.shared-chrome[data-screen="notes"].keyboard-open #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note){
- padding-bottom:64px
-}
-body:has(#app[hidden]) > .note-save-portal{display:none}
+#app .notes-screen.editing-note form>textarea{touch-action:pan-y;overscroll-behavior:contain}
+#app .notes-screen.editing-note .note-editor-actions{flex:0 0 auto;align-self:stretch;position:static;transform:none}
