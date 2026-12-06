@@ -1,0 +1,19 @@
+import {data} from '../core/data.js?v=9.47';
+import {sessionIdentity} from '../core/auth.js';
+import {SUPABASE_URL} from '../core/config.js';
+import {node,button} from '../core/dom.js';
+const endpoint=SUPABASE_URL+'/functions/v1/reminders-bridge';
+const hex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+export function renderReminders(root){
+ const g=node('div','','settings-group'),state=node('p','Vérification…','settings-info'),create=button('Générer une clé privée','settings-row'),revoke=button('Déconnecter Rappels','settings-row'),copyUrl=button('Copier l’adresse de synchronisation','settings-row'),copyKey=button('Copier la clé privée','settings-row'),secret=node('input'),info=node('p','La clé donne accès uniquement aux tâches et permet de les marquer terminées. Ne la partage pas.','settings-info');
+ secret.type='password';secret.readOnly=true;secret.hidden=true;copyKey.hidden=true;create.disabled=revoke.disabled=true;g.append(state,create,secret,copyKey,copyUrl,revoke,info);root.append(g);
+ const guide=node('div','','settings-group');guide.append(node('strong','Configuration iPhone'),node('p','Crée une liste « Mon espace » dans Rappels. Dans Raccourcis, utilise Obtenir le contenu de l’URL (GET), avec l’en-tête X-Reminders-Key et la clé privée. La réponse contient la liste tasks, avec id, title, date, time, priority, completed, skipped et marker. Recherche les rappels par leur marqueur dans les notes pour éviter les doublons.','settings-info'),node('p','Le raccourci doit être installé et testé sur ton iPhone. Une automatisation horaire peut ensuite le lancer. Rien ne se synchronise tant que le raccourci n’est pas configuré.','settings-info'));root.append(guide);
+ let key='',busy=false;
+ function show(connected){state.textContent=connected?'Clé active — raccourci iPhone à configurer ou déjà configuré.':'Non connecté';create.textContent=connected?'Remplacer la clé privée':'Générer une clé privée';create.disabled=busy;revoke.disabled=busy||!connected;}
+ async function refresh(){try{const rows=await data('reminders_bridge_keys','?select=created_at&limit=1');show(rows.length>0);}catch{state.textContent='Connexion indisponible.';create.disabled=true;revoke.disabled=true;}}
+ async function copy(value){try{await navigator.clipboard.writeText(value);state.textContent='Copié. Colle dans Raccourcis.';}catch{state.textContent='Copie impossible. Sélectionne la valeur manuellement.';}}
+ copyUrl.onclick=()=>copy(endpoint);copyKey.onclick=()=>{if(key)copy(key);};
+ create.onclick=async()=>{if(busy||!confirm('Générer une clé réservée aux tâches ? Une ancienne clé sera invalidée.'))return;busy=true;create.disabled=revoke.disabled=true;try{const uid=sessionIdentity()?.uid;if(!uid)throw Error();const next=hex(crypto.getRandomValues(new Uint8Array(32))),hash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(next))));const rows=await data('reminders_bridge_keys','?select=user_id&limit=1');const result=rows.length?await data('reminders_bridge_keys','?user_id=eq.'+uid,'PATCH',{token_hash:hash}):await data('reminders_bridge_keys','','POST',{user_id:uid,token_hash:hash});if(!result?.length)throw Error();key=next;secret.value=key;secret.hidden=false;copyKey.hidden=false;}catch{state.textContent='Création non confirmée.';}finally{busy=false;await refresh();}};
+ revoke.onclick=async()=>{if(busy||!confirm('Révoquer la clé du raccourci ? Les rappels déjà créés seront conservés.'))return;busy=true;create.disabled=revoke.disabled=true;try{const uid=sessionIdentity()?.uid;if(!uid)throw Error();await data('reminders_bridge_keys','?user_id=eq.'+uid,'DELETE');key='';secret.value='';secret.hidden=copyKey.hidden=true;}catch{state.textContent='Révocation non confirmée.';}finally{busy=false;await refresh();}};
+ refresh();
+}
