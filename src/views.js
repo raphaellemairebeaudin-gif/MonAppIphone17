@@ -1,4 +1,4 @@
-import {renderFinance} from './features/finance-ui.js?v=9.64';
+import {renderFinance} from './features/finance-ui.js?v=9.69';
 import {icon} from './core/icons.js';
 import {renderSettings} from './features/settings-ui.js?v=9.55';
 import {startMessage} from './features/goal-chat.js';
@@ -6,8 +6,8 @@ import {renderGoals} from './features/goals-ui.js?v=9.63';
 import {renderInsights} from './features/insights.js?v=9.63';
 import {renderReview} from './features/review-ui.js?v=6.0';
 import {domains} from './features/review-engine.js';
-import {renderTasks} from './features/tasks.js?v=9.68';
-import {renderNotes} from './features/notes.js?v=9.63';
+import {renderTasks} from './features/tasks.js?v=9.69';
+import {renderNotes} from './features/notes.js?v=9.69';
 import {renderAgent} from './features/agent.js?v=9.63';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 function panel(title,body){const n=el('section','','panel');n.append(el('strong',title),el('p',body));return n;}
