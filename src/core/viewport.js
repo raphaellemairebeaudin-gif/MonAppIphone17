@@ -32,7 +32,8 @@ export function installViewport(app){
    }
    if(height!==lastHeight){app.style.setProperty('--note-visible-height',height+'px');lastHeight=height;}
    if(top!==lastTop){app.style.setProperty('--note-visible-top',top+'px');lastTop=top;}
-   if(window.scrollY||window.scrollX)window.scrollTo(0,0);
+   // Never reset document scroll during native momentum. The fixed shell
+   // already follows visualViewport; resetting scroll interrupts WebKit's fling.
    return;
   }
   release();

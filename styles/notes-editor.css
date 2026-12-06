@@ -89,7 +89,7 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
    is visible, so even a short note can be moved up and down. */
 #app .notes-screen.editing-note .note-writing-scroll{
  flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
- -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-y:none;
  touch-action:pan-y;scrollbar-width:none;overflow-anchor:none;
 }
 #app .note-writing-scroll::-webkit-scrollbar{display:none}
@@ -102,5 +102,14 @@ body.note-keyboard-lock:has(#app:not([hidden])){position:fixed;inset:0;width:100
 #app .note-body-mirror{visibility:hidden;pointer-events:none;user-select:none}
 #app .notes-screen.editing-note .note-body-input{
  position:absolute;inset:0;width:100%;height:100%;min-height:0!important;resize:none;overflow:hidden;
- touch-action:pan-y;overscroll-behavior:auto
+ touch-action:pan-y;overscroll-behavior:none
+}
+
+/* Keep momentum within the writing scroller. Hidden ancestors must not
+   become competing programmatic scroll containers during a fast fling. */
+@supports (overflow:clip){
+ #app.shared-chrome[data-screen="notes"] #page:has(.page-host[data-view="notes"]:not([hidden]) .editing-note),
+ #app [data-view="notes"]:not([hidden]):has(.editing-note),
+ #app .notes-screen.editing-note,
+ #app .notes-screen.editing-note form{overflow:clip}
 }
