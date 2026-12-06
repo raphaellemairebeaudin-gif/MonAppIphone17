@@ -10,7 +10,7 @@ import {verifyUnderstanding} from './understanding-check.js?v=6.16';
 import {understand} from './learning.js?v=6.16';
 import {answer} from './assistant-engine.js?v=6.16';
 import {data} from '../core/data.js?v=6.2';
-import {memoryCommand,matchesMemory} from './memory-commands.js';
+import {memoryCommand,matchesMemory} from './memory-commands.js?v=9.45';
 import {node,idQuery} from '../core/dom.js';
 export function renderAgent(root,initialMessage=null,threadId=null){
  const filter=threadFilter(threadId);const scoped=(table,query='',method='GET',body)=>table==='agent_messages'?data(table,method==='POST'?query:(query?query+'&':'?')+filter,method,method==='POST'?{...body,thread_id:threadId}:body):data(table,query,method,body);
@@ -66,7 +66,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  e.preventDefault();const text=input.value.trim()||(attachments.length?'Analyse ces photos.':'');if(!canSend())return;const images=attachments.slice();
  busy=true;send.disabled=true;input.readOnly=true;let reaction='neutral';mood('thinking');
  try{
-  const cmd=memoryCommand(text);if(images.length&&(cmd.kind!=='normal'||paused)){status.textContent='Les photos ne sont pas envoyées en mode privé ou avec une commande mémoire.';return;}if(images.length&&!v9Enabled()){status.textContent='Autorise le moteur dans Paramètres → Intelligence avant d’envoyer une photo.';return;}if(cmd.kind==='unclear')reaction='confused';else if(cmd.kind!=='normal'&&cmd.kind!=='private')reaction='neutral';
+  const cmd=memoryCommand(text);if(images.length&&(cmd.kind!=='normal'||paused)){status.textContent=paused?'La mémoire est suspendue dans cette discussion. Réactive-la avant d’envoyer des photos.':'Cette demande ressemble à une commande mémoire. Retire les photos ou reformule la commande.';return;}if(images.length&&!v9Enabled()){status.textContent='Autorise le moteur dans Paramètres → Intelligence avant d’envoyer une photo.';return;}if(cmd.kind==='unclear')reaction='confused';else if(cmd.kind!=='normal'&&cmd.kind!=='private')reaction='neutral';
   if(cmd.kind!=='normal'){context=null;goalDraft=null;choices=[];}
   if(cmd.kind==='conversation'){
    if(!await approveInChat('Supprimer tout l’historique de cette conversation ? Tes souvenirs enregistrés, notes et tâches restent intacts.'))return;

@@ -11,7 +11,16 @@ export function memoryCommand(text){
  if(forget)return {kind:'match',term:forget[1].trim()};
  const privatePrefix=text.match(/^\s*(?:ne\s+(?:retiens|mémorise|memorise|garde|enregistre)\s+pas|hors mémoire|hors memoire)\s*:\s*(.+)$/is);
  if(privatePrefix)return {kind:'private',content:privatePrefix[1].trim()};
- if(/\b(?:oublie|oublier|ne pas (?:retenir|memoriser|garder|enregistrer)|ne (?:retiens|memorise|garde|enregistre) pas|ne (?:retiens|memorise|garde|enregistre) plus)\b/.test(n))return {kind:'unclear'};
+ // Distinguish memory requests from completeness instructions.
+ const prefix=n.replace(/^(?:(?:je (?:veux|veut|voudrais|souhaite)|j aimerais) que tu |(?:peux|pourrais) tu |s il te plait |stp )+/,'');
+ const forgetRequest=/^(?:oubli(?:e|es|er)|efface de ta memoire|supprime de ta memoire)\b/.test(prefix)&&!/^oubli(?:e|es) pas\b/.test(prefix);
+ const privacyRequest=/^(?:ne (?:retiens|retiennes|memorises?|gardes?|enregistres?) (?:pas|plus)|ne pas (?:retenir|memoriser|garder|enregistrer)|hors memoire)\b/.test(prefix);
+ const noteInstruction=/^(?:ne (?:gardes?|enregistres?) pas|ne pas (?:garder|enregistrer))\b.*\b(?:dans|sur|a) (?:la|ma|cette|une) note\b/.test(prefix);
+ const explicitMemory=/\b(?:dans (?:ta|la) memoire|de ta memoire|dans (?:ton|l) historique|hors memoire)\b/.test(n)&&/\b(?:oubli(?:e|es|er)|ne pas|ne (?:retiens|memorises?|gardes?|enregistres?)|efface|supprime)\b/.test(n);
+ // Preserve the conservative privacy guard for embedded genuine requests,
+ // but exclude explicit note instructions and "do not forget" wording.
+ const embeddedPrivacy=/\b(?:ne pas (?:retenir|memoriser|garder|enregistrer)|ne (?:retiens|retiennes|memorises?|gardes?|enregistres?) (?:pas|plus))\b/.test(n)&&!/\b(?:ne (?:gardes?|enregistres?) pas|ne pas (?:garder|enregistrer))\b[^.!?;]*\b(?:dans|sur|a) (?:la|ma|cette|une) note\b/.test(n);
+ if(forgetRequest||explicitMemory||embeddedPrivacy||privacyRequest&&!noteInstruction)return {kind:'unclear'};
  return {kind:'normal',content:text};
 }
 export function matchesMemory(content,term){return normalize(content).includes(normalize(term));}
