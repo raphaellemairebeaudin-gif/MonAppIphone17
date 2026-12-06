@@ -1,5 +1,5 @@
 import {node,button} from '../core/dom.js';
-import {icon} from '../core/icons.js';
+import {icon} from '../core/icons.js?v=9.64';
 import {financeSnapshot,financeTransactions,money,accountLabels,totals,transactionAmount} from './finance-store.js?v=9.64';
 import {renderImport} from './transaction-import.js';
 import {renderReview} from './review-ui.js?v=6.0';
