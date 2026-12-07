@@ -1,4 +1,3 @@
-import {mountGoldMesh} from './logo-mesh.js?v=10.7';
 let mood='neutral',timer=0;const allowed=new Set(['neutral','thinking','happy','confused','error','listening']);
 export function setMascotMood(next){if(!allowed.has(next))return;mood=next;clearTimeout(timer);for(const el of document.querySelectorAll('agent-mascot'))el.dataset.mood=next;if(!['neutral','thinking','listening'].includes(next))timer=setTimeout(()=>setMascotMood('neutral'),2200);}
 export function moodForIntent(intent,knowledge=null){if(!intent||intent.confidence==='uncertain'||['unknown','multi','uncertainAction','taskClarify','topicClarify','ambiguousConfirmation','noteAction','taskCreateHelp'].includes(intent.kind))return 'confused';if(intent.kind==='publicDefinition')return knowledge?.extract&&!knowledge.unavailable?'happy':'confused';if(intent.kind==='addTask'&&(!intent.payload||intent.payload.error)||intent.kind==='learning'&&!intent.valid)return 'confused';return intent.confidence==='recognized'?'happy':'neutral';}
@@ -44,18 +43,9 @@ class AgentSymbol extends HTMLElement{
    if(!this.isConnected||!stage.isConnected)return;
    if(this.classList.contains('identity-nav'))stage.replaceChildren(layer('identity-static',a.full));
    else stage.replaceChildren(layer('identity-ring identity-ring-back',a.ring),layer('identity-star',a.star),layer('identity-ring identity-ring-front',a.ring));
-   if(!this.classList.contains('identity-nav')&&!this.classList.contains('identity-flight')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)this.tryMesh(stage);
   }).catch(()=>{}).finally(()=>delete this.dataset.loading);
  }
- tryMesh(stage){
-  if(!this.isConnected||this.mesh||!this.getClientRects().length||!this.clientWidth||this.closest('[hidden]'))return;
-  const canvas=document.createElement('canvas');canvas.className='identity-mesh';canvas.setAttribute('aria-hidden','true');this.append(canvas);
-  const fallback=()=>{this.mesh?.dispose();this.mesh=null;canvas.remove();this.classList.remove('mesh-ready');};
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();},{once:true});
-  let model=null;try{model=mountGoldMesh(this,canvas);}catch{}
-  if(!model){fallback();return;}this.mesh=model;this.classList.add('mesh-ready');
- }
- disconnectedCallback(){this.mesh?.dispose();this.mesh=null;this.classList.remove('mesh-ready');this.replaceChildren();delete this.dataset.loading;}
+ disconnectedCallback(){this.replaceChildren();delete this.dataset.loading;}
 }
 if(!customElements.get('agent-mascot'))customElements.define('agent-mascot',AgentSymbol);
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('motion-paused',document.hidden));

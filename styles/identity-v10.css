@@ -175,3 +175,7 @@ agent-mascot canvas.identity-mesh{position:absolute;inset:0;z-index:3;visibility
 agent-mascot.mesh-ready canvas.identity-mesh{visibility:visible}
 agent-mascot.mesh-ready .identity-fallback{visibility:hidden}
 agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:paused!important}
+
+/* Keep the original extracted artwork only; compact manual refresh. */
+#app .finance-title-row .finance-icon{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;padding:9px;background:var(--card);color:var(--gold);border:1px solid var(--line)}
+#app .finance-title-row .finance-icon svg{width:20px;height:20px}
