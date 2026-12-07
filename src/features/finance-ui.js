@@ -9,8 +9,8 @@ const section=()=>node('section','','finance-glass');
 const accountKey=a=>JSON.stringify([a.connection_id,a.account_id]);
 export function renderFinance(root,{settings,budget,goals}={}){
  const box=node('section','','finance-screen'),overview=node('div'),accounts=node('div'),status=node('p','','finance-status');status.setAttribute('role','status');
- const refresh=button('','finance-icon');refresh.append(icon('refresh'));refresh.setAttribute('aria-label','Actualiser les données enregistrées');refresh.title='Actualiser';const head=node('h1','Finances','v10-title');const mask=button('Masquer les montants','finance-mask');let masked=false;mask.onclick=()=>{masked=!masked;box.classList.toggle('finance-masked',masked);mask.textContent=masked?'Afficher les montants':'Masquer les montants';mask.setAttribute('aria-pressed',String(masked));for(const e of box.querySelectorAll('.finance-big,.finance-balance,.finance-amount,.finance-metric strong'))e.setAttribute('aria-hidden',String(masked));};
- const manage=button('Gérer','finance-link');manage.onclick=settings;const flow=node('section','','finance-flow'),range=node('div','','finance-period');let chartPeriod='all',flowRevision=0,flowHistory=null,historyLoad=null;const flowPending=true;for(const [v,label] of [['week','Semaine'],['month','Mois'],['year','Année'],['all','Tout']]){const b=button(label);b.dataset.period=v;b.setAttribute('aria-pressed',String(v===chartPeriod));b.onclick=()=>{chartPeriod=v;drawFlow();};range.append(b);}const titleRow=node('div','','finance-title-row');titleRow.append(head,mask,refresh);box.append(titleRow,overview,range,flow,status,heading('Mes comptes et cartes',manage),accounts);root.append(box);
+ const head=node('h1','Finances','v10-title');
+ const manage=button('Gérer','finance-link');manage.onclick=settings;const flow=node('section','','finance-flow'),range=node('div','','finance-period');let chartPeriod='all',flowRevision=0,flowHistory=null,historyLoad=null;const flowPending=true;for(const [v,label] of [['week','Semaine'],['month','Mois'],['year','Année'],['all','Tout']]){const b=button(label);b.dataset.period=v;b.setAttribute('aria-pressed',String(v===chartPeriod));b.onclick=()=>{chartPeriod=v;drawFlow();};range.append(b);}const titleRow=node('div','','finance-title-row');titleRow.append(head);box.append(titleRow,overview,range,flow,status,heading('Mes comptes et cartes',manage),accounts);root.append(box);
  let snapshot=null,revision=0,lastLoad=0,loading=null,mode='main',visibilityDirty=false;
  function drawOverview(){overview.replaceChildren();const card=section();card.classList.add('finance-overview');const groups=totals(snapshot.accounts);
  if(!groups.length){card.append(node('small','Solde des comptes'),node('strong','—','finance-big'),node('p',snapshot.connections.length?'Aucun solde affiché pour le moment.':'Connecte ton institution pour afficher tes soldes.'));if(!snapshot.connections.length){const b=button('Connecteurs','finance-link');b.onclick=settings;card.append(b);}}
@@ -20,7 +20,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  async function drawFlow(){
  const rev=++flowRevision,snap=snapshot;for(const b of range.children)b.setAttribute('aria-pressed',String(b.dataset.period===chartPeriod));
  if(!snap?.accounts.length){flow.replaceChildren(node('p','Sélectionne les comptes à afficher dans tes connecteurs.'));return;}
- if(snap.partial){flow.replaceChildren(node('p','Certaines données sont indisponibles. Actualise les finances avant de consulter le graphique.'));return;}
+ if(snap.partial){flow.replaceChildren(node('p','Certaines données sont indisponibles. Réessaie en rouvrant Finances.'));return;}
  if(!flowHistory)flow.replaceChildren(node('p','Chargement de l’historique de tous les comptes sélectionnés…'));
  try{
  if(!flowHistory){if(!historyLoad||historyLoad.snapshot!==snap){const job={snapshot:snap};job.promise=allVisibleFinanceTransactions(snap,()=>box.isConnected&&snapshot===snap);historyLoad=job;}const result=await historyLoad.promise;if(snapshot!==snap||!box.isConnected)return;if(result!==null)flowHistory=result;}
@@ -43,7 +43,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  }else chart.append(node('p','Aucun mouvement de revenu ou de dépense classé.'));
  const m=node('div','','finance-metrics');m.append(metric('Revenus',money(g.income,g.currency)),metric('Dépenses',money(g.expense,g.currency)));chart.append(m);flow.append(chart);}
  
- }catch{if(rev===flowRevision){historyLoad=null;flow.replaceChildren(node('p','Historique temporairement indisponible. Réessaie avec Actualiser.'));}}
+ }catch{if(rev===flowRevision){historyLoad=null;flow.replaceChildren(node('p','Historique temporairement indisponible. Réessaie en rouvrant Finances.'));}}
  }
  let detail=null,detailRevision=0,detailKey=null;
  function closeAccount(){detailRevision++;detail?.remove();detail=null;detailKey=null;box.hidden=false;mode='main';const page=root.closest('#page');if(page)page.scrollTop=accountScroll;}
@@ -58,7 +58,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
   const info=node('div','','finance-metrics');for(const [label,key] of [['Disponible','available_cents'],['Limite','limit_cents'],['Solde du relevé','statement_balance_cents'],['Paiement minimum','minimum_payment_cents']])if(a[key]!=null)info.append(metric(label,money(a[key],a.currency)));if(a.payment_due_on)info.append(metric('Échéance',date(a.payment_due_on)));
   const query=node('input');query.type='search';query.placeholder='Rechercher une transaction';query.setAttribute('aria-label','Rechercher dans ce compte');
   const list=node('div','','finance-transaction-list'),show=button('Voir plus','finance-link'),message=node('p','Chargement…','finance-status');show.hidden=true;
-  panel.append(back,title,sub,balance,info,heading('Transactions'),query,message,list,show);panel.classList.toggle('finance-masked',masked);
+  panel.append(back,title,sub,balance,info,heading('Transactions'),query,message,list,show);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   let source=[],limit=50;const rev=++detailRevision;
   function renderRows(){list.replaceChildren();const term=query.value.trim().toLocaleLowerCase('fr');const found=source.filter(t=>String(t.description||'').toLocaleLowerCase('fr').includes(term));for(const t of found.slice(0,limit)){const row=node('div','','finance-transaction'),copy=node('div','','finance-transaction-copy');copy.append(node('strong',t.description),node('small',date(t.occurred_on)+(t.pending?' · En attente':'')));row.append(copy,node('strong',transactionAmount(t),'finance-amount '+(t.flow_direction==='inflow'?'positive':'')));list.append(row);}message.textContent=found.length?'':term?'Aucun résultat.':'Aucune transaction enregistrée pour ce compte.';show.hidden=found.length<=limit;}
@@ -68,5 +68,21 @@ export function renderFinance(root,{settings,budget,goals}={}){
  function drawAccounts(){accounts.replaceChildren();if(!snapshot.accounts.length){accounts.append(node('p','Aucun compte sélectionné.'));return;}
  const group=node('div','','finance-accounts');for(const a of snapshot.accounts){const card=button('','finance-account-tap'),mark=node('span','','finance-symbol'),copy=node('span','','finance-account-copy');mark.append(icon(a.account_type==='credit'?'card':'finance'));copy.append(node('strong',a.name),node('small',(accountLabels[a.account_type]||'Compte')+(a.mask?' · •••• '+a.mask:'')));card.append(mark,copy,node('strong',money(a.balance_cents,a.currency),'finance-balance'),icon('chevron'));card.onclick=()=>openAccount(a);group.append(card);}accounts.append(group);}
  async function load(force=false){if(loading){if(force){await loading;return load(true);}return loading;}visibilityDirty=false;const rev=++revision;const job=(async()=>{try{const next=await financeSnapshot();if(rev!==revision||!box.isConnected)return;const changed=!snapshot||JSON.stringify(snapshot)!==JSON.stringify(next);snapshot=next;lastLoad=Date.now();flowHistory=null;historyLoad=null;if(changed||force){drawOverview();drawAccounts();}drawFlow();status.textContent=next.partial?'Certaines données sont temporairement indisponibles.':'';}catch{if(box.isConnected)status.textContent='Impossible d’actualiser les finances.';}})();loading=job;try{await job;}finally{if(loading===job)loading=null;}}
- refresh.onclick=async()=>{if(refresh.disabled)return;refresh.disabled=true;let failed=false;try{const {connections}=await bankCall({action:'list'});for(const c of connections||[]){try{await bankCall({action:'sync',id:c.id});}catch{failed=true;}}}catch{failed=true;}finally{await load(true);if(failed)status.textContent='Certaines connexions n’ont pas pu être synchronisées.';refresh.disabled=false;}};const visibilityChanged=()=>{if(!root.isConnected){window.removeEventListener('finance-visibility-changed',visibilityChanged);return;}if(mode==='account')closeAccount();visibilityDirty=true;flowRevision++;revision++;flowHistory=null;historyLoad=null;snapshot=null;flow.replaceChildren(node('p','Actualisation…'));overview.replaceChildren();accounts.replaceChildren();if(mode==='main')load(true);};window.addEventListener('finance-visibility-changed',visibilityChanged);load();return {create(){settings?.();},resume(){if(mode==='account')closeAccount();if(mode==='main')load(visibilityDirty);}};
+ // Refresh only on an actual visit, never during hidden page preloading.
+ let syncing=null,lastSyncAttempt=0;
+ const visible=()=>root.isConnected&&!root.closest('[hidden]')&&!document.hidden;
+ async function autoSync(){
+  if(!visible()||mode!=='main')return;
+  if(syncing)return syncing;
+  // Coalesce rapid navigation and foreground events; no new Link or Item.
+  if(Date.now()-lastSyncAttempt<60000)return load();
+  if(!navigator.onLine)return load();
+  lastSyncAttempt=Date.now();
+  const job=(async()=>{let failed=false;try{
+   const {connections}=await bankCall({action:'list'});
+   for(const c of connections||[]){if(!root.isConnected)break;if(c.status==='reauthentication')continue;try{await bankCall({action:'sync',id:c.id});}catch{failed=true;}}
+  }catch{failed=true;}finally{if(root.isConnected){const selected=mode==='account'?detailKey:null;await load(true);if(selected&&mode==='account'&&detailKey===selected){const updated=snapshot?.accounts.find(a=>accountKey(a)===selected);if(updated){const savedScroll=accountScroll;await openAccount(updated);accountScroll=savedScroll;}else closeAccount();}if(failed)status.textContent='Synchronisation partielle. Données enregistrées affichées.';}}})();
+  syncing=job;try{await job;}finally{if(syncing===job)syncing=null;}
+ }
+const visibilityChanged=()=>{if(!root.isConnected){window.removeEventListener('finance-visibility-changed',visibilityChanged);return;}if(mode==='account')closeAccount();visibilityDirty=true;flowRevision++;revision++;flowHistory=null;historyLoad=null;snapshot=null;flow.replaceChildren(node('p','Actualisation…'));overview.replaceChildren();accounts.replaceChildren();if(mode==='main')load(true);};window.addEventListener('finance-visibility-changed',visibilityChanged);load().then(()=>{if(visible())autoSync();});return {create(){settings?.();},resume(){if(mode==='account')closeAccount();if(mode==='main'){load(visibilityDirty);autoSync();}}};
 }
