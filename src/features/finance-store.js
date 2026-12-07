@@ -20,3 +20,33 @@ export async function financeTransactions(connections,{account=null,offset=0,lim
 }
 export function totals(accounts){const groups=new Map();for(const a of accounts){const currency=a.currency;if(!groups.has(currency))groups.set(currency,{currency,assets:0,debt:0,assetsKnown:0,debtKnown:0,missing:0});const g=groups.get(currency);if(a.balance_cents==null||!Number.isSafeInteger(Number(a.balance_cents))||a.account_type==='other'){g.missing++;continue;}if(['credit','loan'].includes(a.account_type)){g.debt+=Number(a.balance_cents);g.debtKnown++;}else{g.assets+=Number(a.balance_cents);g.assetsKnown++;}}return [...groups.values()];}
 export function transactionAmount(t){const amount=Math.abs(Number(t.amount_cents));if(!Number.isSafeInteger(amount))return '—';const formatted=money(amount,t.currency||'CAD');return t.flow_direction==='inflow'?'+'+formatted:t.flow_direction==='outflow'?'−'+formatted:formatted;}
+
+export async function allVisibleFinanceTransactions(snapshot,stillCurrent=()=>true){
+ const allowed=new Set(snapshot.accounts.map(a=>JSON.stringify([a.connection_id,a.account_id])));
+ if(!allowed.size)return [];const seen=new Set(),out=[];let offset=0;
+ for(;;){if(!stillCurrent())return null;const result=await financeTransactions(snapshot.connections,{offset,limit:400,period:'all'});if(!stillCurrent())return null;
+ for(const t of result.rows){const account=JSON.stringify([t.connection_id,t.account_id]),id=JSON.stringify([t.connection_id,t.transaction_id]);if(allowed.has(account)&&!seen.has(id)){seen.add(id);out.push(t);}}
+ if(!result.more)return out;if(!result.rows.length)throw Error('Pagination incomplète');offset+=result.rows.length;
+ }
+}
+export function chartRange(period,today,first){
+ const start=new Date(today+'T00:00:00Z');
+ if(period==='week')start.setUTCDate(start.getUTCDate()-6);
+ else if(period==='month')start.setUTCMonth(start.getUTCMonth(),1);
+ else if(period==='year')start.setUTCMonth(0,1);
+ else if(first&&first<=today)return [first,today];
+ return [start.toISOString().slice(0,10),today];
+}
+export function aggregateFinanceHistory(transactions,accounts,{start,end,includePending=true}){
+ const selected=new Set(accounts.map(a=>JSON.stringify([a.connection_id,a.account_id]))),groups=new Map(),seen=new Set();
+ for(const t of transactions){if(!selected.has(JSON.stringify([t.connection_id,t.account_id]))||typeof t.occurred_on!=='string'||t.occurred_on<start||t.occurred_on>end||!/^\d{4}-\d{2}-\d{2}$/.test(t.occurred_on))continue;
+ const id=JSON.stringify([t.connection_id,t.transaction_id]);if(seen.has(id))continue;seen.add(id);
+ const currency=t.currency||'CAD';if(!groups.has(currency))groups.set(currency,{currency,income:0,expense:0,pending:0,transfers:0,unknown:0,count:0,days:new Map()});const g=groups.get(currency);
+ if(t.pending){g.pending++;if(!includePending)continue;}
+ g.count++;if(t.flow_direction==='transfer'){g.transfers++;continue;}
+ if(!['inflow','outflow'].includes(t.flow_direction)||t.amount_cents==null||!Number.isSafeInteger(Number(t.amount_cents))){g.unknown++;continue;}
+ const a=Math.abs(Number(t.amount_cents));g[t.flow_direction==='inflow'?'income':'expense']+=a;g.days.set(t.occurred_on,(g.days.get(t.occurred_on)||0)+(t.flow_direction==='inflow'?a:-a));
+ }
+ const from=Date.parse(start+'T00:00:00Z'),to=Date.parse(end+'T00:00:00Z');
+ return [...groups.values()].map(g=>{let total=0;const points=[{date:start,value:0}];for(let d=from;d<=to;d+=86400000){const day=new Date(d).toISOString().slice(0,10);total+=g.days.get(day)||0;points.push({date:day,value:total});}return {...g,points,net:total};});
+}

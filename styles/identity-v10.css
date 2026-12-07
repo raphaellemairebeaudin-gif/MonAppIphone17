@@ -54,3 +54,17 @@ html,body,#app,#login,#launch,#settings-overlay,.agent-drawer{background:#0c0c0c
 #app .life-grid .tile{min-height:105px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;text-align:left;padding:15px}
 #app .life-grid .tile>svg:last-child{display:none}
 #app .life-grid .life-symbol{background:transparent;color:var(--gold)}
+
+#app .finance-period button{font-size:12px;min-width:0;padding:4px}
+#app .finance-pending{min-height:44px;align-self:flex-end;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:12px}
+#app .finance-pending[aria-pressed=true]{color:var(--gold);border-color:#665335}
+#app .finance-chart-card{display:grid;gap:10px;padding:16px 12px;background:var(--card);border-radius:20px;border:1px solid var(--line)}
+#app .finance-chart-top{display:grid;gap:6px}
+#app .finance-chart-top .finance-big{font-size:28px;color:var(--gold)}
+#app .finance-chart-dates{display:flex;justify-content:space-between;font-size:12px}
+#app .finance-chart-cursor{width:100%;height:32px;min-height:0;padding:0;accent-color:var(--gold);background:transparent;border:0}
+#app .finance-chart-value{color:var(--gold);font-variant-numeric:tabular-nums}
+#app .finance-masked .finance-chart-value{font-size:0!important}
+#app .finance-masked .finance-chart-value::after{content:'••••';font-size:18px;color:var(--muted)}
+#app .finance-masked .finance-chart-cursor{visibility:hidden}
+#app .finance-flow .finance-metric{background:var(--soft)}
