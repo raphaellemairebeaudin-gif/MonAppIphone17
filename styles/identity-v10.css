@@ -187,3 +187,16 @@ agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:p
 #app.shared-chrome nav button[data-page=agent] .identity-nav{width:36px;height:36px;flex:none}
 #app.shared-chrome nav button[aria-current=page]{color:var(--gold)}
 #app.shared-chrome nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+
+/* Connected institution: the outer glass group is the only surface. */
+.settings-shell .connector-results .settings-group > button.connector-row{
+ appearance:none;-webkit-appearance:none;background:transparent!important;
+ border:0!important;border-radius:0;box-shadow:none!important;
+ outline:none;margin:0;width:100%;color:var(--ink);
+}
+.settings-shell .connector-results .settings-group > button.connector-row + button.connector-row{
+ border-top:1px solid var(--line)!important;
+}
+.settings-shell .connector-results .settings-group > button.connector-row:focus-visible{
+ outline:2px solid var(--gold);outline-offset:-2px;border-radius:12px;
+}
