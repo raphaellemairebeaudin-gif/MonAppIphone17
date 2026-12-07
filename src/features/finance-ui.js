@@ -1,4 +1,4 @@
-import {bankCall} from './bank-connector.js?v=9.77';
+import {bankCall} from './bank-connector.js?v=9.78';
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
 import {financeSnapshot,financeTransactions,money,accountLabels,totals,transactionAmount} from './finance-store.js?v=9.76';
