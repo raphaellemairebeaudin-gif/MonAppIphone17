@@ -167,3 +167,11 @@ agent-mascot canvas.identity-mesh{display:block;width:100%;height:100%;object-fi
 #app .finance-detail-balance strong{font-size:35px;color:var(--gold)}
 #app .finance-account-page input{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 #app .finance-account-page .finance-transaction-list{display:grid}
+
+/* Always retain original artwork beneath the validated 3D renderer. */
+agent-mascot{position:relative}
+agent-mascot .identity-fallback{position:absolute;inset:0}
+agent-mascot canvas.identity-mesh{position:absolute;inset:0;z-index:3;visibility:hidden}
+agent-mascot.mesh-ready canvas.identity-mesh{visibility:visible}
+agent-mascot.mesh-ready .identity-fallback{visibility:hidden}
+agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:paused!important}
