@@ -1,15 +1,21 @@
 {
   "name": "Mon espace",
   "short_name": "Mon espace",
-  "start_url": "./?icon=dark",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./assets/app-icon-dark.png",
-      "sizes": "120x120",
+      "src": "./assets/app-icon-dark-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icon-dark-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
