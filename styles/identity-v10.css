@@ -152,3 +152,18 @@ agent-mascot[data-mood=listening] .identity-stage .identity-ring{animation-durat
  agent-mascot .identity-stage .identity-ring-back{animation:none!important;clip-path:none;transform:none;will-change:auto}
  agent-mascot .identity-stage .identity-ring-front{display:none}
 }
+
+/* Real depth-buffered 3D gold model. Static original logo stays in navigation. */
+agent-mascot canvas.identity-mesh{display:block;width:100%;height:100%;object-fit:contain;transform:none!important;background:transparent;animation:none!important;pointer-events:none}
+#app .finance-account-tap{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:17px 0;text-align:left;min-height:66px}
+#app .finance-account-copy{display:grid;gap:4px;flex:1;min-width:0}
+#app .finance-account-copy small{color:var(--muted);font-size:12px}
+#app .finance-account-tap .finance-balance{font-size:16px;white-space:nowrap}
+#app .finance-account-tap>svg{width:15px;height:15px;flex:none;color:var(--muted)}
+#app .finance-account-page{display:grid;gap:17px;padding-bottom:20px}
+#app .finance-detail-back{display:flex;align-items:center;gap:7px;width:max-content;background:transparent;border:0;color:var(--gold);min-height:44px}
+#app .finance-detail-back svg{width:20px;height:20px}
+#app .finance-detail-balance{display:grid;gap:6px;padding:18px 0}
+#app .finance-detail-balance strong{font-size:35px;color:var(--gold)}
+#app .finance-account-page input{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#app .finance-account-page .finance-transaction-list{display:grid}
