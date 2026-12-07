@@ -45,7 +45,7 @@
  --liquid-title-alpha:.24;
  --liquid-input-alpha:.19;
 }
-@media(prefers-color-scheme:dark){
+@media(min-width:0px){
  #app.shared-chrome{
   --liquid-rgb:52,54,60;
   --liquid-rim:rgba(226,233,248,.25);

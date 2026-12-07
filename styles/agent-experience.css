@@ -52,7 +52,7 @@ html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:
 #app.shared-chrome nav button[aria-current=page]{background:var(--control-selected);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
 #app.shared-chrome #home-button:active,#app.agent-layout .chat-composer button.primary:active,.agent-drawer .drawer-settings:active{transform:scale(.94);transition:transform .14s ease}
 .agent-drawer .drawer-settings{color:var(--ink);width:46px;height:46px}.agent-drawer .drawer-footer input{color:var(--ink);height:46px}
-@media(prefers-color-scheme:dark){#app.shared-chrome,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
+@media(min-width:0px){#app.shared-chrome,.agent-drawer{--control-glass:linear-gradient(175deg,rgba(63,63,68,.76),rgba(34,34,38,.70) 55%,rgba(46,46,50,.82));--control-edge:rgba(255,255,255,.16);--control-light:rgba(255,255,255,.10);--control-shadow:rgba(0,0,0,.20);--control-selected:rgba(255,255,255,.12)}}
 @media(max-width:350px){#app.shared-chrome nav{width:calc(100% - 28px)}#app.shared-chrome nav button svg{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){#app.shared-chrome nav button,#app.shared-chrome #home-button,.agent-drawer .drawer-settings{transition:none!important}}
 
@@ -66,7 +66,7 @@ html.drawer-lock,body.drawer-lock{overflow:hidden!important;overscroll-behavior:
 #app.agent-layout .chat-composer button.primary:disabled{background:transparent;color:var(--muted);opacity:.35}
 #app.agent-layout .chat-log{padding-bottom:calc(var(--composer-height,60px) + 95px + env(safe-area-inset-bottom))}
 #app.agent-layout.agent-typing .chat-log,#app.agent-layout.keyboard-open .chat-log{padding-bottom:calc(var(--composer-height,60px) + 18px)}
-@media(prefers-color-scheme:dark){#app.agent-layout .chat-composer button.primary:not(:disabled){background:#a8ccee;color:#15171b}}
+@media(min-width:0px){#app.agent-layout .chat-composer button.primary:not(:disabled){background:#a8ccee;color:#15171b}}
 
 /* 6.7 — a fixed Agent shell follows the iOS visual viewport during typing. */
 html.agent-keyboard-lock,body.agent-keyboard-lock{height:100%;overflow:hidden!important;overscroll-behavior:none}

@@ -12,7 +12,7 @@ dialog.thread-context::backdrop{background:transparent}
 .thread-context button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;min-height:46px;border:0;border-radius:11px;background:transparent;text-align:left;color:var(--ink);font-size:15px}
 .thread-context button:active{background:var(--soft)}
 .thread-context .thread-delete{color:#d93035}
-@media(prefers-color-scheme:dark){.thread-context .thread-delete{color:#ff696d}}
+@media(min-width:0px){.thread-context .thread-delete{color:#ff696d}}
 .thread-context svg{height:20px;width:20px;flex:none}
 .thread-context p{font-size:12px;color:var(--muted);padding:6px 12px;margin:0}
 @media(prefers-reduced-motion:no-preference){dialog.thread-context[open]{animation:thread-context-in .13s ease-out}@keyframes thread-context-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}}
@@ -40,7 +40,7 @@ dialog.thread-confirm::backdrop{background:rgba(0,0,0,.10)}
 .thread-confirm .thread-confirm-actions button{justify-content:center;text-align:center;padding:10px 8px;font-size:15px;font-weight:650;min-height:48px;border-radius:25px;border:1px solid var(--thread-line);background:var(--thread-button);box-shadow:inset 0 1px 1px var(--thread-rim);transition:transform .15s ease}
 .thread-confirm .thread-confirm-actions .thread-delete{color:var(--thread-danger);background:rgba(220,50,60,.075)}
 .thread-confirm .thread-confirm-actions button:active{transform:scale(.96)}
-@media(prefers-color-scheme:dark){
+@media(min-width:0px){
  dialog.thread-context{--thread-glass:rgba(33,34,39,.84);--thread-rim:rgba(255,255,255,.16);--thread-line:rgba(255,255,255,.13);--thread-button:rgba(255,255,255,.06);--thread-danger:#ff7c85;--thread-shadow:rgba(0,0,0,.32)}
  dialog.thread-confirm::backdrop{background:rgba(0,0,0,.22)}
 }

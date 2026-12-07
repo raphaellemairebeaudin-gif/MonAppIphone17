@@ -9,7 +9,7 @@
  --lg-field:rgba(115,120,135,.065);--lg-modal:rgba(250,250,252,.78);
  --lg-radius:24px;--lg-danger:#bc2934;
 }
-@media(prefers-color-scheme:dark){
+@media(min-width:0px){
  :root{--lg-rgb:58,60,68;--lg-rim:rgba(226,233,248,.19);--lg-light:rgba(255,255,255,.12);
  --lg-depth:rgba(0,0,0,.19);--lg-selected:rgba(255,255,255,.12);
  --lg-panel:rgba(var(--lg-rgb),.36);--lg-control:rgba(var(--lg-rgb),.30);

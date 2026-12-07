@@ -1,7 +1,7 @@
 /* Unified focus treatment: no blue system rings after touch or dialog autofocus.
    Keep a neutral, visible indicator for physical keyboard navigation. */
 :root{--focus-ring:#777;--selection-fill:rgba(115,115,125,.25)}
-@media(prefers-color-scheme:dark){:root{--focus-ring:#bdbdc3;--selection-fill:rgba(180,180,190,.30)}}
+@media(min-width:0px){:root{--focus-ring:#bdbdc3;--selection-fill:rgba(180,180,190,.30)}}
 :where(button,input,textarea,select,a,summary,[tabindex],[contenteditable=true]){
  -webkit-tap-highlight-color:transparent;
 }
