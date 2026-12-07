@@ -179,3 +179,11 @@ agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:p
 /* Keep the original extracted artwork only; compact manual refresh. */
 #app .finance-title-row .finance-icon{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;padding:9px;background:var(--card);color:var(--gold);border:1px solid var(--line)}
 #app .finance-title-row .finance-icon svg{width:20px;height:20px}
+
+/* Icon-only navigation: consistent optical size and accessible touch targets. */
+#app.shared-chrome nav button{gap:0;padding:0;justify-content:center;align-items:center}
+#app.shared-chrome nav button > svg{width:29px;height:29px;flex:none;stroke-width:1.65}
+#app.shared-chrome nav button > span{display:none}
+#app.shared-chrome nav button[data-page=agent] .identity-nav{width:36px;height:36px;flex:none}
+#app.shared-chrome nav button[aria-current=page]{color:var(--gold)}
+#app.shared-chrome nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
