@@ -9,7 +9,7 @@ export async function financeSnapshot(){
  data('personal_review_items','?select=id,title,kind,amount_cents,importance&domain=eq.finance&order=created_at.desc&limit=500'),
  data('personal_transactions','?select=id,occurred_on,description,amount_cents&order=occurred_on.desc,id.desc&limit=101')]);
  const [connections,allAccounts,budget,imports]=results.map(x=>x.status==='fulfilled'?rows(x.value):[]);
- const ids=new Set(connections.map(x=>x.id));return {connections,accounts:allAccounts.filter(x=>ids.has(x.connection_id)),budget,imports:imports.slice(0,100),importsMore:imports.length>100,partial:results.some(x=>x.status==='rejected')};
+ const ids=new Set(connections.map(x=>x.id));return {connections,accounts:allAccounts.filter(x=>ids.has(x.connection_id)&&x.finance_visible!==false),budget,imports:imports.slice(0,100),importsMore:imports.length>100,partial:results.some(x=>x.status==='rejected')};
 }
 export async function financeTransactions(connections,{account=null,offset=0,limit=50,period='all'}={}){
  const ids=connections.map(x=>x.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));if(!ids.length)return {rows:[],more:false};

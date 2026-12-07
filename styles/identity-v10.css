@@ -68,3 +68,34 @@ html,body,#app,#login,#launch,#settings-overlay,.agent-drawer{background:#0c0c0c
 #app .finance-masked .finance-chart-value::after{content:'••••';font-size:18px;color:var(--muted)}
 #app .finance-masked .finance-chart-cursor{visibility:hidden}
 #app .finance-flow .finance-metric{background:var(--soft)}
+
+/* v10.3 — transparent orbit mark, stationary star, rotating ribbons. */
+agent-mascot svg{animation:none!important;overflow:visible}
+agent-mascot .orbit{transform-origin:60px 60px;animation:identity-orbit 12s linear infinite}
+agent-mascot[data-mood=thinking] .orbit{animation:identity-orbit 2.8s linear infinite}
+agent-mascot[data-mood=listening] .orbit{animation:identity-orbit 5s linear infinite}
+agent-mascot[data-mood=happy] .star{animation:identity-success .7s ease-out 2;transform-origin:60px 60px}
+agent-mascot[data-mood=confused] .orbit{animation:identity-waver 1.8s ease-in-out infinite}
+.identity-flight .orbit{animation-play-state:paused!important}
+.motion-paused agent-mascot .orbit,.page-host[hidden] agent-mascot .orbit{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){agent-mascot .orbit,agent-mascot .star{animation:none!important}}
+#app.shared-chrome nav button[data-page=agent] img{border-radius:0}
+#app .finance-screen{gap:15px}
+.finance-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .finance-mask{min-height:40px;font-size:11px}
+#app .finance-chart-card{border:0;background:transparent;padding:0;gap:9px}
+#app .finance-chart-top .finance-big{font-size:34px}
+#app .finance-chart-scope{font-size:12px}
+#app .finance-chart-dates{font-size:11px}
+#app .finance-flow{gap:9px}
+#app .finance-chart-info,#app .finance-advanced,#app .finance-account-details{color:var(--muted);font-size:12px}
+#app .finance-chart-info summary,#app .finance-account-details summary{cursor:pointer;padding:6px 0;min-height:32px}
+#app .finance-advanced{padding:12px 0;border-top:1px solid var(--line)}
+#app .finance-advanced>summary{font-size:15px;min-height:44px;color:var(--ink)}
+#app .finance-advanced[open]{display:grid;gap:12px}
+#app .finance-account-top{display:flex;align-items:center;gap:9px}
+#app .finance-account-top>div{flex:1;min-width:0}
+#app .finance-account-top .finance-balance{font-size:16px;white-space:nowrap}
+#app .finance-accounts>.finance-glass{gap:2px;padding:10px 0}
+#app .finance-overview{background:transparent;border:0;padding:0 0 9px;border-radius:0}
+#app .finance-chart-info p{font-size:12px}

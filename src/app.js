@@ -1,10 +1,10 @@
 import './features/app-icon.js?v=9.83';
 import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=10.0';
-import {setMascotMood,animateIn} from './core/identity.js?v=10.1';
+import {setMascotMood,animateIn} from './core/identity.js?v=10.3';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
 import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice} from './features/push-ui.js';import {resumeBankLink,recoverBank} from './features/bank-connector.js?v=9.78';
-import {render} from './views.js?v=10.2';
+import {render} from './views.js?v=10.3';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','life','tasks','notes','goals','finance','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent';const mounted=new Map();let preloadTimer=0,preloadEpoch=0;let mountedUser=null,threadId=null,threadTitle='Mon espace';
 // Settings is an independent opaque modal surface, outside the sliding app.
