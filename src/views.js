@@ -1,6 +1,6 @@
 import {renderFinance} from './features/finance-ui.js?v=9.79';
 import {icon} from './core/icons.js';
-import {renderSettings} from './features/settings-ui.js?v=9.80';
+import {renderSettings} from './features/settings-ui.js?v=9.81';
 import {startMessage} from './features/goal-chat.js';
 import {renderGoals} from './features/goals-ui.js?v=9.63';
 import {renderInsights} from './features/insights.js?v=9.63';

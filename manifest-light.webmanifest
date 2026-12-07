@@ -1,0 +1,18 @@
+{
+  "name": "Mon espace",
+  "short_name": "Mon espace",
+  "start_url": "./?icon=light",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./assets/app-icon-light.png",
+      "sizes": "120x120",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./"
+}
