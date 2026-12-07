@@ -14,7 +14,7 @@ export async function financeSnapshot(){
 export async function financeTransactions(connections,{account=null,offset=0,limit=50,period='all'}={}){
  const ids=connections.map(x=>x.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));if(!ids.length)return {rows:[],more:false};
  let q='?select=connection_id,transaction_id,account_id,occurred_on,description,amount_cents,currency,pending,category,flow_direction&connection_id=in.('+ids.join(',')+')';
- if(account){if(!ids.includes(account.connection_id))return {rows:[],more:false};q+='&connection_id=eq.'+account.connection_id+'&account_id=eq.'+encodeURIComponent('"'+String(account.account_id).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"');}
+ if(account){if(!ids.includes(account.connection_id))return {rows:[],more:false};q+='&connection_id=eq.'+encodeURIComponent(account.connection_id)+'&account_id=eq.'+encodeURIComponent(String(account.account_id));}
  if(period!=='all'){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const val=t=>parts.find(x=>x.type===t)?.value;const d=new Date(Date.UTC(Number(val('year')),Number(val('month'))-1,Number(val('day'))));if(period==='month')d.setUTCDate(1);else if(period==='week')d.setUTCDate(d.getUTCDate()-6);else if(period==='year'){d.setUTCMonth(0,1);}else d.setUTCDate(d.getUTCDate()-29);q+='&occurred_on=gte.'+d.toISOString().slice(0,10);}
  const result=rows(await data('bank_visible_transactions',q+'&order=occurred_on.desc,connection_id.asc,transaction_id.asc&limit='+(limit+1)+'&offset='+offset));return {rows:result.slice(0,limit),more:result.length>limit};
 }
@@ -50,3 +50,5 @@ export function aggregateFinanceHistory(transactions,accounts,{start,end,include
  const from=Date.parse(start+'T00:00:00Z'),to=Date.parse(end+'T00:00:00Z');
  return [...groups.values()].map(g=>{let total=0;const points=[{date:start,value:0}];for(let d=from;d<=to;d+=86400000){const day=new Date(d).toISOString().slice(0,10);total+=g.days.get(day)||0;points.push({date:day,value:total});}return {...g,points,net:total};});
 }
+
+export function accountHistory(transactions,account){return transactions.filter(t=>t.connection_id===account.connection_id&&t.account_id===account.account_id);}

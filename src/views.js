@@ -1,5 +1,5 @@
 import {loadGoals,goalStatus} from './features/goals.js';
-import {renderFinance} from './features/finance-ui.js?v=10.3';
+import {renderFinance} from './features/finance-ui.js?v=10.6';
 import {icon} from './core/icons.js';
 import {renderSettings} from './features/settings-ui.js?v=10.5';
 import {startMessage} from './features/goal-chat.js';
