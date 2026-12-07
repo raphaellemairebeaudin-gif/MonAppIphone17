@@ -1,8 +1,51 @@
-let mood='neutral',timer=0,serial=0;const allowed=new Set(['neutral','thinking','happy','confused','error','listening']);
+let mood='neutral',timer=0;const allowed=new Set(['neutral','thinking','happy','confused','error','listening']);
 export function setMascotMood(next){if(!allowed.has(next))return;mood=next;clearTimeout(timer);for(const el of document.querySelectorAll('agent-mascot'))el.dataset.mood=next;if(!['neutral','thinking','listening'].includes(next))timer=setTimeout(()=>setMascotMood('neutral'),2200);}
 export function moodForIntent(intent,knowledge=null){if(!intent||intent.confidence==='uncertain'||['unknown','multi','uncertainAction','taskClarify','topicClarify','ambiguousConfirmation','noteAction','taskCreateHelp'].includes(intent.kind))return 'confused';if(intent.kind==='publicDefinition')return knowledge?.extract&&!knowledge.unavailable?'happy':'confused';if(intent.kind==='addTask'&&(!intent.payload||intent.payload.error)||intent.kind==='learning'&&!intent.valid)return 'confused';return intent.confidence==='recognized'?'happy':'neutral';}
-const template="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gold\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop stop-color=\"#8c5418\"/><stop offset=\".25\" stop-color=\"#d89a39\"/><stop offset=\".49\" stop-color=\"#fff0bb\"/><stop offset=\".65\" stop-color=\"#f6cb75\"/><stop offset=\"1\" stop-color=\"#a56a21\"/></linearGradient></defs><g class=\"orbit\" fill=\"none\" stroke=\"url(#gold)\" stroke-linecap=\"round\"><path d=\"M57 60C37 35 11 48 15 70C19 91 49 78 68 57C89 33 111 36 105 60C99 86 75 99 49 100\" stroke-width=\"6.3\"/><path d=\"M19 58C26 30 55 13 81 21C96 25 103 34 105 45\" stroke-width=\"3.1\" opacity=\".64\"/></g><path class=\"star\" d=\"M60 34C62 52 68 58 86 60C68 62 62 68 60 86C58 68 52 62 34 60C52 58 58 52 60 34Z\" fill=\"url(#gold)\"/></svg>";
-class AgentSymbol extends HTMLElement{connectedCallback(){if(!this.firstElementChild){const parsed=new DOMParser().parseFromString(template,'image/svg+xml').documentElement;const id='agent-gold-'+(++serial);parsed.querySelector('linearGradient').id=id;for(const el of parsed.querySelectorAll('[stroke],[fill]'))for(const attr of ['stroke','fill'])if(el.getAttribute(attr)==='url(#gold)')el.setAttribute(attr,'url(#'+id+')');this.append(document.importNode(parsed,true));}this.dataset.mood=mood;}}
+// Extract both layers from the approved 512px original. No redraw or external service.
+const originalURL=new URL('../../assets/app-icon-gold-edge-512.png',import.meta.url).href;
+const SIZE=432,CX=259,CY=236,LEFT=CX-SIZE/2,TOP=CY-SIZE/2;
+const starPath='M259 149 C263 211 273 226 328 236 C273 245 263 260 259 322 C254 260 243 246 189 236 C242 226 254 211 259 149 Z';
+let artworkPromise=null;
+function surface(){const canvas=document.createElement('canvas');canvas.width=canvas.height=SIZE;return canvas;}
+function extractArtwork(image){
+ if(image.naturalWidth!==512||image.naturalHeight!==512)throw Error('Format inattendu');
+ const base=surface(),ctx=base.getContext('2d',{willReadFrequently:true});
+ if(!ctx)throw Error('Canvas indisponible');
+ ctx.drawImage(image,LEFT,TOP,SIZE,SIZE,0,0,SIZE,SIZE);
+ const pixels=ctx.getImageData(0,0,SIZE,SIZE),d=pixels.data;
+ for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+  const i=(y*SIZE+x)*4,r=d[i],g=d[i+1],b=d[i+2],radius=Math.hypot(x-SIZE/2,y-SIZE/2);
+  // Suppress the dark background and the square rim while retaining gold highlights.
+  const edge=Math.max(0,Math.min(1,(212-radius)/9));
+  const brightness=Math.max(0,Math.min(1,(r-43)/112));
+  const warmth=Math.max(0,Math.min(1,(r-b-12)/53));
+  const alpha=edge*brightness*Math.max(warmth,Math.max(0,Math.min(1,(r-155)/65)));
+  d[i+3]=Math.round(d[i+3]*alpha);
+ }
+ ctx.putImageData(pixels,0,0);
+ const star=surface(),sc=star.getContext('2d'),ring=surface(),rc=ring.getContext('2d');
+ if(!sc||!rc)throw Error('Canvas indisponible');
+ const outline=new Path2D(starPath);
+ sc.save();sc.translate(-LEFT,-TOP);sc.clip(outline);sc.translate(LEFT,TOP);sc.drawImage(base,0,0);sc.restore();
+ rc.drawImage(base,0,0);rc.save();rc.globalCompositeOperation='destination-out';rc.translate(-LEFT,-TOP);rc.fill(outline);rc.restore();
+ return {star:star.toDataURL('image/png'),ring:ring.toDataURL('image/png'),full:base.toDataURL('image/png')};
+}
+function artwork(){if(!artworkPromise)artworkPromise=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{try{resolve(extractArtwork(image));}catch(e){reject(e);}};image.onerror=reject;image.src=originalURL;});return artworkPromise;}
+function layer(cls,src){const img=document.createElement('img');img.className=cls;img.src=src;img.alt='';img.draggable=false;img.decoding='async';return img;}
+class AgentSymbol extends HTMLElement{
+ connectedCallback(){
+  this.dataset.mood=mood;
+  if(this.firstElementChild||this.dataset.loading)return;
+  this.dataset.loading='true';
+  artwork().then(a=>{
+   if(!this.isConnected){delete this.dataset.loading;return;}
+   const stage=document.createElement('span');stage.className='identity-stage';
+   if(this.classList.contains('identity-nav'))stage.append(layer('identity-static',a.full));
+   else{stage.append(layer('identity-ring',a.ring),layer('identity-star',a.star));}
+   this.append(stage);delete this.dataset.loading;
+  }).catch(()=>{delete this.dataset.loading;if(!this.isConnected)return;const fallback=layer('identity-static',new URL('../../assets/agent-symbol-v103.svg',import.meta.url).href);this.append(fallback);});
+ }
+}
 if(!customElements.get('agent-mascot'))customElements.define('agent-mascot',AgentSymbol);
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('motion-paused',document.hidden));
 export function animateIn(el,dir=1){if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.animate?.([{opacity:0,transform:'translateX('+dir*13+'px) translateY(4px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(.2,.8,.2,1)'});}

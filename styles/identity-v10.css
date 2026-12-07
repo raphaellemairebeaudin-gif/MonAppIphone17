@@ -99,3 +99,24 @@ agent-mascot[data-mood=confused] .orbit{animation:identity-waver 1.8s ease-in-ou
 #app .finance-accounts>.finance-glass{gap:2px;padding:10px 0}
 #app .finance-overview{background:transparent;border:0;padding:0 0 9px;border-radius:0}
 #app .finance-chart-info p{font-size:12px}
+
+/* v10.4 — original photographic gold artwork in independently animated layers. */
+agent-mascot .identity-stage{position:relative;display:block;width:100%;height:100%;perspective:280px;isolation:isolate;transform-style:preserve-3d}
+agent-mascot .identity-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;animation:none!important;pointer-events:none;filter:none;opacity:1;transform-origin:50% 50%}
+agent-mascot .identity-stage .identity-ring{z-index:1;animation:saturn-orbit 15s linear infinite!important;will-change:transform}
+agent-mascot .identity-stage .identity-star{z-index:2;transform:none;animation:none!important}
+agent-mascot[data-mood=thinking] .identity-stage .identity-ring{animation-duration:4s!important}
+agent-mascot[data-mood=listening] .identity-stage .identity-ring{animation-duration:8s!important}
+agent-mascot[data-mood=happy] .identity-stage .identity-star{animation:identity-success .7s ease-out 2!important}
+agent-mascot[data-mood=error] .identity-stage{opacity:.75}
+@keyframes saturn-orbit{
+ 0%{transform:rotateZ(0deg) rotateY(0deg) rotateX(0deg)}
+ 25%{transform:rotateZ(90deg) rotateY(28deg) rotateX(13deg)}
+ 50%{transform:rotateZ(180deg) rotateY(0deg) rotateX(0deg)}
+ 75%{transform:rotateZ(270deg) rotateY(-28deg) rotateX(-13deg)}
+ 100%{transform:rotateZ(360deg) rotateY(0deg) rotateX(0deg)}
+}
+#app.shared-chrome nav button[data-page=agent] .identity-nav{width:32px;height:32px;flex:none}
+agent-mascot.identity-nav .identity-stage img{animation:none!important}
+#app.agent-layout:has(.page-host:not([hidden]) .chat-empty) .brand-mascot .identity-ring,.motion-paused agent-mascot .identity-ring,.page-host[hidden] agent-mascot .identity-ring,.identity-flight .identity-ring{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){agent-mascot .identity-stage .identity-ring,agent-mascot .identity-stage .identity-star{animation:none!important;will-change:auto}}
