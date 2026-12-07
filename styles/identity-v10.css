@@ -120,3 +120,35 @@ agent-mascot[data-mood=error] .identity-stage{opacity:.75}
 agent-mascot.identity-nav .identity-stage img{animation:none!important}
 #app.agent-layout:has(.page-host:not([hidden]) .chat-empty) .brand-mascot .identity-ring,.motion-paused agent-mascot .identity-ring,.page-host[hidden] agent-mascot .identity-ring,.identity-flight .identity-ring{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){agent-mascot .identity-stage .identity-ring,agent-mascot .identity-stage .identity-star{animation:none!important;will-change:auto}}
+
+/* v10.5 — a tilted orbital plane turns through depth, not around the screen.
+   The original ring texture is split at its projected rotation axis.
+   At each half-turn the near and far halves exchange compositing layers.
+   Both layers share the same continuous 3D transform. */
+agent-mascot .identity-stage{perspective:340px;transform-style:flat;isolation:isolate}
+agent-mascot .identity-stage .identity-ring{transform-origin:50% 50%;animation:saturn-tumble 10s linear infinite!important;will-change:transform,clip-path}
+agent-mascot .identity-stage .identity-ring-back{z-index:1;animation-name:saturn-tumble,saturn-back!important;animation-timing-function:linear,steps(1,end)!important;animation-duration:10s,10s!important}
+agent-mascot .identity-stage .identity-ring-front{z-index:3;animation-name:saturn-tumble,saturn-front!important;animation-timing-function:linear,steps(1,end)!important;animation-duration:10s,10s!important}
+agent-mascot .identity-stage .identity-star{z-index:2}
+@keyframes saturn-tumble{
+ 0%{transform:rotateZ(-24deg) rotateY(0deg) rotateZ(24deg)}
+ 100%{transform:rotateZ(-24deg) rotateY(360deg) rotateZ(24deg)}
+}
+/* At angle 0 and 180 the ring is coplanar, so layer swaps have no visible jump
+   except at the central crossing, where depth ordering physically changes. */
+@keyframes saturn-back{
+ 0%{clip-path:polygon(72.26% 0,100% 0,100% 100%,27.74% 100%)}
+ 50%{clip-path:polygon(0 0,72.26% 0,27.74% 100%,0 100%)}
+ 100%{clip-path:polygon(72.26% 0,100% 0,100% 100%,27.74% 100%)}
+}
+@keyframes saturn-front{
+ 0%{clip-path:polygon(0 0,72.26% 0,27.74% 100%,0 100%)}
+ 50%{clip-path:polygon(72.26% 0,100% 0,100% 100%,27.74% 100%)}
+ 100%{clip-path:polygon(0 0,72.26% 0,27.74% 100%,0 100%)}
+}
+agent-mascot[data-mood=thinking] .identity-stage .identity-ring{animation-duration:3.8s,3.8s!important}
+agent-mascot[data-mood=listening] .identity-stage .identity-ring{animation-duration:6s,6s!important}
+@media(prefers-reduced-motion:reduce){
+ agent-mascot .identity-stage .identity-ring-back{animation:none!important;clip-path:none;transform:none;will-change:auto}
+ agent-mascot .identity-stage .identity-ring-front{display:none}
+}

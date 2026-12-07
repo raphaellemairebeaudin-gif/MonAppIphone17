@@ -41,7 +41,10 @@ class AgentSymbol extends HTMLElement{
    if(!this.isConnected){delete this.dataset.loading;return;}
    const stage=document.createElement('span');stage.className='identity-stage';
    if(this.classList.contains('identity-nav'))stage.append(layer('identity-static',a.full));
-   else{stage.append(layer('identity-ring',a.ring),layer('identity-star',a.star));}
+   else{
+ const back=layer('identity-ring identity-ring-back',a.ring),front=layer('identity-ring identity-ring-front',a.ring);
+ stage.append(back,layer('identity-star',a.star),front);
+ }
    this.append(stage);delete this.dataset.loading;
   }).catch(()=>{delete this.dataset.loading;if(!this.isConnected)return;const fallback=layer('identity-static',new URL('../../assets/agent-symbol-v103.svg',import.meta.url).href);this.append(fallback);});
  }
