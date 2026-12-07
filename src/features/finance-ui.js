@@ -1,7 +1,7 @@
-import {bankCall} from './bank-connector.js?v=9.72';
+import {bankCall} from './bank-connector.js?v=9.76';
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
-import {financeSnapshot,financeTransactions,money,accountLabels,totals,transactionAmount} from './finance-store.js?v=9.72';
+import {financeSnapshot,financeTransactions,money,accountLabels,totals,transactionAmount} from './finance-store.js?v=9.76';
 import {renderImport} from './transaction-import.js';
 import {renderReview} from './review-ui.js?v=6.0';
 const date=v=>v?new Date(v.length===10?v+'T12:00:00':v).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):'—';
@@ -17,7 +17,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  for(const [v,label] of [['all','Toutes les dates'],['month','Ce mois-ci'],['30','30 derniers jours']]){const o=node('option',label);o.value=v;periodSelect.append(o);}
  controls.append(accountSelect,periodSelect,search);history.append(heading('Transactions'),controls,historyStatus,list,more);more.hidden=true;
  const imported=button('Importer un relevé CSV','finance-link');const extras=node('div','','finance-extras');extras.append(imported);const dock=node('div','','everyday-dock finance-dock');const accountsJump=button('Comptes','everyday-action'),historyJump=button('Transactions','everyday-action');accountsJump.onclick=()=>accounts.scrollIntoView({block:'start',behavior:'auto'});historyJump.onclick=()=>history.scrollIntoView({block:'start',behavior:'auto'});dock.append(accountsJump,historyJump,refresh);
- box.append(node('p','MODE TEST · Soldes et transactions fictifs','finance-status'),head,overview,status,heading('Mes comptes et cartes'),accounts,history,heading('Mon budget'),budgetArea,extras,dock);root.append(box);
+ box.append(head,overview,status,heading('Mes comptes et cartes'),accounts,history,heading('Mon budget'),budgetArea,extras,dock);root.append(box);
  let snapshot=null,rows=[],offset=0,hasMore=false,revision=0,historyRev=0,lastLoad=0,loading=null,historyBusy=false,mode='main';
  function drawOverview(){overview.replaceChildren();const card=section();card.classList.add('finance-overview');const groups=totals(snapshot.accounts);
  if(!groups.length){card.append(node('small','Solde des comptes'),node('strong','—','finance-big'),node('p',snapshot.connections.length?'Aucun solde synchronisé pour le moment.':'Connecte ton institution pour afficher tes soldes.'));if(!snapshot.connections.length){const b=button('Connecteurs','finance-link');b.onclick=settings;card.append(b);}}
