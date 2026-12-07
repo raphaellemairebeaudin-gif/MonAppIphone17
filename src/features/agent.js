@@ -9,7 +9,7 @@ import {closeSemantic} from './semantic.js?v=9.57';
 import {observeRead,clearLanguageLearning} from './language-learning.js?v=9.55';
 import {sessionIdentity} from '../core/auth.js';
 import {everydayReply} from './everyday.js?v=8.3';
-import {setMascotMood,moodForIntent,orbitToHeader} from '../core/identity.js?v=10.0';
+import {setMascotMood,moodForIntent,orbitToHeader} from '../core/identity.js?v=10.1';
 import {analysisPlan} from './reasoning.js';
 import {threadFilter,nameThread} from '../core/threads.js';
 import {icon} from '../core/icons.js';

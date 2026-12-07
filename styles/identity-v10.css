@@ -33,3 +33,15 @@ button:not(:disabled){-webkit-tap-highlight-color:transparent}#app button:active
 #app.shared-chrome.drawer-open .topbar button{pointer-events:none}#app.shared-chrome nav button[aria-current=page] span{font-weight:650}#app.agent-layout .chat-status{color:var(--muted)}
 #app:not([hidden]) .page-host[hidden] agent-mascot svg{animation-play-state:paused!important}
 @media(max-width:350px){.week-arrow{flex-basis:18px}.week-day{padding:2px}#app.shared-chrome nav button span{font-size:9px}}
+
+/* v10.1: the exact approved home-screen artwork, never an approximation. */
+agent-mascot img{display:block;width:100%;height:100%;object-fit:contain;border-radius:22%;transform-origin:center;animation:identity-breathe 4.8s ease-in-out infinite;pointer-events:none}
+agent-mascot[data-mood=thinking] img{animation:icon-thinking 2.2s ease-in-out infinite}
+agent-mascot[data-mood=listening] img{animation:identity-breathe 1.4s ease-in-out infinite}
+agent-mascot[data-mood=happy] img{animation:identity-success .7s ease-out 2}
+agent-mascot[data-mood=confused] img{animation:identity-waver 1.8s ease-in-out infinite}
+agent-mascot[data-mood=error] img{animation:none;opacity:.7}
+@keyframes icon-thinking{0%,100%{transform:scale(1) rotate(-3deg);filter:brightness(1)}50%{transform:scale(1.055) rotate(3deg);filter:brightness(1.15)}}
+.identity-flight img{animation:none!important}.motion-paused agent-mascot img,.page-host[hidden] agent-mascot img{animation-play-state:paused!important}
+#app.shared-chrome nav button[data-page=agent] img{border-radius:22%}
+@media(prefers-reduced-motion:reduce){agent-mascot img{animation:none!important}}
