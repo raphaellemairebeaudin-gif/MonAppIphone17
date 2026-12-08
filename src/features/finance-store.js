@@ -39,6 +39,46 @@ export function transactionKind(t){
  if(t.flow_direction==='outflow')return {label:'Achat / dépense',icon:'↑',tone:'out'};
  return {label:'Type indéterminé',icon:'·',tone:'neutral'};
 }
+
+const cleanName=s=>String(s||'').replace(/\s+/g,' ').replace(/^[\s/;:–-]+|[\s/;:–-]+$/g,'').trim();
+export function transactionName(t){
+ const raw=cleanName(t.description),d=txText(t);
+ if(!raw)return 'Transaction';
+ if(/\bc\s+lac roix\b|\bc\s+lacroix(?:\s+inc\b|\/)/.test(d)&&/paie|payroll|salaire/.test(d))return 'Construction Lacroix';
+ if(/fixed service charges|frais de service fixes/.test(d))return 'Frais de service';
+ if(t.internalPair)return t.internalPair.other;
+ if(/interac|e-transfer/.test(d)){
+ const person=raw.match(/(?:to|from|vers|de|à)\s*\/\s*([^/]+)/i)?.[1];
+ if(person)return cleanName(person);
+ }
+ const party=raw.match(/^(?:internet payment|paiement internet|online payment)\s+(?:from|to|de|à|vers)\s*\/?\s*([^/]+)/i)?.[1];
+ if(party)return cleanName(party);
+ return raw.replace(/\s+(?:#|no\.?\s+)\d{3,}$/i,'').trim()||raw;
+}
+export function transactionVisual(t){
+ const kind=transactionKind(t),c=txCategory(t),d=txText(t);
+ const make=(label,icon,tone)=>({label,icon,tone});
+ if(kind.label==='Salaire')return make('Salaire','salary','income');
+ if(kind.label==='Entrée d’argent')return make(kind.label,'income','income');
+ if(kind.label==='Remboursement')return make(kind.label,'refund','refund');
+ if(kind.label==='Paiement de carte')return make(kind.label,'card','transfer');
+ if(kind.label==='Transfert interne')return make('Transfert interne probable','transfer','transfer');
+ if(kind.label.startsWith('Virement'))return make(kind.label,'transfer','transfer');
+ if(kind.label.startsWith('Transfert'))return make(kind.label,'transfer','transfer');
+ if(kind.label==='Frais bancaires')return make(kind.label,'fee','fee');
+ if(kind.label==='Retrait')return make(kind.label,'cash','fee');
+ if(kind.label==='Paiement de prêt')return make(kind.label,'bank','fee');
+ if(kind.tone==='out'){
+ if(/insurance|assurance|cooperators|co-operators/.test(d))return make('Assurance','shield','bill');
+ if(/^FOOD_AND_DRINK/.test(c)||/tim hortons|harveys|harvey.s/.test(d))return make('Restauration','food','food');
+ if(/^TRANSPORTATION/.test(c)||/\besso\b|petro.canada|shell|ultramar/.test(d))return make('Transport / essence','fuel','fuel');
+ if(/^GENERAL_MERCHANDISE/.test(c))return make('Magasinage','bag','expense');
+ if(/^RENT_AND_UTILITIES/.test(c)||kind.label==='Prélèvement')return make(kind.label==='Prélèvement'?'Prélèvement':'Facture','bill','bill');
+ return make('Achat / dépense','bag','expense');
+ }
+ return make(kind.label,'unknown','neutral');
+}
+
 export function classifyFinanceTransactions(transactions,accounts){
  const names=new Map(accounts.map(a=>[JSON.stringify([a.connection_id,a.account_id]),a.name]));
  const key=t=>JSON.stringify([t.connection_id,t.account_id]);
