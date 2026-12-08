@@ -70,8 +70,9 @@ export function transactionVisual(t){
  if(kind.label==='Paiement de prêt')return make(kind.label,'bank','fee');
  if(kind.tone==='out'){
  if(/insurance|assurance|cooperators|co-operators/.test(d))return make('Assurance','shield','bill');
+ if(/\besso\b|\bpetro.canada\b|\bshell\b|\bultramar\b|\bdepanneur\b|\bcouche.tard\b|\bcircle.k\b|\b7.eleven\b|\bharnois\b|\bcrevier\b|\bsonic\b|\bintermarche express\b|station.service|gas station|convenience store/.test(d)||/TRANSPORTATION_GAS|GENERAL_MERCHANDISE_CONVENIENCE_STORES/.test(c))return make('Dépanneur / Essence','fuel','fuel');
  if(/^FOOD_AND_DRINK/.test(c)||/tim hortons|harveys|harvey.s/.test(d))return make('Restauration','food','food');
- if(/^TRANSPORTATION/.test(c)||/\besso\b|petro.canada|shell|ultramar/.test(d))return make('Transport / essence','fuel','fuel');
+ if(/^TRANSPORTATION/.test(c))return make('Transport','fuel','fuel');
  if(/^GENERAL_MERCHANDISE/.test(c))return make('Magasinage','bag','expense');
  if(/^RENT_AND_UTILITIES/.test(c)||kind.label==='Prélèvement')return make(kind.label==='Prélèvement'?'Prélèvement':'Facture','bill','bill');
  return make('Achat / dépense','bag','expense');
