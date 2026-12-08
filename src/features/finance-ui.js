@@ -1,11 +1,14 @@
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
-import {financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.15';
+import {financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.16';
 const date=v=>v?new Date(v.length===10?v+'T12:00:00':v).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):'—';
 const heading=(title,action)=>{const h=node('div','','finance-heading');h.append(node('h2',title));if(action)h.append(action);return h;};
 const metric=(title,value)=>{const n=node('div','','finance-metric');n.append(node('small',title),node('strong',value));return n;};
 const section=()=>node('section','','finance-glass');
 const accountKey=a=>JSON.stringify([a.connection_id,a.account_id]);
+const transactionPaths={"salary":"M3 6h18v12H3z M7 9h10 M7 15h4 M17 12v3","income":"M12 3v13m-5-5 5 5 5-5M4 20h16","refund":"M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10","card":"M3 5h18v14H3zM3 10h18M7 15h4","transfer":"M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4","fee":"M5 4h14v16l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h3","cash":"M3 6h18v12H3zM3 9c2 0 3-1 3-3M21 15c-2 0-3 1-3 3M10 12h4","bank":"m3 8 9-5 9 5M5 10h14M7 10v8m5-8v8m5-8v8M3 21h18","shield":"m12 3 8 4v5c0 4-4 8-8 9-4-1-8-5-8-9V7zM9 12l2 2 4-4","food":"M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 3-5 8-3 11h3m0-11v18","fuel":"M4 21V4h10v17M3 21h12M6 7h6v5H6zM14 12h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4","bag":"M5 8h14l2 13H3zM9 9V6a3 3 0 0 1 6 0v3","bill":"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 7h6m-6 4h6m-6 4h4","unknown":"M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4M12 18h.01"};
+function transactionIcon(kind){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');path.setAttribute('d',transactionPaths[kind]||transactionPaths.unknown);svg.append(path);return svg;}
+
 export function renderFinance(root,{settings,budget,goals}={}){
  const box=node('section','','finance-screen'),overview=node('div'),accounts=node('div'),status=node('p','','finance-status');status.setAttribute('role','status');
  const head=node('h1','Finances','v10-title');
@@ -61,7 +64,25 @@ export function renderFinance(root,{settings,budget,goals}={}){
   panel.append(back,title,sub,balance,info,heading('Transactions'),query,message,list,show);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   let source=[],limit=50;const rev=++detailRevision;
-  function renderRows(){list.replaceChildren();const term=query.value.trim().toLocaleLowerCase('fr');const found=source.filter(t=>[t.description,transactionKind(t).label,t.internalPair?.other].join(' ').toLocaleLowerCase('fr').includes(term));for(const t of found.slice(0,limit)){const row=node('div','','finance-transaction'),copy=node('div','','finance-transaction-copy');const kind=transactionKind(t),mark=node('span',kind.icon,'finance-tx-mark '+kind.tone);mark.setAttribute('aria-hidden','true');copy.append(node('strong',t.description),node('small',kind.label+(t.internalPair?' probable · '+(t.internalPair.direction==='in'?'De ':'Vers ')+t.internalPair.other:'')+' · '+date(t.occurred_on)+(t.pending?' · En attente':'')));row.append(mark,copy,node('strong',transactionAmount(t),'finance-amount '+(kind.tone==='in'?'positive':'')));list.append(row);}message.textContent=found.length?'':term?'Aucun résultat.':'Aucune transaction enregistrée pour ce compte.';show.hidden=found.length<=limit;}
+  function renderRows(){
+   const term=query.value.trim().toLocaleLowerCase('fr');
+   const found=source.filter(t=>[t.description,transactionName(t),transactionKind(t).label,transactionVisual(t).label,t.internalPair?.other].join(' ').toLocaleLowerCase('fr').includes(term));
+   const fragment=document.createDocumentFragment();
+   for(const t of found.slice(0,limit)){
+    const visual=transactionVisual(t),name=transactionName(t),amount=transactionAmount(t);
+    const row=node('div','','finance-transaction finance-transaction-v16'),copy=node('div','','finance-transaction-copy');
+    const mark=node('span','','finance-tx-mark '+visual.tone);mark.append(transactionIcon(visual.icon));mark.setAttribute('aria-hidden','true');
+    const title=node('strong',name,'finance-tx-title');
+    const line=node('div','','finance-tx-summary');line.append(node('span',visual.label+' de','finance-tx-type'),node('strong',amount,'finance-tx-value '+visual.tone));
+    const meta=node('div','','finance-tx-meta');meta.append(node('small',date(t.occurred_on)));
+    if(t.pending)meta.append(node('span','En attente','finance-tx-pending'));
+    if(t.internalPair)meta.append(node('small',(t.internalPair.direction==='in'?'Depuis ':'Vers ')+t.internalPair.other));
+    copy.append(title,line,meta);
+    if(name!==t.description){const original=node('details','','finance-tx-original'),summary=node('summary','Libellé original');original.append(summary,node('small',t.description));copy.append(original);}
+    row.append(mark,copy);fragment.append(row);
+   }
+   list.replaceChildren(fragment);message.textContent=found.length?'':term?'Aucun résultat.':'Aucune transaction enregistrée pour ce compte.';show.hidden=found.length<=limit;
+  }
   query.oninput=()=>{limit=50;renderRows();};show.onclick=()=>{limit+=50;renderRows();};
   try{const snap=snapshot;const all=flowHistory||await allVisibleFinanceTransactions(snap,()=>detailRevision===rev&&snapshot===snap&&panel.isConnected);if(rev!==detailRevision||!panel.isConnected||all===null)return;source=accountHistory(all,a);renderRows();}catch{if(rev===detailRevision)message.textContent='Historique indisponible. Réessaie.';}
  }
