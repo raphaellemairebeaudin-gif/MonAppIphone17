@@ -200,3 +200,9 @@ agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:p
 .settings-shell .connector-results .settings-group > button.connector-row:focus-visible{
  outline:2px solid var(--gold);outline-offset:-2px;border-radius:12px;
 }
+
+#app .finance-tx-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:var(--soft);color:var(--muted);font-size:20px;font-weight:600}
+#app .finance-tx-mark.in{color:#83b996}
+#app .finance-tx-mark.out{color:#d29a91}
+#app .finance-transaction-copy{min-width:0;flex:1}
+#app .finance-transaction-copy small{white-space:normal;overflow-wrap:anywhere}
