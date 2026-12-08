@@ -1,6 +1,6 @@
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
-import {financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.16';
+import {financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.17';
 const date=v=>v?new Date(v.length===10?v+'T12:00:00':v).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):'—';
 const heading=(title,action)=>{const h=node('div','','finance-heading');h.append(node('h2',title));if(action)h.append(action);return h;};
 const metric=(title,value)=>{const n=node('div','','finance-metric');n.append(node('small',title),node('strong',value));return n;};
