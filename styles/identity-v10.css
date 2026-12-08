@@ -206,3 +206,26 @@ agent-mascot.mesh-ready .identity-fallback .identity-ring{animation-play-state:p
 #app .finance-tx-mark.out{color:#d29a91}
 #app .finance-transaction-copy{min-width:0;flex:1}
 #app .finance-transaction-copy small{white-space:normal;overflow-wrap:anywhere}
+
+/* Transaction history — quiet, readable categories and amounts. */
+#app .finance-transaction.finance-transaction-v16{display:flex;align-items:flex-start;gap:13px;padding:15px 0;border-bottom:1px solid var(--line)}
+#app .finance-transaction-v16 .finance-tx-mark{width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,currentColor 12%,transparent);color:var(--muted)}
+#app .finance-transaction-v16 .finance-tx-mark svg{width:24px;height:24px}
+#app .finance-transaction-v16 .finance-transaction-copy{display:grid;gap:5px;min-width:0;flex:1}
+#app .finance-tx-title{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+#app .finance-tx-summary,#app .finance-tx-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 7px}
+#app .finance-tx-type{font-size:13px;color:var(--muted)}
+#app .finance-tx-value{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+#app .finance-tx-meta small{font-size:12px;color:var(--muted)}
+#app .finance-tx-pending{font-size:11px;border-radius:8px;padding:2px 6px;background:var(--soft);color:var(--muted)}
+#app .finance-tx-original{font-size:11px;color:var(--muted)}
+#app .finance-tx-original summary{width:max-content;cursor:pointer}
+#app .finance-tx-original small{display:block;overflow-wrap:anywhere;padding-top:4px}
+#app .finance-transaction-v16 .finance-tx-mark.income,#app .finance-tx-value.income{color:#91cba4}
+#app .finance-transaction-v16 .finance-tx-mark.refund,#app .finance-tx-value.refund{color:#89cabd}
+#app .finance-transaction-v16 .finance-tx-mark.transfer,#app .finance-tx-value.transfer{color:#d8bd83}
+#app .finance-transaction-v16 .finance-tx-mark.food{color:#e5a28c}
+#app .finance-transaction-v16 .finance-tx-mark.fuel{color:#8cafd5}
+#app .finance-transaction-v16 .finance-tx-mark.bill{color:#b9a2d4}
+#app .finance-transaction-v16 .finance-tx-mark.fee{color:#dca76d}
+#app .finance-transaction-v16 .finance-tx-mark.expense{color:#d29a91}
