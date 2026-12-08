@@ -19,14 +19,48 @@ export async function financeTransactions(connections,{account=null,offset=0,lim
  const result=rows(await data('bank_visible_transactions',q+'&order=occurred_on.desc,connection_id.asc,transaction_id.asc&limit='+(limit+1)+'&offset='+offset));return {rows:result.slice(0,limit),more:result.length>limit};
 }
 export function totals(accounts){const groups=new Map();for(const a of accounts){const currency=a.currency;if(!groups.has(currency))groups.set(currency,{currency,assets:0,debt:0,assetsKnown:0,debtKnown:0,missing:0});const g=groups.get(currency);if(a.balance_cents==null||!Number.isSafeInteger(Number(a.balance_cents))||a.account_type==='other'){g.missing++;continue;}if(['credit','loan'].includes(a.account_type)){g.debt+=Number(a.balance_cents);g.debtKnown++;}else{g.assets+=Number(a.balance_cents);g.assetsKnown++;}}return [...groups.values()];}
-export function transactionAmount(t){const amount=Math.abs(Number(t.amount_cents));if(!Number.isSafeInteger(amount))return '—';const formatted=money(amount,t.currency||'CAD');return t.flow_direction==='inflow'?'+'+formatted:t.flow_direction==='outflow'?'−'+formatted:formatted;}
+
+const txText=t=>String(t.description||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const txCategory=t=>String(t.category||'').toUpperCase();
+const creditPayment=t=>/^(LOAN_PAYMENTS_CREDIT_CARD_PAYMENT)$/.test(txCategory(t))||/paiement (?:de |sur )?(?:carte|visa|mastercard)|credit card payment|payment thank you/.test(txText(t));
+const transferLike=t=>t.flow_direction==='transfer'||/^TRANSFER_/.test(txCategory(t))||creditPayment(t)||/virement|transfert|transfer|interac/.test(txText(t));
+export function transactionKind(t){
+ const c=txCategory(t),d=txText(t);
+ if(t.internalPair)return {label:'Transfert interne',icon:'↔',tone:'neutral'};
+ if(creditPayment(t))return {label:'Paiement de carte',icon:'↔',tone:'neutral'};
+ if(/interac|e-transfer|virement (?:recu|envoye)/.test(d))return {label:c.startsWith('TRANSFER_IN')||t.flow_direction==='inflow'? 'Virement reçu':c.startsWith('TRANSFER_OUT')||t.flow_direction==='outflow'?'Virement envoyé':'Virement Interac',icon:'↔',tone:'neutral'};
+ if(transferLike(t))return {label:'Transfert · destination non confirmée',icon:'↔',tone:'neutral'};
+ if(/remboursement|refund|ristourne/.test(d))return {label:'Remboursement',icon:'↩',tone:'in'};
+ if(/^INCOME/.test(c)||t.flow_direction==='inflow')return {label:/paie|payroll|salaire/.test(d)||c.includes('WAGES')?'Salaire':'Entrée d’argent',icon:'↓',tone:'in'};
+ if(/^BANK_FEES/.test(c)||/frais bancaire|bank fee/.test(d))return {label:'Frais bancaires',icon:'−',tone:'out'};
+ if(/^LOAN_PAYMENTS/.test(c))return {label:'Paiement de prêt',icon:'−',tone:'out'};
+ if(/preautorise|pre-authorized|preauthorized|direct debit|prelevement/.test(d))return {label:'Prélèvement',icon:'↑',tone:'out'};
+ if(/retrait|withdrawal|atm/.test(d))return {label:'Retrait',icon:'↑',tone:'out'};
+ if(t.flow_direction==='outflow')return {label:'Achat / dépense',icon:'↑',tone:'out'};
+ return {label:'Type indéterminé',icon:'·',tone:'neutral'};
+}
+export function classifyFinanceTransactions(transactions,accounts){
+ const names=new Map(accounts.map(a=>[JSON.stringify([a.connection_id,a.account_id]),a.name]));
+ const key=t=>JSON.stringify([t.connection_id,t.account_id]);
+ const direction=t=>t.flow_direction==='inflow'||txCategory(t).startsWith('TRANSFER_IN')?'in':t.flow_direction==='outflow'||txCategory(t).startsWith('TRANSFER_OUT')?'out':null;
+ const candidates=new Map();
+ for(const t of transactions){if(!transferLike(t)||!direction(t)||t.pending||!t.amount_cents||!t.currency||t.currency==='XXX')continue;const k=JSON.stringify([t.currency,t.amount_cents]);if(!candidates.has(k))candidates.set(k,[]);candidates.get(k).push(t);}
+ const pairs=new Map();
+ for(const group of candidates.values()){
+ const matches=t=>group.filter(o=>key(o)!==key(t)&&direction(o)!==direction(t)&&o.occurred_on===t.occurred_on&&!/interac|e-transfer/.test(txText(o))&&!/interac|e-transfer/.test(txText(t)));
+ for(const t of group){const m=matches(t);if(m.length===1&&matches(m[0]).length===1){pairs.set(t,{other:names.get(key(m[0]))||'Autre compte',direction:direction(t)});}}
+ }
+ return transactions.map(t=>pairs.has(t)?{...t,internalPair:pairs.get(t)}:t);
+}
+
+export function transactionAmount(t){const amount=Math.abs(Number(t.amount_cents));if(!Number.isSafeInteger(amount))return '—';const formatted=money(amount,t.currency||'CAD');return t.internalPair?.direction==='in'||t.flow_direction==='inflow'||txCategory(t).startsWith('TRANSFER_IN')?'+'+formatted:t.internalPair?.direction==='out'||t.flow_direction==='outflow'||txCategory(t).startsWith('TRANSFER_OUT')?'−'+formatted:formatted;}
 
 export async function allVisibleFinanceTransactions(snapshot,stillCurrent=()=>true){
  const allowed=new Set(snapshot.accounts.map(a=>JSON.stringify([a.connection_id,a.account_id])));
  if(!allowed.size)return [];const seen=new Set(),out=[];let offset=0;
  for(;;){if(!stillCurrent())return null;const result=await financeTransactions(snapshot.connections,{offset,limit:400,period:'all'});if(!stillCurrent())return null;
  for(const t of result.rows){const account=JSON.stringify([t.connection_id,t.account_id]),id=JSON.stringify([t.connection_id,t.transaction_id]);if(allowed.has(account)&&!seen.has(id)){seen.add(id);out.push(t);}}
- if(!result.more)return out;if(!result.rows.length)throw Error('Pagination incomplète');offset+=result.rows.length;
+ if(!result.more)return classifyFinanceTransactions(out,snapshot.accounts);if(!result.rows.length)throw Error('Pagination incomplète');offset+=result.rows.length;
  }
 }
 export function chartRange(period,today,first){
@@ -43,7 +77,7 @@ export function aggregateFinanceHistory(transactions,accounts,{start,end,include
  const id=JSON.stringify([t.connection_id,t.transaction_id]);if(seen.has(id))continue;seen.add(id);
  const currency=t.currency||'CAD';if(!groups.has(currency))groups.set(currency,{currency,income:0,expense:0,pending:0,transfers:0,unknown:0,count:0,days:new Map()});const g=groups.get(currency);
  if(t.pending){g.pending++;if(!includePending)continue;}
- g.count++;if(t.flow_direction==='transfer'){g.transfers++;continue;}
+ g.count++;if(t.internalPair||t.flow_direction==='transfer'||creditPayment(t)){g.transfers++;continue;}
  if(!['inflow','outflow'].includes(t.flow_direction)||t.amount_cents==null||!Number.isSafeInteger(Number(t.amount_cents))){g.unknown++;continue;}
  const a=Math.abs(Number(t.amount_cents));g[t.flow_direction==='inflow'?'income':'expense']+=a;g.days.set(t.occurred_on,(g.days.get(t.occurred_on)||0)+(t.flow_direction==='inflow'?a:-a));
  }
