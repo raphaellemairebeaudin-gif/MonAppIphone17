@@ -1,4 +1,4 @@
-import {data} from '../core/data.js?v=9.79';
+import {data} from '../core/data.js?v=10.19';
 import {SUPABASE_URL,SUPABASE_KEY} from '../core/config.js';
 import {validAccessToken,sessionIdentity} from '../core/auth.js';
 const rows=x=>Array.isArray(x)?x:[];
@@ -142,3 +142,8 @@ export function aggregateFinanceHistory(transactions,accounts,{start,end,include
 }
 
 export function accountHistory(transactions,account){return transactions.filter(t=>t.connection_id===account.connection_id&&t.account_id===account.account_id);}
+
+export async function dailyNetHistory(currency,offset=0,limit=60){
+ if(!/^[A-Z]{3}$/.test(currency))return [];
+ return rows(await data('bank_daily_net_history','?select=day,currency,net_cents,assets_cents,debt_cents,account_count,captured_at,oldest_balance_at,complete&currency=eq.'+currency+'&order=day.desc&limit='+limit+'&offset='+offset));
+}
