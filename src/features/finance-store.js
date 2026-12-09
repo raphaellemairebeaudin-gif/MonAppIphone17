@@ -1,15 +1,30 @@
 import {data} from '../core/data.js?v=9.79';
+import {SUPABASE_URL,SUPABASE_KEY} from '../core/config.js';
+import {validAccessToken,sessionIdentity} from '../core/auth.js';
 const rows=x=>Array.isArray(x)?x:[];
+export async function refreshFinanceConnection(id,action='foreground_refresh'){
+ const before=sessionIdentity(),token=await validAccessToken(),after=sessionIdentity();
+ if(!before||!after||before.uid!==after.uid||before.generation!==after.generation||!token)return null;
+ const res=await fetch(SUPABASE_URL+'/functions/v1/plaid-link-production',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,id}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)});
+ const final=sessionIdentity();if(!final||final.uid!==before.uid||final.generation!==before.generation||!res.ok)return null;
+ return res.json();
+}
+function preferredBalance(a){
+ const age=Date.now()-Date.parse(a.live_balance_at||'');
+ if(!Number.isFinite(age)||age<0||age>1800000||a.live_balance_cents==null)return a;
+ return {...a,balance_cents:a.live_balance_cents,available_cents:a.live_available_cents??a.available_cents};
+}
+
 export const money=(c,currency='CAD')=>{if(c==null||!Number.isSafeInteger(Number(c)))return '—';try{return new Intl.NumberFormat('fr-CA',{style:'currency',currency}).format(Number(c)/100);}catch{return '—';}};
 export const accountLabels={chequing:'Compte courant',savings:'Épargne',credit:'Carte de crédit',loan:'Prêt',investment:'Placement',other:'Autre compte'};
 export async function financeSnapshot(){
  const results=await Promise.allSettled([
  data('bank_connections','?select=id,institution,status,last_synced_at,environment&environment=eq.production&order=created_at.desc'),
- data('bank_accounts','?select=connection_id,account_id,name,account_type,mask,currency,balance_cents,available_cents,limit_cents,statement_balance_cents,minimum_payment_cents,payment_due_on,as_of&finance_visible=eq.true&order=name.asc&limit=200'),
+ data('bank_accounts','?select=connection_id,account_id,name,account_type,mask,currency,balance_cents,available_cents,limit_cents,statement_balance_cents,minimum_payment_cents,payment_due_on,as_of,live_balance_cents,live_available_cents,live_balance_at&finance_visible=eq.true&order=name.asc&limit=200'),
  data('personal_review_items','?select=id,title,kind,amount_cents,importance&domain=eq.finance&order=created_at.desc&limit=500'),
  data('personal_transactions','?select=id,occurred_on,description,amount_cents&order=occurred_on.desc,id.desc&limit=101')]);
  const [connections,allAccounts,budget,imports]=results.map(x=>x.status==='fulfilled'?rows(x.value):[]);
- const ids=new Set(connections.map(x=>x.id));return {connections,accounts:allAccounts.filter(x=>ids.has(x.connection_id)&&x.finance_visible!==false),budget,imports:imports.slice(0,100),importsMore:imports.length>100,partial:results.some(x=>x.status==='rejected')};
+ const ids=new Set(connections.map(x=>x.id));return {connections,accounts:allAccounts.filter(x=>ids.has(x.connection_id)&&x.finance_visible!==false).map(preferredBalance),budget,imports:imports.slice(0,100),importsMore:imports.length>100,partial:results.some(x=>x.status==='rejected')};
 }
 export async function financeTransactions(connections,{account=null,offset=0,limit=50,period='all'}={}){
  const ids=connections.map(x=>x.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));if(!ids.length)return {rows:[],more:false};
