@@ -1,5 +1,5 @@
 import {renderActivity} from './features/activity-ui.js?v=10.11';
-import {renderFinance} from './features/finance-ui.js?v=10.17';
+import {renderFinance} from './features/finance-ui.js?v=10.18';
 import {icon} from './core/icons.js';
 import {renderSettings} from './features/settings-ui.js?v=10.14';
 import {startMessage} from './features/goal-chat.js';
