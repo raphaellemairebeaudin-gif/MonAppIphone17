@@ -1,6 +1,6 @@
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
-import {refreshFinanceConnection,financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.18';
+import {dailyNetHistory,refreshFinanceConnection,financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.19';
 const date=v=>v?new Date(v.length===10?v+'T12:00:00':v).toLocaleDateString('fr-CA',{day:'numeric',month:'short',year:'numeric'}):'—';
 const heading=(title,action)=>{const h=node('div','','finance-heading');h.append(node('h2',title));if(action)h.append(action);return h;};
 const metric=(title,value)=>{const n=node('div','','finance-metric');n.append(node('small',title),node('strong',value));return n;};
@@ -16,7 +16,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  let snapshot=null,revision=0,lastLoad=0,loading=null,mode='main',visibilityDirty=false;
  function drawOverview(){overview.replaceChildren();const card=section();card.classList.add('finance-overview');const groups=totals(snapshot.accounts);
  if(!groups.length){card.append(node('small','Solde des comptes'),node('strong','—','finance-big'),node('p',snapshot.connections.length?'Aucun solde affiché pour le moment.':'Connecte ton institution pour afficher tes soldes.'));if(!snapshot.connections.length){const b=button('Connecteurs','finance-link');b.onclick=settings;card.append(b);}}
- else for(const g of groups){if((g.assetsKnown||g.debtKnown)&&!g.missing&&!snapshot.partial){card.append(node('small','Solde net · '+g.currency),node('strong',money(g.assets-g.debt,g.currency),'finance-big'));}const amounts=node('div','','finance-metrics');amounts.append(metric('Avoirs · '+g.currency,g.assetsKnown?money(g.assets,g.currency):'—'),metric('Dettes · '+g.currency,g.debtKnown?money(g.debt,g.currency):'—'));card.append(amounts);if(g.missing)card.append(node('small','Certains soldes sont indisponibles.'));}
+ else for(const g of groups){if((g.assetsKnown||g.debtKnown)&&!g.missing&&!snapshot.partial){card.append(node('small','Solde net · '+g.currency));const net=button('','finance-net-history-link'),cue=node('span','','finance-net-history-cue');cue.append(node('span','Historique'),icon('chevron'));net.append(node('strong',money(g.assets-g.debt,g.currency),'finance-big'),cue);net.setAttribute('aria-label','Voir l’historique du solde net en '+g.currency);net.onclick=()=>openNetHistory(g.currency);card.append(net);}const amounts=node('div','','finance-metrics');amounts.append(metric('Avoirs · '+g.currency,g.assetsKnown?money(g.assets,g.currency):'—'),metric('Dettes · '+g.currency,g.debtKnown?money(g.debt,g.currency):'—'));card.append(amounts);if(g.missing)card.append(node('small','Certains soldes sont indisponibles.'));}
  if(snapshot.connections.some(x=>x.status!=='connected'))card.append(node('small','Une connexion est à vérifier.'));
  overview.append(card);}
  async function drawFlow(){
@@ -51,6 +51,40 @@ export function renderFinance(root,{settings,budget,goals}={}){
  let detail=null,detailRevision=0,detailKey=null;let refreshDetail=null,foregroundJob=null,lastForeground=0;
  function closeAccount(){refreshDetail=null;detailRevision++;detail?.remove();detail=null;detailKey=null;box.hidden=false;mode='main';const page=root.closest('#page');if(page)page.scrollTop=accountScroll;}
  let accountScroll=0;
+ async function openNetHistory(currency){
+  const page=root.closest('#page');accountScroll=page?.scrollTop||0;mode='history';refreshDetail=null;box.hidden=true;detail?.remove();
+  const panel=node('section','','finance-account-page finance-net-history-page');detail=panel;root.append(panel);if(page)page.scrollTop=0;
+  const rev=++detailRevision,back=button('Retour','finance-detail-back');back.prepend(icon('back'));back.onclick=closeAccount;
+  const title=node('h1','Historique du solde net','v10-title'),subtitle=node('p','Solde enregistré à la fin de chaque journée · '+currency,'finance-net-history-sub');
+  const chart=node('section','','finance-glass finance-net-history-chart'),list=node('div','','finance-net-history-list'),message=node('p','Chargement…','finance-status'),more=button('Voir les jours précédents','finance-link');more.hidden=true;
+  panel.append(back,title,subtitle,chart,heading('Soldes quotidiens'),message,list,more);
+  let entries=[],busy=false,hasMore=true;const active=()=>panel.isConnected&&rev===detailRevision;
+  function renderHistory(){
+   const valid=entries.filter(x=>x.complete&&x.net_cents!=null);
+   chart.replaceChildren();
+   if(valid.length){
+    const latest=valid[0];chart.append(node('small','Dernier solde enregistré · '+date(latest.day)),node('strong',money(latest.net_cents,currency),'finance-big'));
+    const points=valid.slice(0,30).reverse(),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 100');svg.setAttribute('role','img');svg.setAttribute('aria-label','Évolution des derniers soldes quotidiens enregistrés');
+    const vals=points.map(x=>Number(x.net_cents)),low=Math.min(...vals),high=Math.max(...vals),dy=v=>85-(v-low)*70/(high-low||1),dx=i=>points.length===1?160:8+304*i/(points.length-1);
+    const line=document.createElementNS(ns,'path');line.setAttribute('d',vals.map((v,i)=>(i?'L':'M')+dx(i)+' '+dy(v)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2.5');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line);
+    const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',dx(vals.length-1));dot.setAttribute('cy',dy(vals[vals.length-1]));dot.setAttribute('r','3.5');dot.setAttribute('fill','currentColor');svg.append(dot);
+    const labels=node('div','','finance-chart-dates');labels.append(node('small',date(points[0].day)),node('small',date(latest.day)));chart.append(svg,labels);
+   }else chart.append(node('small','Solde de fin de journée'),node('strong','—','finance-big'),node('p','Le graphique apparaîtra après le premier enregistrement.'));
+   list.replaceChildren();
+   entries.forEach((e,i)=>{
+    const row=node('div','','finance-net-day'),copy=node('div','','finance-net-day-copy'),right=node('div','','finance-net-day-value');
+    copy.append(node('strong',date(e.day)),node('small',e.complete?'Avoirs '+money(e.assets_cents,currency)+' · Dettes '+money(e.debt_cents,currency):'Données bancaires incomplètes'));
+    right.append(node('strong',e.complete?money(e.net_cents,currency):'—'));
+    const prev=entries[i+1];if(e.complete&&prev?.complete&&e.account_count===prev.account_count&&Date.parse(e.day)-Date.parse(prev.day)===86400000){const delta=Number(e.net_cents)-Number(prev.net_cents);right.append(node('small',(delta>0?'+':'')+money(delta,currency),delta>0?'net-positive':delta<0?'net-negative':''));}
+    row.append(copy,right);list.append(row);
+   });
+   message.textContent=entries.length?'':'Ton premier solde sera enregistré ce soir vers 23 h 59.';
+   more.hidden=!hasMore;
+  }
+  async function next(){if(busy||!hasMore)return;busy=true;more.disabled=true;try{const rows=await dailyNetHistory(currency,entries.length,60);if(!active())return;entries.push(...rows);hasMore=rows.length===60;renderHistory();}catch{if(active())message.textContent='Impossible de charger l’historique. Réessaie.';}finally{busy=false;more.disabled=false;}}
+  more.onclick=next;await next();
+ }
+
  async function openAccount(a){
   if(!snapshot?.accounts.some(x=>accountKey(x)===accountKey(a)))return;
   const page=root.closest('#page');accountScroll=page?.scrollTop||0;mode='account';detailKey=accountKey(a);box.hidden=true;detail?.remove();
@@ -115,7 +149,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  }catch{if(current())status.textContent=snapshot?'Données enregistrées affichées.':'Impossible d’actualiser les finances.';}})();
  loading=job;try{await job;}finally{if(loading===job)loading=null;}
  }
-const visibilityChanged=()=>{if(!root.isConnected){window.removeEventListener('finance-visibility-changed',visibilityChanged);return;}if(mode==='account')closeAccount();visibilityDirty=true;flowRevision++;revision++;flowHistory=null;historyLoad=null;snapshot=null;chartSignature=null;flow.replaceChildren();overview.replaceChildren();accounts.replaceChildren();if(mode==='main')load(true);};window.addEventListener('finance-visibility-changed',visibilityChanged);
+const visibilityChanged=()=>{if(!root.isConnected){window.removeEventListener('finance-visibility-changed',visibilityChanged);return;}if(mode!=='main')closeAccount();visibilityDirty=true;flowRevision++;revision++;flowHistory=null;historyLoad=null;snapshot=null;chartSignature=null;flow.replaceChildren();overview.replaceChildren();accounts.replaceChildren();if(mode==='main')load(true);};window.addEventListener('finance-visibility-changed',visibilityChanged);
  async function foreground(){
   if(foregroundJob||!box.isConnected||document.visibilityState==='hidden'||Date.now()-lastForeground<300000)return;
   lastForeground=Date.now();
