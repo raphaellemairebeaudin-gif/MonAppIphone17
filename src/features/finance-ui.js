@@ -1,3 +1,4 @@
+import {data} from '../core/data.js?v=10.23';
 import {node,button} from '../core/dom.js';
 import {icon} from '../core/icons.js?v=9.64';
 import {dailyNetHistory,refreshFinanceConnection,financeSnapshot,money,accountLabels,totals,transactionAmount,transactionKind,transactionName,transactionVisual,allVisibleFinanceTransactions,chartRange,aggregateFinanceHistory,accountHistory} from './finance-store.js?v=10.19';
@@ -13,6 +14,22 @@ export function renderFinance(root,{settings,budget,goals}={}){
  const box=node('section','','finance-screen'),overview=node('div'),accounts=node('div'),status=node('p','','finance-status');status.setAttribute('role','status');
  const head=node('h1','Finances','v10-title');
  const manage=button('Gérer','finance-link');manage.onclick=settings;const flow=node('section','','finance-flow'),range=node('div','','finance-period');let chartPeriod='all',flowRevision=0,flowHistory=null,historyLoad=null,chartSignature=null;const flowPending=true;for(const [v,label] of [['week','Semaine'],['month','Mois'],['year','Année'],['all','Tout']]){const b=button(label);b.dataset.period=v;b.setAttribute('aria-pressed',String(v===chartPeriod));b.onclick=()=>{chartPeriod=v;drawFlow();};range.append(b);}const titleRow=node('div','','finance-title-row');titleRow.append(head);box.append(titleRow,overview,range,flow,status,heading('Mes comptes et cartes',manage),accounts);root.append(box);
+ const investments=node('section','','finance-glass');box.append(investments);
+ let positions=[];
+ async function drawInvestments(){
+ const rows=await data('rpc/investment_balances','','POST',{});if(!box.isConnected)return;positions=rows||[];investments.replaceChildren();
+ const add=button('Ajouter','finance-link');add.onclick=()=>editPosition(null);investments.append(heading('Mes placements',add));
+ for(const p of positions){const b=button('','finance-account-tap'),copy=node('span','','finance-account-copy');copy.append(node('strong',p.name),node('small','Estimation · '+date(p.as_of)+(p.auto_slot?' · iA automatique':'')));b.append(copy,node('strong',money(p.estimated_cents,'CAD'),'finance-balance'),icon('chevron'));b.onclick=()=>editPosition(p);investments.append(b);}
+ if(snapshot){const net=totals(snapshot.accounts).find(g=>g.currency==='CAD');if(net&&!net.missing&&!snapshot.partial){investments.append(metric('Patrimoine net estimé',money(net.assets-net.debt+positions.reduce((a,p)=>a+Number(p.estimated_cents),0),'CAD')));}}
+ }
+ function editPosition(p){
+ const name=prompt('Nom du placement',p?.name||'');if(!name?.trim())return;
+ const value=prompt('Valeur réelle actuelle en dollars',p?(Number(p.estimated_cents)/100).toFixed(2):'0');if(value===null)return;
+ const amount=Number(value.replace(/\\s/g,'').replace(',','.'));if(!Number.isFinite(amount)||amount<0||amount>100000000){alert('Montant invalide.');return;}
+ const as_of=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const payload={name:name.trim().slice(0,100),balance_cents:Math.round(amount*100),as_of};
+ (async()=>{try{await data('personal_investments',p?'?id=eq.'+encodeURIComponent(p.id):'',p?'PATCH':'POST',payload);await drawInvestments();}catch{alert('Impossible de sauvegarder le placement.');}})();
+ }
  let snapshot=null,revision=0,lastLoad=0,loading=null,mode='main',visibilityDirty=false;
  function drawOverview(){overview.replaceChildren();const card=section();card.classList.add('finance-overview');const groups=totals(snapshot.accounts);
  if(!groups.length){card.append(node('small','Solde des comptes'),node('strong','—','finance-big'),node('p',snapshot.connections.length?'Aucun solde affiché pour le moment.':'Connecte ton institution pour afficher tes soldes.'));if(!snapshot.connections.length){const b=button('Connecteurs','finance-link');b.onclick=settings;card.append(b);}}
@@ -142,7 +159,7 @@ export function renderFinance(root,{settings,budget,goals}={}){
  const changed=!snapshot||JSON.stringify([snapshot.accounts,snapshot.connections.map(c=>[c.id,c.status])])!==JSON.stringify([next.accounts,next.connections.map(c=>[c.id,c.status])]);
  const historyChanged=JSON.stringify(flowHistory)!==JSON.stringify(nextHistory);
  snapshot=next;lastLoad=Date.now();flowHistory=nextHistory;historyLoad=null;
- if(changed){drawOverview();drawAccounts();}
+ if(changed){drawOverview();drawAccounts();} await drawInvestments().catch(()=>{});
  if(changed||historyChanged||!flow.hasChildNodes()||force)drawFlow();
  if(mode==='account')refreshDetail?.();
  status.textContent=next.partial?'Certaines données sont temporairement indisponibles.':'';
