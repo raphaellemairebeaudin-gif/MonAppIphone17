@@ -68,6 +68,17 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  input.addEventListener('focus',()=>requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;}));
  scheduleResize();
  input.addEventListener('input',()=>{resize();send.disabled=!canSend();});
+ let proactiveLoading=false,lastProactiveCheck=0;
+ async function checkProactive(){
+  if(threadId!==null||!visible()||document.hidden||!ready||busy||paused||proactiveLoading||Date.now()-lastProactiveCheck<30000)return;
+  proactiveLoading=true;lastProactiveCheck=Date.now();const identity=sessionIdentity();
+  try{
+   const rows=await scoped('agent_messages','?select=id,role,content,created_at,has_photo,response_origin,response_models&order=created_at.desc,id.desc&limit=100');
+   const current=sessionIdentity();if(!visible()||busy||paused||!identity||!current||identity.uid!==current.uid||identity.generation!==current.generation)return;
+   const next=rows.reverse();if(JSON.stringify(next.map(r=>r.id))!==JSON.stringify(saved.map(r=>r.id))){saved=next;context=null;redraw();}
+  }catch{}finally{proactiveLoading=false;}
+ }
+ const proactiveTimer=setInterval(()=>{if(!active()){clearInterval(proactiveTimer);return;}checkProactive();},60000);
  function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=!canSend();hint();requestAnimationFrame(()=>{if(active())log.scrollTop=log.scrollHeight;});flush();}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
  form.addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim()||(attachments.length?'Analyse ces photos.':'');if(!canSend())return;const images=attachments.slice();
@@ -107,6 +118,6 @@ if(!result.error){responseModels=modelsForResult(result);responseOrigin=result.k
  finally{busy=false;updatePhoto();input.readOnly=false;resize();mood(reaction);flush();if(!busy&&!paused&&!document.hidden)scheduleExam(()=>visible()&&!busy,p=>{if(visible()&&!busy)status.textContent='Examen de compréhension : '+p.passed+'/'+p.total;});}
  });
  function flush(){if(!visible()||!ready||busy||!queued)return;const text=queued;queued=null;if(input.value.trim()||attachments.length){queued=text;status.textContent='Termine ton message en cours avant de lancer le nouvel objectif.';return;}input.value=text;resize();form.requestSubmit();}
- return {isBusy(){return busy;},suspend(){pendingApproval?.();mood('neutral');},submit(text){queued=text;flush();},resume(){mood(busy?'thinking':'neutral');scheduleResize();if(!ready)initialize();flush();if(log.scrollHeight-log.scrollTop-log.clientHeight<120)requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;});}};
+ return {isBusy(){return busy;},suspend(){pendingApproval?.();mood('neutral');},submit(text){queued=text;flush();},resume(){mood(busy?'thinking':'neutral');scheduleResize();if(!ready)initialize();else checkProactive();flush();if(log.scrollHeight-log.scrollTop-log.clientHeight<120)requestAnimationFrame(()=>{if(visible())log.scrollTop=log.scrollHeight;});}};
 }
 function normalizeTerm(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?]+$/,'').trim();}
