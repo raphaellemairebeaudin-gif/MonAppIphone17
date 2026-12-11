@@ -16,7 +16,7 @@ import {icon} from '../core/icons.js';
 import {verifyUnderstanding} from './understanding-check.js?v=6.16';
 import {understand} from './learning.js?v=6.16';
 import {answer} from './assistant-engine.js?v=6.16';
-import {data} from '../core/data.js?v=10.22';
+import {data} from '../core/data.js?v=10.23';
 import {memoryCommand,matchesMemory} from './memory-commands.js?v=9.45';
 import {node,idQuery} from '../core/dom.js';
 function financeMonthRequest(text){
@@ -38,8 +38,28 @@ function financeMonthRequest(text){
 async function manualFinanceReport(text){
  const req=financeMonthRequest(text);if(!req)return null;
  if(req.error)return {kind:'system',reply:req.error,proposals:[],reads:[]};
- try{const reply=await data('rpc/agent_finance_report','','POST',{p_month:req.date});if(typeof reply!=='string')throw Error();return {kind:'system',reply,proposals:[],reads:[]};}
+ try{const result=await data('rpc/finance_visual_month','','POST',{p_month:req.date});if(!result||typeof result!=='object')throw Error();const reply='[FINANCE_VISUAL]'+JSON.stringify(result);return {kind:'system',reply,proposals:[],reads:[]};}
  catch{return {kind:'system',reply:'Je ne peux pas accéder au bilan bancaire pour le moment. Réessaie lorsque la connexion est disponible.',proposals:[],reads:[]};}
+}
+function renderFinancialVisual(b,content){
+ if(typeof content!=='string'||!content.startsWith('[FINANCE_VISUAL]'))return false;
+ let x;try{x=JSON.parse(content.slice(16));}catch{return false;}
+ if(!x||typeof x.month!=='string')return false;
+ const cash=v=>(Number(v||0)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
+ const card=node('section','','finance-glass');card.style.width='100%';card.style.boxSizing='border-box';
+ card.append(node('strong','Bilan · '+new Date(x.month+'T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})));
+ if(!x.count){card.append(node('p','Aucune transaction disponible.'));b.append(card);return true;}
+ const vals=[['Revenus identifiés',x.income],['Autres entrées à vérifier',x.other_in],['Dépenses nettes',x.expense],['Placements',x.invested],['Virements à confirmer',x.review]];
+ const max=Math.max(1,...vals.map(v=>Math.abs(Number(v[1]))));
+ for(const [label,value] of vals){const line=node('div','','finance-metric');line.append(node('small',label),node('strong',cash(value)));const track=node('div');track.style.cssText='height:7px;border-radius:8px;background:#8883;overflow:hidden;margin:3px 0 9px';const bar=node('div');bar.style.cssText='height:100%;border-radius:8px;background:#c6a34f;width:'+Math.min(100,Math.abs(Number(value))/max*100)+'%';track.append(bar);card.append(line,track);}
+ const items=[['Surplus après cotisations (estimé)',x.surplus],['Enrichissement hors marchés (estimé)',x.wealth_flow],['Budget restant (3 000 $)',Number(x.budget)-Number(x.expense)-Number(x.invested)-Number(x.review)],['Variation du débit'+(x.debit_start!=null&&x.debit_end!=null?' · relevés':' · mouvements classés'),x.debit_start!=null&&x.debit_end!=null?Number(x.debit_end)-Number(x.debit_start):x.debit_delta]];
+ for(const [label,value] of items){const line=node('div','','finance-metric');const strong=node('strong',value==null?'—':cash(value));strong.style.color=Number(value)<0?'#d98c80':'#85c69b';line.append(node('small',label),strong);card.append(line);}
+ if(x.debit_start!=null)card.append(node('small','Débit au départ : '+cash(x.debit_start)));
+ if(x.debit_end!=null)card.append(node('small','Débit à la fin : '+cash(x.debit_end)));
+ if(x.vacation)card.append(node('small','Paie de vacances incluse : '+cash(x.vacation)));
+ if(x.exceptional)card.append(node('small','Achats exceptionnels identifiés : '+cash(x.exceptional)+' (avant crédits)'));
+ const plan=node('details');plan.append(node('summary','Plan d’économie'));const amount=node('strong');const slider=node('input');slider.type='range';slider.min='0';slider.max='60';slider.step='5';slider.value='30';const update=()=>amount.textContent=slider.value+' % de restaurants/cafés : '+cash(Number(x.restaurants)*Number(slider.value)/100)+' à conserver';slider.oninput=update;update();plan.append(amount,slider,node('p','Priorité : dépenses essentielles, cotisations, puis surplus au débit.'));card.append(plan);
+ card.append(node('small','Transactions synchronisées et comptabilisées; dates et catégories bancaires parfois incomplètes. Virements sortants inclus provisoirement. Hors variations de marché.'));b.append(card);return true;
 }
 export function renderAgent(root,initialMessage=null,threadId=null){
  const filter=threadFilter(threadId);const scoped=(table,query='',method='GET',body)=>table==='agent_messages'?data(table,method==='POST'?query:(query?query+'&':'?')+filter,method,method==='POST'?{...body,thread_id:threadId}:body):data(table,query,method,body);
@@ -53,7 +73,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
  const active=()=>section.isConnected;const visible=()=>active()&&!root.hidden;
  function mood(next){if(visible())setMascotMood(next);}
  function bubble(content,role='assistant',row={}){
- const b=node('div','','bubble '+role);if(role==='assistant'){renderAssistant(b,content);const label=originText(row.response_origin,row.response_models);if(label)b.append(node('small',label,'answer-origin'));}else{
+ const b=node('div','','bubble '+role);if(role==='assistant'){if(!renderFinancialVisual(b,content))renderAssistant(b,content);const label=originText(row.response_origin,row.response_models);if(label)b.append(node('small',label,'answer-origin'));}else{
  const show=(list,container)=>{for(const src of list){const img=node('img','','chat-sent-photo');img.src=src;img.alt='Photo envoyée';container.append(img);}};
  const list=photoList(row).length?photoList(row):photos.get(row.id);
  if(row.has_photo||list?.length){const grid=node('div','','chat-sent-photos');if(list?.length)show(list,grid);else{const open=node('button','Afficher les photos','chat-photo-load');open.type='button';open.onclick=async()=>{open.disabled=true;try{const r=await scoped('agent_messages',idQuery(row.id)+'&select=image_data,image_list&limit=1');const images=photoList(r?.[0]);if(!images.length)throw Error();photos.set(row.id,images);open.remove();show(images,grid);}catch{open.textContent='Réessayer';open.disabled=false;}};grid.append(open);}b.append(grid);}
