@@ -47,14 +47,35 @@ function renderFinanceCoach(b,content){
  if(!/^[a-f0-9-]{36}$/i.test(x.id||''))return false;
  const money=v=>(Number(v||0)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
  const card=node('section','','finance-glass');card.style.cssText='width:100%;box-sizing:border-box';
- card.append(node('small','Conseil financier · '+x.day),node('strong',x.merchant),node('strong',money(x.amount),'finance-big'));
- const convenience=x.kind==='convenience';
- card.append(node('p',convenience?'C’était de l’essence ou une collation ?':x.confirmed>0?'Tu as déjà fait des achats semblables. En avais-tu besoin ?':'En avais-tu besoin ?'));
- card.append(node('small',x.count+' achat(s) semblables cette semaine · '+money(x.total)+' (à vérifier)'));
- const actions=node('div','','chat-choices'),status=node('small');const choices=convenience?[['fuel','Essence'],['snack','Collation'],['mixed','Les deux'],['other','Autre']]:[['essential','Nécessaire'],['discretionary','Évitable'],['other','Autre']];
- function show(value){for(const child of actions.children)child.setAttribute('aria-pressed',String(child.dataset.value===value));status.textContent=value==='fuel'||value==='essential'?'Compris, c’était nécessaire.':value==='snack'||value==='discretionary'?'Essaie de garder cet argent la prochaine fois.':value==='mixed'?'Compris, les deux.':value?'Enregistré.':'';}
- for(const [value,label] of choices){const choice=node('button',label,'choice');choice.type='button';choice.dataset.value=value;choice.onclick=async()=>{for(const child of actions.children)child.disabled=true;try{const result=await data('finance_purchase_reviews','?id=eq.'+encodeURIComponent(x.id),'PATCH',{classification:value});if(!result?.length)throw Error();show(value);}catch{status.textContent='Enregistrement impossible. Réessaie.';}finally{for(const child of actions.children)child.disabled=false;}};actions.append(choice);}
- card.append(actions,status);b.append(card);data('finance_purchase_reviews','?select=classification&id=eq.'+encodeURIComponent(x.id)+'&limit=1').then(rows=>{if(card.isConnected)show(rows?.[0]?.classification);}).catch(()=>{});return true;
+ const convenience=x.kind==='convenience',choices=convenience?[['fuel','Essence'],['snack','Collation'],['mixed','Les deux'],['other','Autre']]:[['essential','Nécessaire'],['discretionary','Évitable'],['other','Autre']];
+ const heading=()=>node('small','Conseil financier · '+x.day);
+ const status=node('small');status.setAttribute('role','status');
+ const merchant=String(x.merchant||'ce commerce'),amount=money(x.amount);
+ function resolved(value){
+  const paid='Tu as dépensé '+amount+' chez '+merchant+'. ';
+  const messages={
+   discretionary:paid+'Cet achat aurait pu être évité. La prochaine fois, tu pourrais garder cet argent pour tes projets.',
+   essential:paid+'Tu en avais besoin. Cette dépense était nécessaire.',
+   fuel:paid+'C’était pour faire le plein. Je ne considère pas cet achat comme une dépense à éviter.',
+   snack:paid+'C’était une collation. Si tu pouvais t’en passer, apporter une collation de chez toi te permettrait d’économiser la prochaine fois.',
+   mixed:paid+'Ce montant comprend de l’essence et une collation. Seule la partie non essentielle pourrait être économisée; je ne connais pas sa valeur.',
+   other:paid+'Tu as classé cet achat dans « Autre ». Je ne le considère pas automatiquement comme une économie possible.'
+  };
+  if(!Object.hasOwn(messages,value))return false;
+  const title=node('strong',value==='discretionary'?'Une occasion d’économiser':value==='essential'||value==='fuel'?'Une dépense nécessaire':value==='snack'?'Une collation':value==='mixed'?'Un achat mixte':'Achat classé');
+  card.replaceChildren(heading(),title,node('p',messages[value]));
+  return true;
+ }
+ function ask(){
+  card.replaceChildren(heading(),node('strong',merchant),node('strong',amount,'finance-big'));
+  card.append(node('p',convenience?'C’était de l’essence ou une collation ?':'En avais-tu besoin ?'));
+  if(Number(x.count)>0)card.append(node('small',x.count+' achat(s) semblables cette semaine · '+money(x.total)+' (à vérifier)'));
+  const actions=node('div','','chat-choices');actions.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;gap:7px;width:100%;box-sizing:border-box;background:transparent;padding:0';
+  for(const [value,label] of choices){const choice=node('button',label,'choice');choice.type='button';choice.style.cssText='flex:1 1 auto;min-width:0;white-space:nowrap;text-align:center;border-style:solid;border-radius:16px;padding:10px 12px;min-height:44px;font-size:14px';choice.onclick=async()=>{for(const child of actions.children)child.disabled=true;status.textContent='';try{const result=await data('finance_purchase_reviews','?id=eq.'+encodeURIComponent(x.id),'PATCH',{classification:value});if(!result?.length||result[0].classification!==value)throw Error();resolved(value);}catch{status.textContent='Enregistrement impossible. Réessaie.';for(const child of actions.children)child.disabled=false;}};actions.append(choice);}
+  card.append(actions,status);
+ }
+ async function load(){card.replaceChildren(heading(),node('small','Vérification…'));try{const rows=await data('finance_purchase_reviews','?select=classification&id=eq.'+encodeURIComponent(x.id)+'&limit=1');if(!card.isConnected)return;if(!rows?.length){card.replaceChildren(heading(),node('p','Cet achat n’est plus disponible.'));return;}if(!resolved(rows[0].classification))ask();}catch{if(!card.isConnected)return;const retry=node('button','Réessayer','choice');retry.type='button';retry.onclick=load;card.replaceChildren(heading(),node('small','Impossible de charger ton choix.'),retry);}}
+ b.append(card);void load();return true;
 }
 function financeChart(parent,entries,title){
  const clean=entries.filter(e=>Number.isFinite(Number(e.amount))&&e.amount!=null);if(!clean.length)return;const box=node('div');box.style.cssText='display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)';box.append(node('strong',title));const max=Math.max(1,...clean.map(e=>Math.abs(Number(e.amount))));for(const e of clean){const label=node('div');label.style.cssText='display:flex;justify-content:space-between;gap:6px;font-size:13px';label.append(node('span',e.name),node('strong',(Number(e.amount)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'})));const track=node('div');track.style.cssText='height:7px;background:var(--soft);border-radius:8px;overflow:hidden';const fill=node('div');fill.style.cssText='height:100%;border-radius:8px;width:'+Math.abs(Number(e.amount))/max*100+'%;background:'+e.color;track.append(fill);box.append(label,track);}parent.append(box);
