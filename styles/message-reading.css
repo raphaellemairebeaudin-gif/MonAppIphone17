@@ -174,3 +174,13 @@ body:has(#app:not([hidden])){position:relative;inset:auto}
 
 /* Response provenance is secondary metadata, never part of the answer text. */
 .assistant-reading>.answer-origin{display:block;margin:8px 0 0;color:var(--muted);font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.01em;text-align:left}
+
+/* Visual hierarchy inside Agent, with no extra labels or duplicated amounts. */
+#app.agent-layout .assistant-reading .answer-emphasis{font-weight:750;color:var(--gold)}
+#app.agent-layout .assistant-reading>h3 .answer-emphasis{color:inherit}
+#app.agent-layout .coach-highlight{display:grid;gap:3px;align-items:start}
+#app.agent-layout .coach-highlight-amount{font-size:clamp(30px,8.5vw,42px);line-height:1.1;letter-spacing:-.045em;font-weight:720;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+#app.agent-layout .coach-highlight-result{font-size:19px;font-weight:680;line-height:1.25;color:var(--ink)}
+#app.agent-layout .coach-saving .coach-highlight-amount,#app.agent-layout .coach-saving .coach-highlight-result{color:var(--gold)}
+#app.agent-layout .coach-merchant{font-size:14px;color:var(--muted)}
+#app.agent-layout .coach-purchase-amount{font-size:25px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
