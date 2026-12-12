@@ -18,7 +18,7 @@ function conversationReady(uid){const stats=report(uid);return dialogueExams.eve
 function expected(row){return parseNeural(JSON.stringify({reply:'',...row.answer}));}
 export function examMatch(result,row){return !!result&&comparable(result)===comparable(expected(row))&&(!row.check||row.check(result.reply));}
 function permitted(){try{return localStorage.getItem(key)==='yes';}catch{return false;}}
-function ready(uid){const v=examProgress(uid);return v.attempted===v.total&&v.passed/v.total>=.9;}
+function ready(uid){const stats=report(uid);const results=exams.map((_,i)=>stats[i]);return results.every(Boolean)&&results.filter(x=>x.pass).length/exams.length>=.9;}
 function eligibleResult(uid,result){const key=a=>a?.kind==='action'?a.proposals?.[0]?.name:a?.kind==='read'?'read:'+a.reads?.[0]?.domain:a?.kind;const k=key(result);if(k==='reply')return conversationReady(uid)&&!!result.reply.trim();if(k==='clarify')return false;const checks=exams.map((e,i)=>({i,key:key(expected(e))})).filter(e=>e.key===k);const stats=report(uid);return checks.length>=3&&checks.every(e=>stats[e.i]?.pass===true);}
 const allowed=new Set(['create_task','create_note','create_goal','create_budget']);
 function close(){clearTimeout(idleTimer);worker?.terminate();worker=null;loaded=false;owner='';}
