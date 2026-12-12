@@ -7,7 +7,7 @@ function inline(parent,text,depth=0){
  if(depth>3){parent.append(document.createTextNode(text));return;}
  const re=/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>"\x60]+)/g;
  let from=0;for(const m of text.matchAll(re)){const t=m[0];parent.append(document.createTextNode(text.slice(from,m.index)));let e;
- if(t.startsWith('**')||t.startsWith('__')){e=make('strong');inline(e,t.slice(2,-2),depth+1);}
+ if(t.startsWith('**')||t.startsWith('__')){e=make('strong',undefined,'answer-emphasis');inline(e,t.slice(2,-2),depth+1);}
  else if(t.startsWith('*')){e=make('em');inline(e,t.slice(1,-1),depth+1);}
  else if(t.startsWith('\x60'))e=make('code',t.slice(1,-1));
  else if(t.startsWith('[')){const p=t.match(/^\[([^\]]+)\]\((.+)\)$/);e=link(p[1],p[2]);}
