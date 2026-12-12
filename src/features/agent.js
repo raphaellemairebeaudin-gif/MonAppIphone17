@@ -1,8 +1,8 @@
 import {compressPhoto,safePhoto} from './note-photo.js?v=9.37';
-import {renderAssistant} from './message-format.js?v=9.6';
-import {converse,perform,readForUser,errorText} from './agent-v9.js?v=10.33';
+import {renderAssistant} from './message-format.js?v=10.34';
+import {converse,perform,readForUser,errorText} from './agent-v9.js?v=10.34';
 import {clearLearning} from './local-skills.js?v=9.55';
-import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams,learningStatus} from './neural.js?v=10.33';
+import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams,learningStatus} from './neural.js?v=10.34';
 import {originText,modelsForResult} from './response-origin.js?v=10.33';
 import {recordRead,recordDialogue,clearNeuralLearning} from './neural-memory.js?v=10.27';
 import {closeSemantic} from './semantic.js?v=10.27';
@@ -52,22 +52,18 @@ function renderFinanceCoach(b,content){
  const status=node('small');status.setAttribute('role','status');
  const merchant=String(x.merchant||'ce commerce'),amount=money(x.amount);
  function resolved(value){
-  const paid='Tu as dépensé '+amount+' chez '+merchant+'. ';
-  const messages={
-   discretionary:'Les '+amount+' dépensés chez '+merchant+' auraient pu être économisés.',
-   essential:paid+'Achat nécessaire.',
-   fuel:paid+'Essence : dépense nécessaire.',
-   snack:paid+'Apporter une collation pourrait te faire économiser.',
-   mixed:paid+'Essence et collation. Part évitable inconnue.',
-   other:paid+'Classé : autre.'
-  };
-  if(!Object.hasOwn(messages,value))return false;
-  const title=node('strong',value==='discretionary'?'Une occasion d’économiser':value==='essential'||value==='fuel'?'Une dépense nécessaire':value==='snack'?'Une collation':value==='mixed'?'Un achat mixte':'Achat classé');
-  card.replaceChildren(heading(),node('p',messages[value]));
+  const labels={discretionary:'Économie possible',essential:'Achat nécessaire',fuel:'Essence',snack:'Collation',mixed:'Essence et collation',other:'Autre achat'};
+  if(!Object.hasOwn(labels,value))return false;
+  const hero=node('div','','coach-highlight'+(value==='discretionary'?' coach-saving':''));
+  hero.append(node('strong',amount,'coach-highlight-amount'),node('strong',labels[value],'coach-highlight-result'));
+  const description=node('p',merchant,'coach-merchant');
+  card.replaceChildren(heading(),hero,description);
+  if(value==='snack')card.append(node('p','Apporter une collation pourrait te faire économiser.'));
+  if(value==='mixed')card.append(node('p','Part évitable inconnue.'));
   return true;
  }
  function ask(){
-  const purchase=node('div');purchase.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';purchase.append(node('strong',merchant),node('strong',amount));card.replaceChildren(heading(),purchase);
+  const purchase=node('div');purchase.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';purchase.append(node('strong',merchant),node('strong',amount,'coach-purchase-amount'));card.replaceChildren(heading(),purchase);
   card.append(node('p',convenience?'C’était de l’essence ou une collation ?':'En avais-tu besoin ?'));
   if(Number(x.count)>0)card.append(node('small',x.count+' achats similaires · '+money(x.total)+' cette semaine (estimé)'));
   const actions=node('div','','chat-choices');actions.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;gap:7px;width:100%;box-sizing:border-box;background:transparent;padding:0';
