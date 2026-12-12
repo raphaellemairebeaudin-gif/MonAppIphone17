@@ -44,15 +44,15 @@ export function transactionKind(t){
  if(t.internalPair)return {label:'Transfert interne',icon:'↔',tone:'neutral'};
  if(creditPayment(t))return {label:'Paiement de carte',icon:'↔',tone:'neutral'};
  if(/interac|e-transfer|virement (?:recu|envoye)/.test(d))return {label:c.startsWith('TRANSFER_IN')||t.flow_direction==='inflow'? 'Virement reçu':c.startsWith('TRANSFER_OUT')||t.flow_direction==='outflow'?'Virement envoyé':'Virement Interac',icon:'↔',tone:'neutral'};
- if(transferLike(t))return {label:'Transfert · destination non confirmée',icon:'↔',tone:'neutral'};
+ if(transferLike(t))return {label:'Virement à vérifier',icon:'↔',tone:'neutral'};
  if(/remboursement|refund|ristourne/.test(d))return {label:'Remboursement',icon:'↩',tone:'in'};
  if(/^INCOME/.test(c)||t.flow_direction==='inflow')return {label:/paie|payroll|salaire/.test(d)||c.includes('WAGES')?'Salaire':'Entrée d’argent',icon:'↓',tone:'in'};
  if(/^BANK_FEES/.test(c)||/frais bancaire|bank fee/.test(d))return {label:'Frais bancaires',icon:'−',tone:'out'};
  if(/^LOAN_PAYMENTS/.test(c))return {label:'Paiement de prêt',icon:'−',tone:'out'};
- if(/preautorise|pre-authorized|preauthorized|direct debit|prelevement/.test(d))return {label:'Prélèvement',icon:'↑',tone:'out'};
+ if(/preautorise|pre-authorized|preauthorized|direct debit|prelevement/.test(d))return {label:'Paiement automatique',icon:'↑',tone:'out'};
  if(/retrait|withdrawal|atm/.test(d))return {label:'Retrait',icon:'↑',tone:'out'};
  if(t.flow_direction==='outflow')return {label:'Achat / dépense',icon:'↑',tone:'out'};
- return {label:'Type indéterminé',icon:'·',tone:'neutral'};
+ return {label:'À vérifier',icon:'·',tone:'neutral'};
 }
 
 const cleanName=s=>String(s||'').replace(/\s+/g,' ').replace(/^[\s/;:–-]+|[\s/;:–-]+$/g,'').trim();
@@ -77,7 +77,7 @@ export function transactionVisual(t){
  if(kind.label==='Entrée d’argent')return make(kind.label,'income','income');
  if(kind.label==='Remboursement')return make(kind.label,'refund','refund');
  if(kind.label==='Paiement de carte')return make(kind.label,'card','transfer');
- if(kind.label==='Transfert interne')return make('Transfert interne probable','transfer','transfer');
+ if(kind.label==='Transfert interne')return make('Entre tes comptes (probable)','transfer','transfer');
  if(kind.label.startsWith('Virement'))return make(kind.label,'transfer','transfer');
  if(kind.label.startsWith('Transfert'))return make(kind.label,'transfer','transfer');
  if(kind.label==='Frais bancaires')return make(kind.label,'fee','fee');
@@ -85,10 +85,10 @@ export function transactionVisual(t){
  if(kind.label==='Paiement de prêt')return make(kind.label,'bank','fee');
  if(kind.tone==='out'){
  if(/insurance|assurance|cooperators|co-operators/.test(d))return make('Assurance','shield','bill');
- if(/\besso\b|\bpetro.canada\b|\bshell\b|\bultramar\b|\bdepanneur\b|\bcouche.tard\b|\bcircle.k\b|\b7.eleven\b|\bharnois\b|\bcrevier\b|\bsonic\b|\bintermarche express\b|station.service|gas station|convenience store/.test(d)||/TRANSPORTATION_GAS|GENERAL_MERCHANDISE_CONVENIENCE_STORES/.test(c))return make('Dépanneur / Essence','fuel','fuel');
- if(/^FOOD_AND_DRINK/.test(c)||/tim hortons|harveys|harvey.s/.test(d))return make('Restauration','food','food');
+ if(/\besso\b|\bpetro.canada\b|\bshell\b|\bultramar\b|\bdepanneur\b|\bcouche.tard\b|\bcircle.k\b|\b7.eleven\b|\bharnois\b|\bcrevier\b|\bsonic\b|\bintermarche express\b|station.service|gas station|convenience store/.test(d)||/TRANSPORTATION_GAS|GENERAL_MERCHANDISE_CONVENIENCE_STORES/.test(c))return make('Dépanneur ou essence','fuel','fuel');
+ if(/^FOOD_AND_DRINK/.test(c)||/tim hortons|harveys|harvey.s/.test(d))return make('Restaurants et cafés','food','food');
  if(/^TRANSPORTATION/.test(c))return make('Transport','fuel','fuel');
- if(/^GENERAL_MERCHANDISE/.test(c))return make('Magasinage','bag','expense');
+ if(/^GENERAL_MERCHANDISE/.test(c))return make('Achats','bag','expense');
  if(/^RENT_AND_UTILITIES/.test(c)||kind.label==='Prélèvement')return make(kind.label==='Prélèvement'?'Prélèvement':'Facture','bill','bill');
  return make('Achat / dépense','bag','expense');
  }
