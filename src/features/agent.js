@@ -1,8 +1,8 @@
 import {compressPhoto,safePhoto} from './note-photo.js?v=9.37';
 import {renderAssistant} from './message-format.js?v=9.6';
-import {converse,perform,readForUser,errorText} from './agent-v9.js?v=9.57';
+import {converse,perform,readForUser,errorText} from './agent-v9.js?v=10.26';
 import {clearLearning} from './local-skills.js?v=9.55';
-import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams} from './neural.js?v=9.59';
+import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams} from './neural.js?v=10.26';
 import {originText,modelsForResult} from './response-origin.js?v=9.59';
 import {recordRead,recordDialogue,clearNeuralLearning} from './neural-memory.js?v=9.57';
 import {closeSemantic} from './semantic.js?v=9.57';
@@ -16,7 +16,7 @@ import {icon} from '../core/icons.js';
 import {verifyUnderstanding} from './understanding-check.js?v=6.16';
 import {understand} from './learning.js?v=6.16';
 import {answer} from './assistant-engine.js?v=6.16';
-import {data} from '../core/data.js?v=10.25';
+import {data} from '../core/data.js?v=10.26';
 import {memoryCommand,matchesMemory} from './memory-commands.js?v=9.45';
 import {node,idQuery} from '../core/dom.js';
 function financeMonthRequest(text){
@@ -49,10 +49,10 @@ function renderFinanceCoach(b,content){
  const card=node('section','','finance-glass');card.style.cssText='width:100%;box-sizing:border-box';
  card.append(node('small','Conseil financier · '+x.day),node('strong',x.merchant),node('strong',money(x.amount),'finance-big'));
  const convenience=x.kind==='convenience';
- card.append(node('p',convenience?'Était-ce de l’essence, une collation ou autre chose ? Je ne vois pas le détail du reçu.':x.confirmed>0?'Cette habitude se répète. Vérifie si cet achat est nécessaire pour tes objectifs.':'Cet achat était-il nécessaire ou pourrais-tu l’éviter la prochaine fois ?'));
- card.append(node('small',x.count+' achat(s) similaires en 7 jours · '+money(x.total)+' (à vérifier)'));
+ card.append(node('p',convenience?'C’était de l’essence ou une collation ?':x.confirmed>0?'Tu as déjà fait des achats semblables. En avais-tu besoin ?':'En avais-tu besoin ?'));
+ card.append(node('small',x.count+' achat(s) semblables cette semaine · '+money(x.total)+' (à vérifier)'));
  const actions=node('div','','chat-choices'),status=node('small');const choices=convenience?[['fuel','Essence'],['snack','Collation'],['mixed','Les deux'],['other','Autre']]:[['essential','Nécessaire'],['discretionary','Évitable'],['other','Autre']];
- function show(value){for(const child of actions.children)child.setAttribute('aria-pressed',String(child.dataset.value===value));status.textContent=value==='fuel'||value==='essential'?'Dépense nécessaire : je ne la compterai pas dans les prochains conseils similaires.':value==='snack'||value==='discretionary'?'Enregistré. Essaie de protéger ton surplus lors du prochain achat.':value==='mixed'?'Enregistré. Je ne peux pas séparer les montants sans reçu.':value?'Enregistré.':'';}
+ function show(value){for(const child of actions.children)child.setAttribute('aria-pressed',String(child.dataset.value===value));status.textContent=value==='fuel'||value==='essential'?'Compris, c’était nécessaire.':value==='snack'||value==='discretionary'?'Essaie de garder cet argent la prochaine fois.':value==='mixed'?'Compris, les deux.':value?'Enregistré.':'';}
  for(const [value,label] of choices){const choice=node('button',label,'choice');choice.type='button';choice.dataset.value=value;choice.onclick=async()=>{for(const child of actions.children)child.disabled=true;try{const result=await data('finance_purchase_reviews','?id=eq.'+encodeURIComponent(x.id),'PATCH',{classification:value});if(!result?.length)throw Error();show(value);}catch{status.textContent='Enregistrement impossible. Réessaie.';}finally{for(const child of actions.children)child.disabled=false;}};actions.append(choice);}
  card.append(actions,status);b.append(card);data('finance_purchase_reviews','?select=classification&id=eq.'+encodeURIComponent(x.id)+'&limit=1').then(rows=>{if(card.isConnected)show(rows?.[0]?.classification);}).catch(()=>{});return true;
 }
@@ -60,21 +60,22 @@ function renderFinancialVisual(b,content){
  if(typeof content!=='string'||!/^\[(?:AUTO_)?FINANCE_VISUAL\]/.test(content))return false;
  let x;try{x=JSON.parse(content.slice(content.indexOf(']')+1));}catch{return false;}
  if(!x||typeof x.month!=='string')return false;
- const cash=v=>(Number(v||0)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
- const card=node('section','','finance-glass');card.style.width='100%';card.style.boxSizing='border-box';
- card.append(node('strong','Bilan · '+new Date(x.month+'T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})));
- if(!x.count){card.append(node('p','Aucune transaction disponible.'));b.append(card);return true;}
- const vals=[['Revenus identifiés',x.income],['Autres entrées à vérifier',x.other_in],['Dépenses nettes',x.expense],['Placements',x.invested],['Virements à confirmer',x.review]];
- const max=Math.max(1,...vals.map(v=>Math.abs(Number(v[1]))));
- for(const [label,value] of vals){const line=node('div','','finance-metric');line.append(node('small',label),node('strong',cash(value)));const track=node('div');track.style.cssText='height:7px;border-radius:8px;background:#8883;overflow:hidden;margin:3px 0 9px';const bar=node('div');bar.style.cssText='height:100%;border-radius:8px;background:#c6a34f;width:'+Math.min(100,Math.abs(Number(value))/max*100)+'%';track.append(bar);card.append(line,track);}
- const items=[['Surplus après cotisations (estimé)',x.surplus],['Enrichissement hors marchés (estimé)',x.wealth_flow],['Budget restant (3 000 $)',Number(x.budget)-Number(x.expense)-Number(x.invested)-Number(x.review)],['Variation du débit'+(x.debit_start!=null&&x.debit_end!=null?(x.debit_source==='live'?' · solde actualisé':' · soldes de clôture'):' · mouvements classés'),x.debit_start!=null&&x.debit_end!=null?Number(x.debit_end)-Number(x.debit_start):x.debit_delta]];
- for(const [label,value] of items){const line=node('div','','finance-metric');const strong=node('strong',value==null?'—':cash(value));strong.style.color=Number(value)<0?'#d98c80':'#85c69b';line.append(node('small',label),strong);card.append(line);}
- if(x.debit_start!=null)card.append(node('small','Débit au départ : '+cash(x.debit_start)));
- if(x.debit_end!=null)card.append(node('small','Débit à la fin : '+cash(x.debit_end)));
- if(x.vacation)card.append(node('small','Paie de vacances incluse : '+cash(x.vacation)));
- if(x.exceptional)card.append(node('small','Achats exceptionnels identifiés : '+cash(x.exceptional)+(x.source==='statement'?' (nets)':' (avant crédits)')));
- const plan=node('details');plan.append(node('summary','Plan d’économie'));const amount=node('strong');const slider=node('input');slider.type='range';slider.min='0';slider.max='60';slider.step='5';slider.value='30';const update=()=>amount.textContent=slider.value+' % de restaurants/cafés : '+cash(Number(x.restaurants)*Number(slider.value)/100)+' à conserver';slider.oninput=update;update();plan.append(amount,slider,node('p','Priorité : dépenses essentielles, cotisations, puis surplus au débit.'));card.append(plan);
- card.append(node('small','Données des relevés ou transactions bancaires comptabilisées. Virements sortants inclus provisoirement. Hors variations de marché.'));b.append(card);return true;
+ const cash=v=>(Number(v)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'}),signed=v=>v==null?'—':(Number(v)>0?'+':'')+cash(v);
+ const card=node('section','','finance-glass');card.style.cssText='width:100%;box-sizing:border-box;display:grid;gap:12px';
+ card.append(node('strong',new Date(x.month+'T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})));
+ if(!x.count){card.append(node('p','Aucune transaction disponible pour ce mois.'));b.append(card);return true;}
+ const delta=x.debit_start!=null&&x.debit_end!=null?Number(x.debit_end)-Number(x.debit_start):x.debit_delta==null?null:Number(x.debit_delta);
+ const nowParts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));const incomplete=String(x.month).slice(0,7)===nowParts.year+'-'+nowParts.month;
+ const title=delta==null?'Évolution du débit inconnue':delta>0?'Ton compte débit a augmenté':delta<0?'Ton compte débit a diminué':'Ton compte débit est stable';
+ const hero=node('div');hero.append(node('small',title));const amount=node('strong',signed(delta),'finance-big');amount.style.cssText='display:block;font-size:28px;color:'+(delta==null?'var(--muted)':delta<0?'#d98c80':'#85c69b');hero.append(amount);if(incomplete)hero.append(node('small','Mois en cours'));else if(x.debit_start==null||x.debit_end==null)hero.append(node('small','Selon les transactions disponibles'));card.append(hero);
+ const row=(label,value,format=cash)=>{const el=node('div');el.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';const v=node('strong',value==null?'—':format(value));v.style.whiteSpace='nowrap';el.append(node('span',label),v);return el;};
+ const spending=Number(x.expense)+Number(x.review),invested=Number(x.invested),income=Number(x.income),other=Number(x.other_in||0),used=spending+invested;
+ const main=node('div');main.style.cssText='display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px';
+ main.append(row('Argent reçu',income+other),row('Argent dépensé',spending),row('Mis en placements',invested));
+ const bar=node('div');bar.style.cssText='display:flex;height:9px;overflow:hidden;border-radius:9px;background:var(--soft)';const max=Math.max(1,Math.max(0,spending)+Math.max(0,invested),income+other);for(const [n,color] of [[spending,'#d98c80'],[invested,'var(--gold)'],[Math.max(0,income+other-used),'#85c69b']]){const segment=node('div');segment.style.cssText='height:100%;background:'+color+';width:'+Math.max(0,n)/max*100+'%';bar.append(segment);}main.append(bar);card.append(main);
+ const result=node('div');result.style.cssText='border-top:1px solid var(--line);padding-top:10px;display:grid;gap:7px';result.append(row('Gagné ou perdu au total*',x.wealth_flow,signed));const remaining=Number(x.budget)-used;result.append(row(remaining<0?'Budget dépassé':'Budget encore disponible',Math.abs(remaining)));if(x.vacation)result.append(node('small','Dont '+cash(x.vacation)+' de paie de vacances.'));card.append(result);
+ const advice=node('div');advice.style.cssText='border-left:2px solid var(--gold);padding-left:10px';const saving=Math.max(0,Math.round(Number(x.restaurants||0)*.30));advice.append(node('strong','Mon conseil'));if(saving>0)advice.append(node('p','En réduisant tes restaurants et cafés de 30 %, tu pourrais garder '+cash(saving)+' de plus.'));else advice.append(node('p','Garde tes dépenses essentielles et tes placements en priorité.'));card.append(advice);
+ const details=node('details');details.append(node('summary','Voir les détails'));if(x.debit_start!=null)details.append(row('Débit au début',x.debit_start));if(x.debit_end!=null)details.append(row('Débit à la fin',x.debit_end));details.append(row('Resté après placements*',x.surplus,signed),row('Budget prévu',x.budget));if(x.review)details.append(row('Virements à vérifier',x.review));if(other)details.append(row('Autres entrées à vérifier',other));if(x.exceptional)details.append(row('Achats inhabituels',x.exceptional));const label=node('label','Réduire les restaurants et cafés'),slider=node('input'),estimate=node('strong');slider.type='range';slider.min='0';slider.max='60';slider.step='5';slider.value='30';slider.setAttribute('aria-label','Réduction des restaurants et cafés en pourcentage');slider.style.width='100%';const update=()=>estimate.textContent=slider.value+' % : '+cash(Math.round(Number(x.restaurants||0)*Number(slider.value)/100))+' d’économie';slider.oninput=update;update();if(saving>0)details.append(label,slider,estimate);details.append(node('small','* Estimation : placements inclus, sans leurs gains ou pertes de valeur.'));card.append(details);if(x.review||other)card.append(node('small','Montants estimés : certains virements restent à vérifier.'));else card.append(node('small','* Sans les gains ou pertes de tes placements.'));b.append(card);return true;
 }
 export function renderAgent(root,initialMessage=null,threadId=null){
  const filter=threadFilter(threadId);const scoped=(table,query='',method='GET',body)=>table==='agent_messages'?data(table,method==='POST'?query:(query?query+'&':'?')+filter,method,method==='POST'?{...body,thread_id:threadId}:body):data(table,query,method,body);
