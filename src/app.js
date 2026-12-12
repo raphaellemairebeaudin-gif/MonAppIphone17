@@ -4,7 +4,7 @@ import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
 import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice,restorePushPreferences} from './features/push-ui.js?v=10.14';import {resumeBankLink,recoverBank} from './features/bank-connector.js?v=9.78';
-import {render} from './views.js?v=10.24';
+import {render} from './views.js?v=10.26';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','gym','tasks','notes','goals','finance','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent';const mounted=new Map();let preloadTimer=0,preloadEpoch=0;let mountedUser=null,threadId=null,threadTitle='Mon espace';
 // Settings is an independent opaque modal surface, outside the sliding app.
@@ -74,7 +74,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();const button=form.qu
 
 function selectThread(id,title='Mon espace'){if(id===threadId){navigate('agent');return;}const old=mounted.get('agent');if(old?.controller?.isBusy?.()){alert('Une réponse est en cours. Termine-la avant de changer de discussion.');return;}if(old){old.controller?.suspend?.();old.host.remove();mounted.delete('agent');}threadId=id;threadTitle=id?title:'Mon espace';navigate('agent');}
 const agentDrawer=installAgentDrawer(app,navigate,selectThread,()=>threadId,()=>currentUser()?.id,id=>id!==threadId||!mounted.get('agent')?.controller?.isBusy?.(),id=>{if(threadId===id)selectThread(null);});installAgentKeyboard(app);installViewport(app);for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>{if(!app.hidden)e.preventDefault();},{passive:false});document.addEventListener('touchmove',e=>{if(!app.hidden&&e.touches.length>1)e.preventDefault();},{passive:false});document.addEventListener('dblclick',e=>{if(!app.hidden&&!e.target.closest('.chat-log .bubble,.notes-screen,input,textarea,[contenteditable=true]'))e.preventDefault();},{passive:false});startup();
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='notification-navigation'&&['tasks','goals','gym','life','agent'].includes(e.data.page)&&currentUser())navigate(e.data.page);});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='notification-navigation'&&['tasks','goals','gym','life','agent'].includes(e.data.page)&&currentUser()){if(e.data.page==='agent'){if(threadId!==null)selectThread(null);else navigate('agent');mounted.get('agent')?.controller?.showAdvice?.();}else navigate(e.data.page);}});
 
 // Distinguish touch focus from keyboard navigation, including iPad/iPhone keyboards.
 document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('keyboard-navigation');},true);
