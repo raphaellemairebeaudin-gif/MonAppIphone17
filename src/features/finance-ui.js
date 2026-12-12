@@ -63,15 +63,16 @@ export function renderFinance(root,{settings,budget,goals}={}){
  }catch{if(rev===flowRevision){historyLoad=null;if(!flow.hasChildNodes())flow.replaceChildren(node('p','Historique temporairement indisponible. Réessaie en rouvrant Finances.'));}}
  }
  let detail=null,detailRevision=0,detailKey=null;let refreshDetail=null,foregroundJob=null,lastForeground=0;
- function closeAccount(){refreshDetail=null;detailRevision++;detail?.remove();detail=null;detailKey=null;box.hidden=false;mode='main';const page=root.closest('#page');if(page)page.scrollTop=accountScroll;}
+ function notifyNavigation(){root.dispatchEvent(new CustomEvent('finance-detail-state',{bubbles:true}));}
+ function closeAccount(){refreshDetail=null;detailRevision++;detail?.remove();detail=null;detailKey=null;box.hidden=false;mode='main';const page=root.closest('#page');if(page)page.scrollTop=accountScroll;notifyNavigation();}
  let accountScroll=0;
  async function openNetHistory(currency){
   const page=root.closest('#page');accountScroll=page?.scrollTop||0;mode='history';refreshDetail=null;box.hidden=true;detail?.remove();
   const panel=node('section','','finance-account-page finance-net-history-page');detail=panel;root.append(panel);if(page)page.scrollTop=0;
-  const rev=++detailRevision,back=button('Retour','finance-detail-back');back.prepend(icon('back'));back.onclick=closeAccount;
+  const rev=++detailRevision;notifyNavigation();
   const title=node('h1','Mon argent au fil des jours','v10-title'),subtitle=node('p','Argent en banque moins les dettes, chaque soir · '+currency,'finance-net-history-sub');
   const chart=node('section','','finance-glass finance-net-history-chart'),list=node('div','','finance-net-history-list'),message=node('p','Chargement…','finance-status'),more=button('Voir les jours précédents','finance-link');more.hidden=true;
-  panel.append(back,title,subtitle,chart,heading('Chaque journée'),message,list,more);
+  panel.append(title,subtitle,chart,heading('Chaque journée'),message,list,more);
   let entries=[],busy=false,hasMore=true;const active=()=>panel.isConnected&&rev===detailRevision;
   function renderHistory(){
    const valid=entries.filter(x=>x.complete&&x.net_cents!=null);
@@ -103,13 +104,13 @@ export function renderFinance(root,{settings,budget,goals}={}){
   if(!snapshot?.accounts.some(x=>accountKey(x)===accountKey(a)))return;
   const page=root.closest('#page');accountScroll=page?.scrollTop||0;mode='account';detailKey=accountKey(a);box.hidden=true;detail?.remove();
   const panel=node('section','','finance-account-page');detail=panel;root.append(panel);if(page)page.scrollTop=0;
-  const back=button('Retour','finance-detail-back');back.prepend(icon('back'));back.onclick=closeAccount;
+  notifyNavigation();
   const title=node('h1',a.name,'v10-title'),sub=node('small',(accountLabels[a.account_type]||'Compte')+(a.mask?' · •••• '+a.mask:''));
   const balance=node('div','','finance-detail-balance');balance.append(node('small',['credit','loan'].includes(a.account_type)?'Montant dû':'Solde'),node('strong',money(a.balance_cents,a.currency),'finance-balance'));
   const info=node('div','','finance-metrics');for(const [label,key] of [['Disponible','available_cents'],['Limite de crédit','limit_cents'],['Montant du dernier relevé','statement_balance_cents'],['Minimum à payer','minimum_payment_cents']])if(a[key]!=null)info.append(metric(label,money(a[key],a.currency)));if(a.payment_due_on)info.append(metric('À payer avant le',date(a.payment_due_on)));
   const query=node('input');query.type='search';query.placeholder='Rechercher une transaction';query.setAttribute('aria-label','Rechercher dans ce compte');
   const list=node('div','','finance-transaction-list'),show=button('Voir plus','finance-link'),message=node('p','','finance-status');show.hidden=true;
-  const moreInfo=node('details','','finance-account-info');moreInfo.append(node('summary','Détails du compte'),info);balance.classList.add('finance-glass');panel.append(back,title,sub,balance,moreInfo,heading('Transactions'),query,message,list,show);
+  const moreInfo=node('details','','finance-account-info');moreInfo.append(node('summary','Détails du compte'),info);balance.classList.add('finance-glass');panel.append(title,sub,balance,moreInfo,heading('Transactions'),query,message,list,show);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   let source=[],limit=50;const rev=++detailRevision;
   function renderRows(){
@@ -183,5 +184,5 @@ const visibilityChanged=()=>{if(!root.isConnected){window.removeEventListener('f
  const onVisible=()=>{if(!box.isConnected){document.removeEventListener('visibilitychange',onVisible);return;}if(document.visibilityState==='visible'){load();foreground();}};
  document.addEventListener('visibilitychange',onVisible);
  load();foreground();
- return {create(){settings?.();},resume(){load(visibilityDirty);foreground();}};
+ return {create(){settings?.();},canGoBack(){return mode!=='main'&&!!detail?.isConnected;},back(){if(mode==='main'||!detail?.isConnected)return false;closeAccount();return true;},resume(){load(visibilityDirty);foreground();}};
 }
