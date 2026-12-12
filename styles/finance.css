@@ -33,3 +33,57 @@
 .finance-amount.positive{color:var(--ink)}
 .finance-connection-list{display:grid;gap:4px}
 .finance-extras{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Compact finance layout — a single focal amount per card. */
+#app .finance-screen{gap:12px}
+#app .finance-screen .finance-glass,#app .finance-account-page .finance-glass{padding:16px;border-radius:23px;background:var(--card);border:1px solid var(--line);box-shadow:none;gap:9px}
+#app .finance-screen .finance-heading{margin:0}
+#app .finance-screen .finance-heading h2{font-size:16px;letter-spacing:-.025em}
+#app .finance-hero{gap:7px!important}
+#app .finance-hero-amount{font-size:clamp(32px,9vw,46px);font-weight:680;line-height:1.05;letter-spacing:-.055em;color:var(--gold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app .finance-hero-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:11px;margin-top:5px}
+#app .finance-screen .finance-metric strong{font-size:clamp(15px,4.4vw,20px);margin-top:3px;letter-spacing:-.04em}
+#app .finance-section-total{font-size:25px;font-weight:650;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+#app .finance-compact-month .finance-metrics{gap:9px 12px;padding-top:6px}
+#app .finance-mini-bar{height:7px;display:flex;overflow:hidden;background:var(--soft);border-radius:12px;margin:5px 0}
+#app .finance-mini-bar span{display:block;height:100%;flex:none}
+#app .finance-screen .net-positive{color:#91cba4}#app .finance-screen .net-negative{color:#d29a91}
+#app .finance-screen .finance-account-tap{padding:11px 0;min-height:54px;gap:9px}
+#app .finance-screen .finance-accounts{padding:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:22px;gap:0}
+#app .finance-screen .finance-account-tap:last-child{border-bottom:0}
+#app .finance-screen .finance-symbol{width:34px;height:34px;border-radius:11px}
+#app .finance-screen .finance-account-copy{min-width:0;flex:1}
+#app .finance-screen .finance-account-copy strong{font-size:14px;overflow-wrap:anywhere}
+#app .finance-screen .finance-account-copy small{font-size:11px}
+#app .finance-screen .finance-account-tap .finance-balance{font-size:15px}
+#app .finance-screen .finance-link{font-size:13px;color:var(--gold);min-height:32px}
+#app .finance-compact-row{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);padding:12px 0;min-height:45px;text-align:left}
+#app .finance-compact-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+#app .finance-compact-row strong{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+#app .finance-compact-row svg{width:14px;height:14px;color:var(--muted)}
+#app .finance-extra-chart,#app .finance-account-info{padding:12px 14px;border:1px solid var(--line);border-radius:19px;background:var(--card)}
+#app .finance-extra-chart summary,#app .finance-account-info summary{font-size:14px;font-weight:600;cursor:pointer}
+#app .finance-extra-chart[open]>*:not(summary),#app .finance-account-info[open]>*:not(summary){margin-top:12px}
+#app .finance-quick-advice p{font-size:14px;color:var(--ink);line-height:1.45}
+#app .finance-account-page{gap:12px}
+#app .finance-account-page .finance-detail-balance{padding:18px}
+#app .finance-day-heading{font-size:12px;font-weight:600;color:var(--muted);margin:15px 0 4px}
+#app .finance-transaction.finance-simple-transaction{align-items:center;gap:10px;padding:10px 0;min-height:56px;cursor:pointer}
+#app .finance-simple-transaction .finance-tx-mark{width:36px;height:36px;border-radius:12px}
+#app .finance-simple-transaction .finance-tx-mark svg{width:21px;height:21px}
+#app .finance-simple-transaction .finance-transaction-copy{gap:3px}
+#app .finance-simple-transaction .finance-tx-title{font-size:14px;line-height:1.25}
+#app .finance-simple-transaction .finance-tx-right{flex:none;font-size:14px;font-weight:650;white-space:nowrap;text-align:right}
+#app .finance-transaction-extra{padding:9px 10px 12px 46px;overflow-wrap:anywhere}
+#app .finance-transaction-extra[hidden],#app .finance-screen [hidden]{display:none!important}
+.finance-editor{width:min(92vw,390px);box-sizing:border-box;padding:22px;border-radius:24px;border:1px solid #403b30;background:#171717;color:#f4f2ed;box-shadow:0 20px 60px #0008;max-height:85dvh;overflow:auto}
+.finance-editor::backdrop{background:#0009;backdrop-filter:blur(5px)}
+.finance-editor form{display:grid;gap:14px;margin:0}
+.finance-editor h2{font-size:20px;margin:0}
+.finance-editor label{display:grid;gap:6px;font-size:13px;color:#c7c4bd}
+.finance-editor input{box-sizing:border-box;width:100%;min-height:45px;border:1px solid #444;border-radius:13px;padding:10px 12px;font:inherit;font-size:16px;color:#f4f2ed;background:#242424}
+.finance-editor small,.finance-editor p{font-size:12px;color:#b9b5aa;margin:0}
+.finance-editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-editor-actions button,.finance-editor-delete{font:inherit;font-size:14px;min-height:45px;border-radius:14px;border:1px solid #444;background:#242424;color:#f4f2ed}
+.finance-editor-actions .primary{background:#c6a34f;color:#15120c;border-color:#c6a34f;font-weight:650}
+.finance-editor-delete{border:0;background:none;color:#d29a91}
