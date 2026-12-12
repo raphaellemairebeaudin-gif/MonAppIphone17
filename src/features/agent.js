@@ -2,10 +2,10 @@ import {compressPhoto,safePhoto} from './note-photo.js?v=9.37';
 import {renderAssistant} from './message-format.js?v=9.6';
 import {converse,perform,readForUser,errorText} from './agent-v9.js?v=10.26';
 import {clearLearning} from './local-skills.js?v=9.55';
-import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams} from './neural.js?v=10.26';
+import {neural,scheduleExam,cancelExam,requestNeuralInstall,clearExams,learningStatus} from './neural.js?v=10.27';
 import {originText,modelsForResult} from './response-origin.js?v=9.59';
-import {recordRead,recordDialogue,clearNeuralLearning} from './neural-memory.js?v=9.57';
-import {closeSemantic} from './semantic.js?v=9.57';
+import {recordRead,recordDialogue,clearNeuralLearning} from './neural-memory.js?v=10.27';
+import {closeSemantic} from './semantic.js?v=10.27';
 import {observeRead,clearLanguageLearning} from './language-learning.js?v=9.55';
 import {sessionIdentity} from '../core/auth.js';
 import {everydayReply} from './everyday.js?v=8.3';
@@ -149,7 +149,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
   }catch{}finally{proactiveLoading=false;}
  }
  const proactiveTimer=setInterval(()=>{if(!active()){clearInterval(proactiveTimer);return;}checkProactive();},60000);
- function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=!canSend();hint();openPosition();flush();}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
+ function initialize(){if(ready||busy)return;busy=true;load().then(()=>{busy=false;if(active()){ready=true;send.disabled=!canSend();hint();openPosition();flush();if(visible()&&!busy&&!paused)scheduleExam(()=>visible()&&!busy,p=>{if(visible()&&!busy)status.textContent='Examens : '+p.passed+'/'+p.total;});}}).catch(()=>{busy=false;if(active())status.textContent='Historique indisponible. Reviens dans cet espace pour réessayer.';});}initialize();
  form.addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim()||(attachments.length?'Analyse ces photos.':'');if(!canSend())return;const images=attachments.slice();
  cancelExam();busy=true;send.disabled=true;input.readOnly=true;let reaction='neutral';mood('thinking');
@@ -178,7 +178,7 @@ export function renderAgent(root,initialMessage=null,threadId=null){
   else{choices=[];const optimistic={role:'user',content:text,...(images.length?{image_data:images[0],image_list:images,has_photo:true}:{})};local.push(optimistic);redraw();position(null);status.textContent='En cours…';const rows=await scoped('agent_messages','','POST',{role:'user',content:text,...(images.length?{image_data:images[0],image_list:images}:{})}).catch(e=>{local=local.filter(x=>x!==optimistic);redraw();throw e;});local=local.filter(x=>x!==optimistic);for(const row of rows){if(images.length){photos.set(row.id,images);row.has_photo=true;}delete row.image_data;delete row.image_list;}saved.push(...rows);attachments=[];updatePhoto();if(threadId)nameThread(threadId,text).catch(()=>{});redraw();input.value='';resize();status.textContent='Je réfléchis…';let response,responseOrigin='system',responseModels=['system'];try{const recent=saved.filter(row=>!rows.some(x=>x.id===row.id));let visual=images;if(!visual.length&&/\b(?:photos?|images?|captures?|celle-ci|celle-la|celles-ci|celles-la)\b/i.test(text)){const previous=recent.slice().reverse().find(r=>r.has_photo);if(previous){visual=photos.get(previous.id)||[];if(!visual.length){const rr=await scoped('agent_messages',idQuery(previous.id)+'&select=image_data,image_list&limit=1');visual=photoList(rr?.[0]);if(visual.length)photos.set(previous.id,visual);}}}
 const identity=sessionIdentity();const options={approve:approveInChat,active:visible,progress:t=>{if(visible())status.textContent=t;}};
 if(!visual.length&&!financeMonthRequest(text))await requestNeuralInstall(approveInChat);
-let result=visual.length?null:await manualFinanceReport(text);if(!result)result=await neural(text,recent,visual,options);
+let result=visual.length?null:await manualFinanceReport(text);if(!result&&!visual.length&&/\b(?:apprentissage|examens?|progr[eè]s)\b/i.test(text)&&/\b(?:ton|tes|tu|ia|agent|notre|mod[eè]le)\b/i.test(text)){const p=learningStatus();result={kind:'system',reply:'**Mon apprentissage**\n\nExamens réussis : '+p.passed+' / '+p.total+' ('+p.attempted+' effectués).\nExemples retenus : '+p.examples+'.\nConversation simple : '+(p.conversationPassed?'prête':'en préparation')+'.\nMoteur local : '+(!p.webgpu?'WebGPU indisponible':!p.permission?'installation non autorisée':p.loaded||p.everWorked?'a déjà fonctionné':p.lastFailure?'erreur : '+p.lastFailure:'pas encore vérifié')+'.'+(p.previous?'\nAnciens examens réussis : '+p.previous+'.':'')+'\n\nLes examens se font quand le chat reste ouvert et libre.',proposals:[],reads:[]};}if(!result)result=await neural(text,recent,visual,options);
 if(!result)result=await converse(text,recent,visual);
 let notice='';
 if(result.error){const message=errorText(result.error,result)+(result.detail?'\n'+result.detail:'');if(['session','sensitive','size','invalid'].includes(result.error)){response=message;reaction='confused';}else{notice='Mode autonome — '+message+'\n\n';status.textContent='Notre modèle local réfléchit…';const localModel=await neural(text,recent,visual,{...options,fallback:true});result=localModel||{local:true,kind:'system',reply:visual.length?'Le modèle local ne sait pas encore analyser les images. Réessaie lorsque le fournisseur est disponible.':'Le modèle local ne peut pas répondre de manière fiable à cette demande pour le moment. Je préfère te le dire plutôt que répondre à partir de mots-clés.',proposals:[],reads:[]};}}
@@ -188,6 +188,6 @@ if(!result.error){responseModels=modelsForResult(result);responseOrigin=result.k
  finally{busy=false;updatePhoto();input.readOnly=false;resize();mood(reaction);flush();if(!busy&&!paused&&!document.hidden)scheduleExam(()=>visible()&&!busy,p=>{if(visible()&&!busy)status.textContent='Examen de compréhension : '+p.passed+'/'+p.total;});}
  });
  function flush(){if(!visible()||!ready||busy||!queued)return;const text=queued;queued=null;if(input.value.trim()||attachments.length){queued=text;status.textContent='Termine ton message en cours avant de lancer le nouvel objectif.';return;}input.value=text;resize();form.requestSubmit();}
- return {isBusy(){return busy;},suspend(){pendingApproval?.();mood('neutral');},submit(text){queued=text;flush();},resume(){mood(busy?'thinking':'neutral');scheduleResize();if(!ready)initialize();else{openPosition();forceOpen=true;lastProactiveCheck=0;checkProactive();}flush();},showAdvice(){forceOpen=true;lastProactiveCheck=0;openPosition();checkProactive();}};
+ return {isBusy(){return busy;},suspend(){cancelExam();pendingApproval?.();mood('neutral');},submit(text){queued=text;flush();},resume(){mood(busy?'thinking':'neutral');scheduleResize();if(!ready)initialize();else{openPosition();forceOpen=true;lastProactiveCheck=0;checkProactive();}flush();if(!busy&&!paused)scheduleExam(()=>visible()&&!busy,p=>{if(visible()&&!busy)status.textContent='Examens : '+p.passed+'/'+p.total;});},showAdvice(){forceOpen=true;lastProactiveCheck=0;openPosition();checkProactive();}};
 }
 function normalizeTerm(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?]+$/,'').trim();}
