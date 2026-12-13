@@ -1,6 +1,6 @@
-import './core/figma-press.js?v=11.12';
+import './core/figma-press.js?v=11.14';
 import './features/app-icon.js?v=9.83';
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.11';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.14';
 import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';

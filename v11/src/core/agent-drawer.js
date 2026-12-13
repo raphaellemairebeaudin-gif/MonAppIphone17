@@ -1,5 +1,4 @@
 import {listThreads,newThread,deleteThread} from './threads.js?v=10.0';
-import {bindThreadPress} from './thread-press.js?v=9.5';
 import {icon} from './icons.js?v=9.64';
 export function installAgentDrawer(app,navigate,selectThread,getThread,getUser,canDeleteThread,onThreadDeleted){
  const drawer=document.createElement('aside');drawer.className='agent-drawer';drawer.hidden=true;drawer.inert=true;drawer.setAttribute('role','dialog');drawer.tabIndex=-1;drawer.setAttribute('aria-modal','true');drawer.setAttribute('aria-label','Navigation');
@@ -34,54 +33,30 @@ export function installAgentDrawer(app,navigate,selectThread,getThread,getUser,c
 
  function cancelPresses(){for(const cancel of pressCancels)cancel();pressCancels=[];}
  function closeContext(){if(contextMenu?.open)contextMenu.close();}
- function openContext(t,anchor){
+ function confirmDelete(t,anchor){
   if(!opened||deleting||!anchor.isConnected)return;
-  closeContext();const uid=getUser(),dialog=document.createElement('dialog');contextMenu=dialog;dialog.className='thread-context';dialog.setAttribute('aria-label','Options de la discussion');
-  const del=document.createElement('button');del.type='button';del.className='thread-delete';del.textContent='Supprimer la conversation';
-  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuler';dialog.append(del,cancel);drawer.append(dialog);
+  closeContext();resetSearch();const uid=getUser(),dialog=document.createElement('dialog');contextMenu=dialog;dialog.className='thread-context thread-confirm';dialog.setAttribute('aria-label','Supprimer la conversation');
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+  const card=el('div','','thread-confirm-content'),h=el('h3','Supprimer la conversation ?'),description=el('p','La discussion « '+t.title+' » et ses messages seront supprimés définitivement.','thread-confirm-description'),status=el('p','','thread-confirm-status'),actions=el('div','','thread-confirm-actions'),back=el('button','Annuler','thread-confirm-cancel'),remove=el('button','Supprimer','thread-delete');status.setAttribute('role','status');back.type=remove.type='button';actions.append(back,remove);card.append(h,description,status,actions);dialog.append(card);drawer.append(dialog);
   dialog.addEventListener('close',()=>{if(contextMenu===dialog)contextMenu=null;dialog.remove();if(opened&&anchor.isConnected)anchor.focus({preventScroll:true});},{once:true});
   dialog.addEventListener('click',e=>{if(e.target===dialog&&!deleting)dialog.close();});
   dialog.addEventListener('cancel',e=>{if(deleting)e.preventDefault();});
-  cancel.onclick=()=>dialog.close();
-  // Reuse the same top-layer dialog; no nested browser confirmation.
-  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
-  function showConfirmation(){
+  back.onclick=()=>{if(!deleting)dialog.close();};
+  if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';remove.disabled=true;}
+  remove.onclick=async()=>{
    if(deleting||!opened||uid!==getUser()||!dialog.open)return;
-   dialog.classList.add('thread-confirm');
-   dialog.style.removeProperty('left');dialog.style.removeProperty('top');
-   dialog.setAttribute('aria-label','Supprimer la conversation');
-   const card=el('div','','thread-confirm-content');
-   const h=el('h3','Supprimer la conversation ?');
-   const description=el('p','La discussion « '+t.title+' » et ses messages seront supprimés définitivement.','thread-confirm-description');
-   const status=el('p','','thread-confirm-status');status.setAttribute('role','status');
-   const actions=el('div','','thread-confirm-actions');
-   const back=el('button','Annuler','thread-confirm-cancel');back.type='button';
-   const remove=el('button','Supprimer','thread-delete');remove.type='button';
-   actions.append(back,remove);card.append(h,description,status,actions);dialog.replaceChildren(card);
-   back.onclick=()=>{if(!deleting)dialog.close();};
-   if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';remove.disabled=true;}
-   remove.onclick=async()=>{
-    if(deleting||!opened||uid!==getUser()||!dialog.open)return;
-    if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';return;}
-    deleting=true;back.disabled=remove.disabled=true;remove.textContent='Suppression…';dialog.setAttribute('aria-busy','true');status.textContent='';
-    try{
-     await deleteThread(t.id);
-     if(uid!==getUser())return;
-     if(dialog.open)dialog.close();
-     rows=rows.filter(r=>r.id!==t.id);if(opened)draw();onThreadDeleted(t.id);
-    }catch{
-     if(uid===getUser()&&dialog.open)status.textContent='La suppression n’a pas été confirmée. Tu peux réessayer.';
-    }finally{deleting=false;back.disabled=remove.disabled=false;remove.textContent='Supprimer';dialog.removeAttribute('aria-busy');}
-   };
-   back.focus({preventScroll:true});
-  }
-  del.onclick=showConfirmation;
-  const rect=anchor.getBoundingClientRect();dialog.showModal();
-  const w=dialog.offsetWidth,h=dialog.offsetHeight;
-  dialog.style.left=Math.max(12,Math.min(rect.left+8,window.innerWidth-w-12))+'px';
-  dialog.style.top=Math.max(12,Math.min(rect.bottom+4,window.innerHeight-h-12))+'px';
+   if(!canDeleteThread(t.id)){status.textContent='Une réponse est en cours. Réessaie lorsqu’elle est terminée.';return;}
+   deleting=true;back.disabled=remove.disabled=true;remove.textContent='Suppression…';dialog.setAttribute('aria-busy','true');status.textContent='';
+   try{await deleteThread(t.id);if(uid!==getUser())return;if(dialog.open)dialog.close();rows=rows.filter(r=>r.id!==t.id);if(opened)draw();onThreadDeleted(t.id);}
+   catch{if(uid===getUser()&&dialog.open)status.textContent='La suppression n’a pas été confirmée. Tu peux réessayer.';}
+   finally{deleting=false;back.disabled=remove.disabled=false;remove.textContent='Supprimer';dialog.removeAttribute('aria-busy');}
+  };
+  dialog.showModal();back.focus({preventScroll:true});
  }
- function draw(){cancelPresses();const term=search.value.trim().toLocaleLowerCase('fr');const current=getThread();const screen=app.dataset.screen;for(const b of items.querySelectorAll('[data-page]')){if(b.dataset.page===screen&&(screen!=='agent'||current===null))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}list.replaceChildren();const found=rows.filter(x=>x.title.toLocaleLowerCase('fr').includes(term));if(!found.length){const note=document.createElement('p');note.className='drawer-empty';note.textContent=term?'Aucun résultat.':'Aucune conversation récente';list.append(note);}let group='';for(const t of found){const b=document.createElement('button');b.type='button';b.className='drawer-row';const title=document.createElement('span');title.textContent=t.title;b.append(title);b.setAttribute('aria-label',t.title);if(screen==='agent'&&current===t.id)b.setAttribute('aria-current','page');b.setAttribute('aria-haspopup','dialog');b.title=t.title;pressCancels.push(bindThreadPress(b,anchor=>openContext(t,anchor),()=>{close(false);selectThread(t.id,t.title);}));list.append(b);}}
+ function trashIcon(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6');svg.append(p);return svg;}
+ function draw(){cancelPresses();const term=search.value.trim().toLocaleLowerCase('fr'),current=getThread(),screen=app.dataset.screen;for(const b of items.querySelectorAll('[data-page]')){if(b.dataset.page===screen&&(screen!=='agent'||current===null))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}list.replaceChildren();const found=rows.filter(x=>x.title.toLocaleLowerCase('fr').includes(term));if(!found.length){const note=document.createElement('p');note.className='drawer-empty';note.textContent=term?'Aucun résultat.':'Aucune conversation récente';list.append(note);}
+ for(const t of found){const row=document.createElement('div');row.className='drawer-thread-entry';const b=document.createElement('button');b.type='button';b.className='drawer-row';const title=document.createElement('span');title.textContent=t.title;b.append(title);b.setAttribute('aria-label',t.title);if(screen==='agent'&&current===t.id)b.setAttribute('aria-current','page');b.title=t.title;b.onclick=()=>{close(false);selectThread(t.id,t.title);};const trash=document.createElement('button');trash.type='button';trash.className='drawer-thread-trash';trash.setAttribute('aria-label','Supprimer la conversation '+t.title);trash.append(trashIcon());trash.onclick=e=>{e.stopPropagation();confirmDelete(t,trash);};row.append(b,trash);list.append(row);}
+ }
  async function refresh(){const rev=++revision,uid=getUser();draw();try{const result=await listThreads();if(rev!==revision||!opened||uid!==getUser())return;rows=result;draw();}catch{if(rev===revision)list.textContent='Discussions indisponibles.';}}
  scroll.addEventListener('scroll',()=>{for(const cancel of pressCancels)cancel();},{passive:true});search.oninput=()=>{closeContext();draw();};create.onclick=async()=>{if(creating)return;creating=true;create.disabled=true;const uid=getUser();try{const t=await newThread();if(uid===getUser()){close(false);selectThread(t.id,t.title);}}catch{if(opened)list.textContent='Création non confirmée. Réessaie.';else alert('Création non confirmée. Réessaie.');}finally{creating=false;create.disabled=false;}};
  shade.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});shade.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
