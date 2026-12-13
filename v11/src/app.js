@@ -1,6 +1,6 @@
 import './core/figma-press.js?v=11.8';
 import './features/app-icon.js?v=9.83';
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.9';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.10';
 import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
@@ -19,12 +19,12 @@ function closeSettings(restore=true){
  if(settingsClosing&&restore)return;
  const epoch=++settingsEpoch;cancelAnimationFrame(settingsFrame);settingsFrame=0;stopSettingsMotion();settingsClosing=true;
  if(settingsOverlay.contains(document.activeElement))document.activeElement.blur();
- agentDrawer.close(false,true);
- if(restore&&!app.hidden){app.inert=true;}
- function finish(){if(epoch!==settingsEpoch)return;stopSettingsMotion();settingsOverlay.hidden=true;settingsContent.replaceChildren();settingsOverlay.style.removeProperty('--settings-visible-height');settingsOverlay.style.removeProperty('--settings-visible-top');settingsOverlay.removeAttribute('aria-busy');settingsClosing=false;app.inert=app.hidden;if(restore&&!app.hidden)document.querySelector('#home-button')?.focus({preventScroll:true});}
+ const returnToMenu=restore&&!app.hidden&&!settingsOverlay.hidden;
+ if(returnToMenu){agentDrawer.restoreBehindSettings();app.inert=true;}else agentDrawer.close(false,true);
+ function finish(){if(epoch!==settingsEpoch)return;stopSettingsMotion();settingsOverlay.hidden=true;settingsContent.replaceChildren();settingsOverlay.style.removeProperty('--settings-visible-height');settingsOverlay.style.removeProperty('--settings-visible-top');settingsOverlay.removeAttribute('aria-busy');settingsClosing=false;if(returnToMenu){agentDrawer.activateRestored();}else{app.inert=app.hidden;if(restore&&!app.hidden)document.querySelector('#home-button')?.focus({preventScroll:true});}}
  if(!restore||settingsOverlay.hidden||reduceSettingsMotion()){finish();return;}
  app.inert=true;settingsOverlay.setAttribute('aria-busy','true');
- // Reveal the already-restored Agent with a short crossfade, never a blank background.
+ // Reveal the already-restored menu as the settings sheet slides down.
  settingsMotion=settingsContent.animate([{transform:'translateY(0)'},{transform:'translateY(100%)'}],{duration:230,easing:'ease-out',fill:'both'});
  settingsMotion.finished.then(finish,()=>{});
 }
