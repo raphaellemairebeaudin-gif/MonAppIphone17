@@ -1,0 +1,88 @@
+/* Interface issue des exports Figma du 12 décembre. */
+:root,body,#app,#settings-overlay,.agent-drawer{color-scheme:light;--ink:#18191b;--muted:#85858d;--surface:#fcfcfc;--card:#fff;--line:#e8e8eb;--soft:#f1f1f3;--gold:#008cff;--gold-bg:#f6f6f7;--bubble:#f0f0f2;--settings-bg:#f5f5f7;--glass-card:#fcfcfc;--control-glass:#fcfcfc;--control-edge:#e7e7ea;--control-selected:#f7f7f8;--lg-panel:#fff;--lg-rim:#e7e7ea;--lg-field:#e9e9ed;--lg-light:transparent;--lg-depth:transparent;--drawer-width:min(100vw,440px);--drawer-bg:#fcfcfc;--drawer-muted:#85858d;--drawer-edge:#e8e8eb;--drawer-selected:#f0f0f2;--gutter:20px}
+html,body,#app{background:#fcfcfc!important;color:#18191b!important}
+#app .topbar{height:0!important;min-height:0!important;padding:0!important;overflow:visible!important;background:transparent!important}
+#app .topbar:before,#app .brand,#app #profile-button,.ios-status-edge{display:none!important}
+#app #home-button{position:fixed!important;top:calc(env(safe-area-inset-top) + 8px);left:12px;opacity:1;background:transparent!important;border:0!important;box-shadow:none!important;width:38px;height:38px;min-height:38px;pointer-events:auto}
+#app #home-button svg{width:19px;height:19px;color:#18191b}
+#app.shared-chrome nav{width:88%;max-width:450px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;min-height:50px;padding:0;gap:12px;margin-bottom:calc(12px + env(safe-area-inset-bottom))}
+#app.shared-chrome nav button{height:46px;min-height:46px;color:#808184!important;background:transparent;border:0;box-shadow:none!important}
+#app.shared-chrome nav button[aria-current=page]{background:#f8f8f9!important;color:#18191b!important}
+#app.shared-chrome nav button>svg{width:22px;height:22px}
+#app.shared-chrome nav button[data-page=agent][aria-current=page] svg{fill:currentColor}
+#app.shared-chrome:not(.agent-layout) #page{padding:calc(70px + env(safe-area-inset-top)) 20px calc(90px + env(safe-area-inset-bottom))!important}
+#app.agent-layout .chat-log{padding-top:calc(50px + env(safe-area-inset-top))!important}
+#app.agent-layout .chat-log:has(>.welcome:only-child){padding-top:0!important}
+#app .welcome-symbol,#app .welcome-prompts{display:none!important}
+#app .welcome h1{font-size:30px!important;letter-spacing:-.035em;color:#18191b}
+#app .welcome p{font-size:17px;color:#66686d}
+#app.agent-layout .chat-composer{padding:0 16px 8px!important;background:transparent}
+#app.agent-layout .chat-composer form{min-height:48px;background:#fcfcfc!important;border:1px solid #e7e7ea!important;box-shadow:none!important;padding:0 8px!important}
+#app.agent-layout .chat-composer textarea{text-align:left;font-size:15px;color:#18191b}
+#app.agent-layout .chat-composer textarea:placeholder-shown{text-align:center}
+#app.agent-layout .chat-composer button.primary:disabled{visibility:hidden}
+#app .chat-attach{background:transparent!important;color:#18191b!important;border:0!important;box-shadow:none!important}
+#app .bottom-fade{display:none!important}
+.agent-drawer{background:linear-gradient(90deg,#e8e8e8,#fcfcfc)!important;padding:calc(88px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom))!important}
+.agent-drawer h2,.agent-drawer .drawer-top-tools:not(:has(input:focus)){display:none}
+.agent-drawer .drawer-top-tools{position:absolute;bottom:calc(90px + env(safe-area-inset-bottom));left:20px;right:20px;display:none!important}
+.agent-drawer.search-open .drawer-top-tools{display:block!important;bottom:calc(90px + env(safe-area-inset-bottom))}
+.agent-drawer .drawer-items{display:grid!important}
+.agent-drawer .drawer-row{font-size:20px;color:#18191b!important;padding:10px 0!important;gap:16px}
+.agent-drawer .drawer-row[aria-current=page]{background:transparent!important}
+.agent-drawer .drawer-row svg{width:22px;height:22px}
+.agent-drawer .drawer-threads{padding:25px 0 0;margin:0;border:0}
+.agent-drawer .drawer-label{color:#18191b;font-size:15px}
+.agent-drawer .drawer-empty{color:#89898e;font-size:15px}
+.agent-drawer .drawer-footer{display:flex;gap:6px;padding:0;margin:0;align-items:center}
+.agent-drawer .drawer-footer .drawer-settings:first-child{background:#00a8e8!important;color:#fff!important;width:auto;flex:1;max-width:190px;border:0!important;border-radius:30px;justify-content:center;font-size:14px}
+.agent-drawer .drawer-footer .drawer-settings:last-child,.drawer-search-trigger{width:46px!important;min-width:46px!important;height:46px;border-radius:50%;border:1px solid #dedee0;background:#f8f8f9!important;color:#18191b!important;display:grid!important;place-items:center;padding:0!important}
+.drawer-search-trigger svg{width:20px;height:20px}
+.drawer-shade{backdrop-filter:blur(10px)!important;background:#ffffff45!important}
+#app .task-screen{gap:12px!important}
+#app .task-screen .v10-title{font-size:24px;font-weight:650;text-align:left;margin:0 0 10px;color:#18191b;display:block}
+#app .task-screen .v10-subtitle,#app .task-toolbar,#app .task-progress,#app .task-screen .menu-trigger{display:none!important}
+#app .task-screen .status:not(:empty){font-size:12px}
+#app .week-strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;border-bottom:1px solid #e8e8eb;padding:0 0 16px;background:transparent!important;box-shadow:none}
+#app .week-day{display:flex!important;flex-direction:column-reverse;align-items:center;justify-content:center;gap:5px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0}
+#app .week-day strong{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:#18191b}
+#app .week-day[aria-pressed=true] strong{background:#18191b;color:#fff}
+#app .week-day small{font-size:10px;color:#85858d}
+#app .task-screen .list .item{min-height:62px;padding:10px 0;gap:9px}
+#app .task-screen .item .copy small{color:#008cff}
+#app .task-screen .item input[type=checkbox]{appearance:none;border:1px solid #c6c6ce;background:#fff;width:23px;height:23px}
+#app .task-screen .item input[type=checkbox]:checked{background:#18191b;border-color:#18191b}
+#app .task-screen .item input[type=checkbox]:checked:after{content:'✓';color:#fff}
+.figma-completed{margin-top:22px}
+.figma-completed header{display:flex;justify-content:space-between;align-items:center}
+.figma-completed header small,.figma-completed p{font-size:13px;color:#85858d}
+.figma-completed p{margin-top:20px}
+#app .task-dock .everyday-action{width:48px;height:48px;padding:0;min-height:48px;background:#fcfcfc!important;border:1px solid #e7e7ea!important;box-shadow:none!important}
+#settings-overlay:not([hidden]){background:#101014!important;padding-top:60px}
+#settings-overlay .settings-overlay-content{height:100%;border-radius:32px 32px 0 0;background:#f5f5f7;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#18191b}
+#settings-overlay .settings-shell{padding:0!important;gap:16px!important}
+#settings-overlay .settings-toolbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;position:relative;top:auto;padding:0 0 20px;background:transparent;box-shadow:none;text-align:center}
+#settings-overlay .settings-toolbar strong{font-size:17px;color:#18191b}
+#settings-overlay .settings-icon-button{border:1px solid #e4e4e8!important;border-radius:50%;background:#fafafa!important;color:#18191b!important;box-shadow:none!important}
+#settings-overlay .settings-group{border:1px solid #e8e8eb!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;padding:0 12px}
+#settings-overlay .settings-row,#settings-overlay .connector-row,#settings-overlay .notification-row{color:#18191b!important;background:transparent!important;min-height:56px;border-bottom-color:#ededee}
+#settings-overlay .settings-copy strong{color:#18191b;font-size:15px}
+#settings-overlay .settings-copy small,#settings-overlay h2,#settings-overlay .settings-info{color:#85858d}
+#settings-overlay h2{font-size:13px;font-weight:500}
+#settings-overlay .settings-search{display:none!important}
+#settings-overlay .settings-tabs{background:#e9e9ed!important;border:0!important}
+#settings-overlay .settings-tabs button[aria-pressed=true]{background:#fff!important;color:#18191b!important}
+#settings-overlay input[type=checkbox]{accent-color:#20c76a}
+#settings-overlay .connector-state{color:#008cff}
+.figma-task-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,720px);max-width:none;max-height:calc(100dvh - 60px);border:0;border-radius:32px 32px 0 0;background:#f5f5f7;color:#18191b;padding:20px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+.figma-task-sheet::backdrop{background:#101014}
+.figma-task-sheet[open]{animation:figmaRise .3s cubic-bezier(.22,.8,.22,1)}
+@keyframes figmaRise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.figma-task-sheet form{display:grid;gap:18px;background:transparent;border:0;padding:0;box-shadow:none}
+.figma-sheet-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:12px}
+.figma-close{border:1px solid #e4e4e8;background:#fafafa;color:#18191b;border-radius:50%;width:44px;height:44px;font-size:25px}
+.figma-task-sheet label{display:grid;gap:7px;color:#85858d;font-size:14px}
+.figma-task-sheet input,.figma-task-sheet select{background:#fff;color:#18191b;border:1px solid #e8e8eb;border-radius:18px;padding:13px;font-size:16px;width:100%;min-height:50px}
+.figma-task-sheet .primary{background:#18191b;color:#fff;border-radius:30px;min-height:52px}
+.figma-task-sheet [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.figma-task-sheet[open]{animation:none}}

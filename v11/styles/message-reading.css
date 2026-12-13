@@ -1,0 +1,186 @@
+
+#app.agent-layout .chat-log{gap:18px}
+#app.agent-layout .chat-log .bubble.assistant.assistant-reading{align-self:stretch;justify-self:stretch;box-sizing:border-box;width:100%;max-width:100%;padding:3px 2px 12px;background:transparent;border:0;border-radius:0;color:var(--ink);font-size:16px;line-height:1.58;white-space:normal;overflow-wrap:anywhere}
+.assistant-reading>p,.assistant-reading>ul,.assistant-reading>ol,.assistant-reading>pre,.assistant-reading>.answer-table-scroll{margin:0 0 11px}
+.assistant-reading>p{white-space:pre-line}
+.assistant-reading>h3{font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-.012em;margin:17px 0 5px}
+.assistant-reading>h3:first-child{margin-top:0}
+.assistant-reading strong{font-weight:680}
+.assistant-reading li{padding-left:3px;margin:0 0 6px;white-space:pre-line}
+.assistant-reading>ul,.assistant-reading>ol{padding-left:22px}
+.assistant-reading>hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.assistant-reading>pre{padding:12px;border-radius:12px;background:var(--soft);overflow:auto;white-space:pre;font-size:13px;line-height:1.5;max-width:100%}
+.assistant-reading code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em}
+.assistant-reading a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.assistant-reading .answer-table-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;touch-action:pan-x pan-y}
+.assistant-reading table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+.assistant-reading th,.assistant-reading td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;min-width:80px}
+.assistant-reading th{background:var(--soft);font-weight:650}
+.assistant-reading tr:last-child td{border-bottom:0}
+.assistant-reading .answer-sources{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.assistant-reading .answer-sources h3{font-size:13px;letter-spacing:.025em;color:var(--muted);margin:0 0 7px;font-weight:650}
+.assistant-reading .answer-sources ol{margin:0;padding-left:23px;font-size:13px;color:var(--muted)}
+.assistant-reading .answer-sources li{margin:0;padding:0}
+.assistant-reading .answer-source-link{display:block;padding:7px 0;color:var(--ink);font-weight:550;text-decoration:none;line-height:1.35}
+.assistant-reading .answer-source-link small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+.assistant-reading>:last-child{margin-bottom:0}
+/* Floating controls only: the message layer extends behind them without a mask or blur. */
+#app.agent-layout .topbar,#app.agent-layout .chat-composer{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+#app.agent-layout .topbar::before,#app.agent-layout .topbar::after,#app.agent-layout .chat-composer::before,#app.agent-layout .chat-composer::after,#app.agent-layout .bottom-fade{display:none!important;content:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+#app.agent-layout .chat-log{grid-row:1 / -1;align-self:stretch;max-height:100%;-webkit-mask-image:none;mask-image:none;filter:none}
+#app.agent-layout .topbar button,#app.agent-layout .chat-composer form{pointer-events:auto}
+#app.agent-layout .chat-composer form,#app.agent-layout nav,#app.agent-layout .brand-label,#app.agent-layout #home-button,#app.agent-layout #profile-button{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app.agent-layout .chat-composer .chat-status:not(:empty){width:fit-content;max-width:100%;margin:0 auto 4px;padding:4px 10px;border-radius:12px;background:var(--card)}
+#app.agent-layout .chat-composer .chat-status:empty{display:none}
+#app.agent-layout.drawer-open .chat-composer form,#app.agent-layout.drawer-open .topbar button{pointer-events:none}
+
+/* Clear Liquid Glass: only the three small controls, never the message layer. */
+#app.shared-chrome{
+ --liquid-rgb:255,255,255;
+ --liquid-rim:rgba(120,126,138,.28);
+ --liquid-specular:rgba(255,255,255,.85);
+ --liquid-lower:rgba(255,255,255,.30);
+ --liquid-depth:rgba(20,24,32,.045);
+ --liquid-menu-alpha:.22;
+ --liquid-title-alpha:.24;
+ --liquid-input-alpha:.19;
+}
+@media(min-width:0px){
+ #app.shared-chrome{
+  --liquid-rgb:52,54,60;
+  --liquid-rim:rgba(226,233,248,.25);
+  --liquid-specular:rgba(255,255,255,.25);
+  --liquid-lower:rgba(255,255,255,.09);
+  --liquid-depth:rgba(0,0,0,.15);
+  --liquid-menu-alpha:.32;
+  --liquid-title-alpha:.34;
+  --liquid-input-alpha:.29;
+ }
+}
+#app.shared-chrome #home-button{--liquid-alpha:var(--liquid-menu-alpha)}
+#app.shared-chrome .brand-label{--liquid-alpha:var(--liquid-title-alpha)}
+#app.agent-layout .chat-composer form{--liquid-alpha:var(--liquid-input-alpha)}
+#app.shared-chrome #home-button,
+#app.shared-chrome .brand-label,
+#app.agent-layout .chat-composer form{
+ background:var(--card);
+ background:rgba(var(--liquid-rgb),var(--liquid-alpha));
+ border:1px solid var(--liquid-rim);
+ color:var(--ink);
+ box-shadow:inset 0 1px 1px var(--liquid-specular),inset 0 -1px 1px var(--liquid-lower),0 2px 8px var(--liquid-depth);
+ -webkit-backdrop-filter:blur(7px) saturate(135%);
+ backdrop-filter:blur(7px) saturate(135%);
+}
+#app.shared-chrome #home-button{border-radius:50%}
+#app.shared-chrome .brand-label{border-radius:999px}
+#app.agent-layout .chat-composer form{border-radius:32px}
+#app.agent-layout .chat-composer form.composer-expanded{border-radius:25px}
+#app.agent-layout .chat-composer textarea{background:transparent;color:var(--ink)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.agent-layout .chat-composer form{background:var(--card)}
+}
+@media(prefers-reduced-transparency:reduce){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.agent-layout .chat-composer form{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+
+
+/* Full-screen document flow: fixed roots can clip installed iOS PWAs.
+   Do not reintroduce percentage heights or fixed positioning on the shell. */
+:root{--shell-height:100dvh}
+@media(display-mode:standalone),(display-mode:fullscreen){:root{--shell-height:100vh}}
+html:has(#app:not([hidden])),body:has(#app:not([hidden])){
+ height:var(--shell-height);min-height:var(--shell-height);max-height:none;
+ width:100%;max-width:none;margin:0;padding:0;border:0;overflow:hidden!important;
+ overscroll-behavior:none;background:var(--surface)
+}
+body:has(#app:not([hidden])){position:relative;inset:auto}
+#app.shared-chrome:not(.drawer-open):not(.agent-typing):not(.keyboard-open),#app.settings-layout:not(.keyboard-open){
+ position:relative;inset:auto;width:100%;height:var(--shell-height);max-height:none;min-height:0;max-width:none;
+ margin:0;padding:0;border:0;border-radius:0;overflow:hidden
+}
+#app.shared-chrome.drawer-open,#app.shared-chrome.drawer-open:not(.agent-layout){
+ position:relative;inset:auto;height:var(--drawer-frozen-height,var(--shell-height));max-height:none
+}
+.agent-drawer,.drawer-shade{position:absolute}
+#app.agent-layout .chat-log{
+ position:absolute;inset:0;grid-column:auto;grid-row:auto;
+ width:100%;height:auto;max-height:none;max-width:none;margin:0;
+ padding-left:max(var(--gutter),env(safe-area-inset-left));
+ padding-right:max(var(--gutter),env(safe-area-inset-right));
+ padding-top:calc(116px + env(safe-area-inset-top));
+ padding-bottom:calc(var(--composer-height,60px) + 95px + env(safe-area-inset-bottom));
+ background:transparent;box-sizing:border-box;overflow-y:auto;overflow-x:hidden
+}
+#app.agent-layout .chat-log>.bubble,#app.agent-layout .chat-log>.chat-choices,#app.agent-layout .chat-log>.chat-confirm{flex:none}
+#app.agent-layout .chat-log:has(>.welcome:only-child){position:relative;inset:auto;grid-column:1;grid-row:2;width:100%;height:auto;max-height:100%;padding:12px var(--gutter)}
+#app.agent-layout.agent-typing .chat-log{padding-bottom:calc(var(--composer-height,60px) + 8px)}
+#app.agent-layout.agent-typing .chat-log:has(>.welcome:only-child){padding:8px var(--gutter)}
+#app.shared-chrome .topbar,#app.shared-chrome:not(.agent-layout) .topbar{background:transparent;border:0}
+#app.shared-chrome .topbar::before,#app.shared-chrome .topbar::after{display:none!important}
+#app.shared-chrome:not(.agent-layout) #page{max-width:none}
+#app.shared-chrome:not(.agent-layout) #page>.page-host{max-width:720px;margin-inline:auto}
+@media(min-width:721px){#app.agent-layout .chat-log{padding-inline:max(var(--gutter),calc((100% - 680px)/2))}}
+
+/* Experimental WebKit status-bar color sampling workaround.
+   Empty text-clipped surface: no visible fill, no layout space, no hit testing.
+   Preserve the validated 9.14 full-height shell and keyboard sizing. */
+.ios-status-edge{display:none}
+@media (display-mode:standalone){
+ @supports (-webkit-touch-callout:none){
+  body:has(#app:not([hidden]))>.ios-status-edge{
+   display:block;position:fixed;inset:0 0 auto;height:11px;
+   background-color:var(--surface);
+   -webkit-background-clip:text;background-clip:text;
+   pointer-events:none;z-index:9999;
+  }
+  body.drawer-lock>.ios-status-edge{background-color:var(--drawer-bg)}
+  body:has(#app.settings-layout:not([hidden]))>.ios-status-edge{background-color:var(--settings-bg)}
+ }
+}
+
+/* Agent photo attachments: one compact plus and a removable thumbnail. */
+#app.agent-layout .chat-composer form{display:flex;align-items:flex-end;gap:6px}
+#app.agent-layout .chat-composer form textarea{flex:1;min-width:0;width:0}
+#app.agent-layout .chat-composer .chat-attach{flex:0 0 38px;width:38px;height:38px;min-width:38px;min-height:38px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;padding:7px;box-shadow:none}
+#app.agent-layout .chat-attach svg{width:24px;height:24px}
+#app.agent-layout .chat-photo-preview{position:relative;width:76px;height:76px;margin:0 auto 6px 12px;pointer-events:auto}
+#app.agent-layout .chat-photo-preview[hidden]{display:none!important}
+#app.agent-layout .chat-photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+#app.agent-layout .chat-photo-remove{position:absolute;top:2px;right:2px;min-width:28px;min-height:28px;width:28px;height:28px;padding:0;border-radius:50%;background:var(--surface);color:var(--ink)}
+#app.agent-layout .chat-sent-photo{display:block;width:min(240px,100%);max-height:300px;object-fit:contain;border-radius:14px;margin:0 0 8px auto}
+#app.agent-layout .chat-photo-load{display:block;border:1px solid var(--lg-rim);border-radius:18px;padding:8px 12px;background:transparent;color:var(--ink);margin-bottom:8px}
+
+#app.agent-layout .chat-photo-preview{display:flex;width:auto;height:auto;max-width:100%;gap:8px;margin:0 12px 6px;overflow-x:auto;scrollbar-width:none}
+#app.agent-layout .chat-photo-tile{position:relative;flex:0 0 76px;width:76px;height:76px}
+#app.agent-layout .chat-sent-photos{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#app.agent-layout .chat-sent-photos .chat-sent-photo{width:min(105px,100%);height:auto;max-height:160px;margin:0 0 8px;object-fit:contain}
+#app.agent-layout .chat-sent-photos .chat-sent-photo:only-child{width:min(240px,100%);max-height:300px}
+
+/* Compact composer: controls never create extra rows above or below the text. */
+#app.agent-layout .chat-composer form,
+#app.agent-layout .chat-composer form.composer-expanded{
+ display:flex;flex-wrap:nowrap;align-items:flex-end;gap:5px;
+ padding:3px 5px;min-height:48px;box-sizing:border-box
+}
+#app.agent-layout .chat-composer form textarea,
+#app.agent-layout .chat-composer form.composer-expanded textarea{
+ flex:1 1 0%;width:0;min-width:0;min-height:0;max-height:none;
+ padding:7px 0;line-height:22px;box-sizing:border-box;margin:0;
+}
+#app.agent-layout .chat-composer .chat-attach{flex:0 0 38px;align-self:flex-end;margin:0 0 2px}
+#app.agent-layout .chat-composer form button.primary{flex:0 0 42px;margin:0;align-self:flex-end}
+#app.agent-layout .chat-composer form input[type=file][hidden]{display:none!important}
+
+/* Response provenance is secondary metadata, never part of the answer text. */
+.assistant-reading>.answer-origin{display:block;margin:8px 0 0;color:var(--muted);font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.01em;text-align:left}
+
+/* Visual hierarchy inside Agent, with no extra labels or duplicated amounts. */
+#app.agent-layout .assistant-reading .answer-emphasis{font-weight:750;color:var(--gold)}
+#app.agent-layout .assistant-reading>h3 .answer-emphasis{color:inherit}
+#app.agent-layout .coach-highlight{display:grid;gap:3px;align-items:start}
+#app.agent-layout .coach-highlight-amount{font-size:clamp(30px,8.5vw,42px);line-height:1.1;letter-spacing:-.045em;font-weight:720;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+#app.agent-layout .coach-highlight-result{font-size:19px;font-weight:680;line-height:1.25;color:var(--ink)}
+#app.agent-layout .coach-saving .coach-highlight-amount,#app.agent-layout .coach-saving .coach-highlight-result{color:var(--gold)}
+#app.agent-layout .coach-merchant{font-size:14px;color:var(--muted)}
+#app.agent-layout .coach-purchase-amount{font-size:25px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}

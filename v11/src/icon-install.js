@@ -1,0 +1,1 @@
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const s=document.body.dataset.icon;location.replace('./?icon='+(s==='dark'?'dark':'light'));}

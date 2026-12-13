@@ -1,0 +1,159 @@
+
+/* Unified Liquid Glass — shared material tokens, not a full-screen effect.
+   Blur is confined to floating controls and modal surfaces. Scrolling
+   content, lists and forms use lightweight translucent material instead. */
+:root{
+ --lg-rgb:255,255,255;--lg-rim:rgba(120,126,138,.25);--lg-light:rgba(255,255,255,.92);
+ --lg-depth:rgba(20,24,32,.06);--lg-selected:rgba(25,30,40,.075);
+ --lg-panel:rgba(var(--lg-rgb),.62);--lg-control:rgba(var(--lg-rgb),.26);
+ --lg-field:rgba(115,120,135,.065);--lg-modal:rgba(250,250,252,.78);
+ --lg-radius:24px;--lg-danger:#bc2934;
+}
+@media(min-width:0px){
+ :root{--lg-rgb:58,60,68;--lg-rim:rgba(226,233,248,.19);--lg-light:rgba(255,255,255,.12);
+ --lg-depth:rgba(0,0,0,.19);--lg-selected:rgba(255,255,255,.12);
+ --lg-panel:rgba(var(--lg-rgb),.36);--lg-control:rgba(var(--lg-rgb),.30);
+ --lg-field:rgba(255,255,255,.07);--lg-modal:rgba(33,34,39,.86);--lg-danger:#ff8188}
+}
+/* Floating chrome: same visual material across all tabs. */
+#app.shared-chrome nav,#app.agent-layout nav,#app .topbar .profile-button,
+#app .settings-icon-button,.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{
+ background:var(--lg-control);border:1px solid var(--lg-rim);
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth);
+ -webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);
+}
+#app.shared-chrome nav button[aria-current=page]{background:var(--lg-selected);box-shadow:inset 0 1px 1px var(--lg-light)}
+/* Content cards: no expensive blur on scrolling rows. */
+#app .organizer .panel:not(.goal-entry),#app .life-insights,#app .domain-summary,
+#app .domain-screen .domain-tool,#app .settings-group,#app .settings-shell .push-settings,
+#app .settings-permission,#app .intelligence-card,#app .intelligence-metric,
+#app .chat-confirm,#app .organizer form:not(.task-reminder-editor),
+#app .goal-categories,#app .life-grid{
+ background:var(--lg-panel);border:1px solid var(--lg-rim);border-radius:var(--lg-radius);
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth);
+}
+#app .settings-group{box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)!important}
+#app .goal-categories,#app .life-grid{padding-inline:14px}
+#app .life-grid .tile,#app .settings-row,#app .category-row{background:transparent;box-shadow:none}
+#app .organizer .goal-entry{background:transparent;box-shadow:none}
+#app .life-symbol,#app .empty-symbol{background:var(--lg-field);border:1px solid var(--lg-rim);box-shadow:inset 0 1px 1px var(--lg-light)}
+/* Form elements and segmented controls. Preserve native switches and checkboxes. */
+#app .organizer .tabs,#app .settings-tabs,#app .settings-search,
+#app .organizer input:not([type=checkbox]):not([type=radio]),
+#app .organizer select,#app .organizer textarea,#login input:not([type=checkbox]):not([type=radio]){
+ background:var(--lg-field);border:1px solid var(--lg-rim);box-shadow:inset 0 1px 1px var(--lg-light);color:var(--ink)
+}
+#app .organizer .tabs,#app .settings-tabs,#app .settings-search{border-radius:24px}
+#app .organizer .tabs button[aria-pressed=true],#app .settings-tabs button[aria-pressed=true]{background:var(--lg-panel);box-shadow:inset 0 1px 1px var(--lg-light),0 1px 4px var(--lg-depth);color:var(--ink)}
+#app .settings-search input{background:transparent;border:0;box-shadow:none}
+#app .notes-screen.editing-note form,#app .notes-screen.editing-note form>input,#app .notes-screen.editing-note textarea{
+ background:transparent;border:0;box-shadow:none
+}
+#app .notes-screen.editing-note .actions{background:transparent}
+#app .round-add,#app .organizer .secondary,#app .welcome-prompts .choice,#app .chat-choices .choice,
+#app .chat-confirm-actions button:first-child{
+ background:var(--lg-control);border:1px solid var(--lg-rim);color:var(--ink);
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 6px var(--lg-depth)
+}
+#app .round-add{border-radius:50%}
+#app .organizer .secondary,#app .chat-confirm-actions button:first-child{border-radius:22px}
+#app .organizer .primary,#login .primary{border-radius:24px;box-shadow:inset 0 1px 1px rgba(255,255,255,.18)}
+/* Sheets and menus: only their own surface is blurred. */
+.action-sheet-surface,.action-menu-popover{
+ background:var(--lg-modal);border:1px solid var(--lg-rim);
+ box-shadow:inset 0 1px 1px var(--lg-light),0 8px 32px var(--lg-depth);
+ -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)
+}
+.action-sheet::backdrop{background:rgba(0,0,0,.13);-webkit-backdrop-filter:none;backdrop-filter:none}
+.sheet-action.destructive{color:var(--lg-danger)}
+/* Keep header and conversation unobstructed. Never apply glass to the
+   viewport, chat log, page container or a full-width status-area overlay. */
+@media(prefers-reduced-transparency:reduce){
+ #app.shared-chrome nav,#app.agent-layout nav,#app .topbar .profile-button,#app .settings-icon-button,
+ .agent-drawer .drawer-settings,.agent-drawer .drawer-footer input,.action-sheet-surface,.action-menu-popover{
+ background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ :root{--lg-panel:var(--card);--lg-control:var(--card);--lg-field:var(--soft)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #app.shared-chrome nav,#app.agent-layout nav,#app .topbar .profile-button,#app .settings-icon-button,
+ .agent-drawer .drawer-settings,.agent-drawer .drawer-footer input,.action-sheet-surface,.action-menu-popover{background:var(--card)}
+}
+
+/* One identical floating header and navigation across the five main tabs.
+   The Agent is the reference; page-specific layout only determines grid row. */
+#app.shared-chrome .topbar{
+ background:transparent;border:0;box-shadow:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;
+}
+#app.shared-chrome .topbar::before,#app.shared-chrome .topbar::after{
+ display:none!important;content:none;background:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none
+}
+#app.shared-chrome .topbar button{pointer-events:auto}
+#app.shared-chrome.drawer-open .topbar button{pointer-events:none}
+#app.shared-chrome #home-button,#app.shared-chrome .brand-label{
+ background:rgba(var(--liquid-rgb),var(--liquid-alpha));
+ border:1px solid var(--liquid-rim);color:var(--ink);
+ box-shadow:inset 0 1px 1px var(--liquid-specular),inset 0 -1px 1px var(--liquid-lower),0 2px 8px var(--liquid-depth);
+ -webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%)
+}
+#app.shared-chrome #home-button{--liquid-alpha:var(--liquid-menu-alpha);width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;padding:11px}
+#app.shared-chrome .brand-label{--liquid-alpha:var(--liquid-title-alpha);border-radius:999px;padding:7px 15px;margin:-3px 0 0;font-size:15px;font-weight:650;line-height:1.2;max-width:190px}
+#app.shared-chrome nav{
+ background:var(--lg-control);border:1px solid var(--lg-rim);
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth);
+ -webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);
+ width:calc(100% - 44px);max-width:500px;min-height:64px;padding:4px;gap:1px;
+ border-radius:40px;margin:0 0 calc(6px + env(safe-area-inset-bottom))
+}
+#app.shared-chrome nav button{height:54px;min-height:54px;border-radius:32px;padding:0;gap:0;color:var(--ink)}
+#app.shared-chrome nav button span{display:none}
+#app.shared-chrome nav button svg{width:27px;height:27px;stroke-width:1.9}
+#app.shared-chrome nav button[aria-current=page]{background:var(--lg-selected);box-shadow:inset 0 1px 1px var(--lg-light)}
+@media(max-width:350px){
+ #app.shared-chrome nav{width:calc(100% - 28px)}
+ #app.shared-chrome nav button svg{width:24px;height:24px}
+}
+@media(prefers-reduced-transparency:reduce){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.shared-chrome nav{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,#app.shared-chrome nav{background:var(--card)}
+}
+
+/* Optical clarity: a glass edge, not a filter over the scrolling text.
+   No tint in the interior of floating controls, so the content behind
+   keeps its original contrast. The selection is an outlined capsule. */
+#app.shared-chrome #home-button,#app.shared-chrome .brand-label,
+#app.shared-chrome nav,#app.shared-chrome .topbar .profile-button,
+#app.agent-layout .chat-composer form,#app .settings-icon-button,
+.agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{
+ background:transparent;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ box-shadow:inset 0 1px 1px var(--lg-light),0 2px 8px var(--lg-depth)
+}
+#app.shared-chrome nav button[aria-current=page]{
+ background:transparent;
+ box-shadow:inset 0 0 0 1px var(--lg-rim),inset 0 1px 1px var(--lg-light),0 1px 3px var(--lg-depth)
+}
+/* The modal retains its readable tinted surface, without filtering the page. */
+dialog.thread-context,.action-sheet-surface,.action-menu-popover{
+ -webkit-backdrop-filter:none;backdrop-filter:none
+}
+@media(prefers-reduced-transparency:reduce){
+ #app.shared-chrome #home-button,#app.shared-chrome .brand-label,
+ #app.shared-chrome nav,#app.shared-chrome .topbar .profile-button,
+ #app.agent-layout .chat-composer form,#app .settings-icon-button,
+ .agent-drawer .drawer-settings,.agent-drawer .drawer-footer input{background:var(--card)}
+ #app.shared-chrome nav button[aria-current=page]{background:var(--soft)}
+}
+
+/* Stable title capsule dimensions, regardless of the active page or thread. */
+:root{--page-title-width:180px;--page-title-height:34px}
+#app.shared-chrome .brand-label{
+ display:block;box-sizing:border-box;width:var(--page-title-width);max-width:var(--page-title-width);
+ height:var(--page-title-height);min-height:var(--page-title-height);flex:none;
+ padding:0 10px;line-height:calc(var(--page-title-height) - 2px);
+ text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
