@@ -19,3 +19,25 @@
 :root{--nav-bottom:33px;--shell-height:100dvh}
 @media(display-mode:standalone),(display-mode:fullscreen){:root{--shell-height:100vh}html,body{height:100vh;min-height:100vh;max-height:100vh}#app:not(.agent-typing){height:100vh;min-height:0;max-height:100vh}}
 html,body{padding:0;margin:0;overscroll-behavior:none}#app,#page,.page-host{touch-action:pan-y}#app nav{bottom:33px}#app .chat{padding-bottom:96px}#app.agent-typing .chat{padding-bottom:4px}#app .task-add{bottom:96px}.agent-drawer{padding-bottom:38px;height:var(--drawer-visible-height,var(--shell-height));touch-action:pan-y}.drawer-scroll,.chat-log,.task-screen{touch-action:pan-y;overscroll-behavior-x:none}.week-strip{touch-action:pan-y}.chat-composer textarea{touch-action:auto}
+
+/* V11.5 — floating iOS glass composer, with a gradual message fade underneath. */
+#app[data-screen="agent"] .chat{--chat-dock:96px}
+#app[data-screen="agent"].agent-typing .chat{--chat-dock:4px}
+#app[data-screen="agent"] .chat-log:not(:has(>.welcome:only-child)){
+ position:absolute;inset:0;flex:none;z-index:0;
+ padding-bottom:calc(var(--chat-dock) + var(--composer-height,48px) + 22px);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - var(--chat-dock) - 68px),rgba(0,0,0,.72) calc(100% - var(--chat-dock) - 28px),transparent calc(100% - var(--chat-dock) + 2px),transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - var(--chat-dock) - 68px),rgba(0,0,0,.72) calc(100% - var(--chat-dock) - 28px),transparent calc(100% - var(--chat-dock) + 2px),transparent 100%);
+}
+#app[data-screen="agent"] .chat-log:has(>.welcome:only-child){-webkit-mask-image:none;mask-image:none}
+#app[data-screen="agent"] .chat-composer{z-index:2;pointer-events:none}
+#app[data-screen="agent"] .chat-composer>*{pointer-events:auto}
+#app[data-screen="agent"] .chat-composer form{
+ background:linear-gradient(155deg,rgba(255,255,255,.64),rgba(249,249,251,.23) 52%,rgba(255,255,255,.43));
+ -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+ border:1px solid rgba(173,173,180,.34);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(255,255,255,.7),0 3px 12px rgba(25,25,35,.065);
+ border-radius:26px;
+}
+#app[data-screen="agent"] .chat-composer textarea{background:transparent}
+@media(prefers-reduced-transparency:reduce){#app[data-screen="agent"] .chat-composer form{background:#fafafa;-webkit-backdrop-filter:none;backdrop-filter:none}}
