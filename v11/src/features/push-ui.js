@@ -7,7 +7,7 @@ async function call(action,id){const token=await validAccessToken();if(!token)th
 function bytes(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0));}
 async function findDevice(sub){if(!sub)return null;const rows=await data('personal_push_devices','?select=*&endpoint=eq.'+encodeURIComponent(sub.endpoint)+'&limit=1');return rows[0]||null;}
 export async function disableDevice(){if(!supported())return;const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(!sub)return;const d=await findDevice(sub);if(d)await data('personal_push_devices',idQuery(d.id),'DELETE');await sub.unsubscribe();}
-const defaults={tasks:false,goals:false,insights:false,reminder_hour:8,quiet_start:22,quiet_end:7};
+const defaults={tasks:false,goals:false,insights:false,reminder_hour:8,quiet_start:22,quiet_end:7,daily_enabled:true,quiet_enabled:true};
 const fields=Object.keys(defaults);
 const values=p=>Object.fromEntries(fields.map(k=>[k,p[k]]));
 const enabled=p=>p.tasks||p.goals||p.insights;
@@ -41,20 +41,20 @@ export async function restorePushPreferences(){
 export function renderPush(root){
  const panel=node('section','','notification-settings'),status=node('p','','notification-status'),tasks=node('input'),goals=node('input'),insights=node('input'),hour=node('select'),quietStart=node('select'),quietEnd=node('select');
  status.setAttribute('role','status');
- const controls=[tasks,goals,insights,hour,quietStart,quietEnd];
+ const daily=node('input'),quiet=node('input');daily.type=quiet.type='checkbox';daily.className=quiet.className='figma-switch';daily.setAttribute('role','switch');quiet.setAttribute('role','switch');const controls=[tasks,goals,insights,daily,quiet,hour,quietStart,quietEnd];
  const group=(title)=>{const section=node('section','','notification-section'),card=node('div','','settings-group');section.append(node('h2',title),card);panel.append(section);return card;};
  const row=(card,label,control,detail='')=>{const line=node('label','','notification-row'),copy=node('span','','settings-copy');copy.append(node('strong',label));if(detail)copy.append(node('small',detail));line.append(copy,control);card.append(line);};
  for(const c of [tasks,goals,insights]){c.type='checkbox';c.setAttribute('role','switch');}
  for(const select of [hour,quietStart,quietEnd])for(let h=0;h<24;h++){const o=node('option',String(h).padStart(2,'0')+':00');o.value=String(h);select.append(o);}
  const types=group('Alertes');row(types,'Tâches',tasks);row(types,'Objectifs',goals);row(types,'Recommandations',insights);for(const c of [tasks,goals,insights])c.className='figma-switch';
- const reminders=group('');row(reminders,'Rappel quotidien',node('span',''));row(reminders,'Heure du rappel',hour);
- const silence=group('');row(silence,'Heures silencieuses',node('span',''));row(silence,'Début',quietStart);row(silence,'Fin',quietEnd);
+ const reminders=group('');row(reminders,'Rappel quotidien',daily);row(reminders,'Heure du rappel',hour);
+ const silence=group('');row(silence,'Heures silencieuses',quiet);row(silence,'Début',quietStart);row(silence,'Fin',quietEnd);
  for(const sel of [hour,quietStart,quietEnd]){const wrap=node('div','','time-stepper'),minus=node('button','−'),plus=node('button','+');minus.type=plus.type='button';minus.setAttribute('aria-label','Diminuer l’heure');plus.setAttribute('aria-label','Augmenter l’heure');sel.replaceWith(wrap);wrap.append(minus,sel,plus);minus.onclick=()=>{if(sel.disabled)return;sel.value=String((Number(sel.value)+23)%24);sel.dispatchEvent(new Event('change'))};plus.onclick=()=>{if(sel.disabled)return;sel.value=String((Number(sel.value)+1)%24);sel.dispatchEvent(new Event('change'))};for(const o of sel.options)o.textContent=Number(o.value)+' h 00';}
  panel.append(status);root.append(panel);
  let prefs=null,busy=false;const identity=sessionIdentity();const active=()=>panel.isConnected&&guard(identity);
  const lock=state=>{for(const c of controls)c.disabled=state;};
- function display(d){tasks.checked=!!d.tasks;goals.checked=!!d.goals;insights.checked=!!d.insights;hour.value=d.reminder_hour;quietStart.value=d.quiet_start;quietEnd.value=d.quiet_end;}
- const keys=new Map([[tasks,'tasks'],[goals,'goals'],[insights,'insights'],[hour,'reminder_hour'],[quietStart,'quiet_start'],[quietEnd,'quiet_end']]);
+ function display(d){tasks.checked=!!d.tasks;goals.checked=!!d.goals;insights.checked=!!d.insights;hour.value=d.reminder_hour;quietStart.value=d.quiet_start;quietEnd.value=d.quiet_end;daily.checked=d.daily_enabled!==false;quiet.checked=d.quiet_enabled!==false;}
+ const keys=new Map([[tasks,'tasks'],[goals,'goals'],[insights,'insights'],[hour,'reminder_hour'],[quietStart,'quiet_start'],[quietEnd,'quiet_end'],[daily,'daily_enabled'],[quiet,'quiet_enabled']]);
  display(defaults);lock(true);
  function permissionStatus(){return !supported()?'Installe l’application sur ton écran d’accueil pour recevoir les notifications.':Notification.permission==='denied'?'Préférences conservées. Autorise les notifications dans les réglages iOS.':Notification.permission!=='granted'&&enabled(prefs||defaults)?'Préférences conservées. Autorise les notifications sur cet appareil.':'';}
  const activate=node('button','Autoriser sur cet appareil','primary');activate.type='button';activate.hidden=true;panel.append(activate);
@@ -65,7 +65,7 @@ export function renderPush(root){
  async function save(control){
  if(busy||!active()||!prefs)return;
  const key=keys.get(control),value=control.type==='checkbox'?control.checked:Number(control.value),next={...prefs,[key]:value};
- const h=next.reminder_hour,a=next.quiet_start,b=next.quiet_end;if(a!==b&&(a<b?h>=a&&h<b:h>=a||h<b)){display(prefs);status.textContent='Le rappel doit être en dehors des heures silencieuses.';return;}
+ const h=next.reminder_hour,a=next.quiet_start,b=next.quiet_end;if(next.daily_enabled!==false&&next.quiet_enabled!==false&&a!==b&&(a<b?h>=a&&h<b:h>=a||h<b)){display(prefs);status.textContent='Le rappel doit être en dehors des heures silencieuses.';return;}
  busy=true;lock(true);
  // Request permission during the user's gesture, independently of storing preferences.
  let permissionJob=null;if(control.type==='checkbox'&&value&&supported()&&Notification.permission==='default'){try{permissionJob=Notification.requestPermission().catch(()=>null);}catch{}}

@@ -1,11 +1,11 @@
-import './core/figma-press.js?v=11.2';
+import './core/figma-press.js?v=11.3';
 import './features/app-icon.js?v=9.83';
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.2';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.3';
 import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
 import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice,restorePushPreferences} from './features/push-ui.js?v=10.14';import {resumeBankLink,recoverBank} from './features/bank-connector.js?v=9.78';
-import {render} from './views.js?v=11.2';
+import {render} from './views.js?v=11.3';
 import {icon as headerIcon} from './core/icons.js?v=9.64';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','tasks','finance','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent';const mounted=new Map();let preloadTimer=0,preloadEpoch=0;let mountedUser=null,threadId=null,threadTitle='Mon espace';
