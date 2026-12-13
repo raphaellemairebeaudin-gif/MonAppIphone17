@@ -1,6 +1,6 @@
 {
-  "name": "Mon espace",
-  "short_name": "Mon espace",
+  "name": "Mon espace — V11 Test",
+  "short_name": "V11 Test",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
