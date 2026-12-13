@@ -87,3 +87,18 @@ html.drawer-lock,body.drawer-lock{overflow:hidden}
 .figma-task-sheet .figma-primary{margin-top:43px}
 .task-add,.figma-close{transition:none}
 #settings-overlay:not([hidden]){background:rgba(16,16,20,.34)}
+
+/* V11.12: no browser-blue focus on touch; preserve a discreet keyboard focus ring. */
+html,body,button,input,textarea,select,a{-webkit-tap-highlight-color:transparent}
+button:focus,input:focus,textarea:focus,select:focus,a:focus{outline:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:none}
+.keyboard-navigation button:focus-visible,.keyboard-navigation input:focus-visible,.keyboard-navigation textarea:focus-visible,.keyboard-navigation select:focus-visible,.keyboard-navigation a:focus-visible{outline:2px solid #74747b;outline-offset:3px}
+button,nav{-webkit-user-select:none;user-select:none}
+#app nav{background:transparent;isolation:isolate}
+#app nav button{position:relative;z-index:1;background:transparent;transition:color .18s ease}
+#app nav button[aria-current=page]{background:transparent;color:#171717}
+#app nav .nav-glass-indicator{position:absolute;z-index:0;left:0;top:0;width:78px;height:48px;border-radius:28px;pointer-events:none;will-change:transform;background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(234,234,239,.40) 52%,rgba(255,255,255,.64));border:1px solid rgba(200,200,208,.42);box-shadow:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 2px rgba(255,255,255,.88),0 2px 9px rgba(26,26,36,.085);-webkit-backdrop-filter:blur(16px) saturate(175%);backdrop-filter:blur(16px) saturate(175%);transform-origin:center}
+#app nav .nav-glass-indicator[hidden]{display:none!important}
+#app nav button[aria-current=page] .nav-detail{stroke:#ebebeb}
+@media(max-width:365px){#app nav .nav-glass-indicator{width:70px}}
+@media(prefers-reduced-transparency:reduce){#app nav .nav-glass-indicator{background:#efeff2;-webkit-backdrop-filter:none;backdrop-filter:none}}

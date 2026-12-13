@@ -1,4 +1,4 @@
-import './core/figma-press.js?v=11.11';
+import './core/figma-press.js?v=11.12';
 import './features/app-icon.js?v=9.83';
 import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.11';
 import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
@@ -45,12 +45,30 @@ function openSettings(initial={}){
 }
 function showLogin(){cancelPreload();closeSettings(false);setMascotMood('neutral');launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','shared-chrome','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
 async function logout(){try{/* ne pas désabonner la PWA principale */}catch{if(!confirm('Impossible de désactiver les rappels de cet appareil. Se déconnecter quand même ?'))return;}const closing=signOut();showLogin();try{await closing;}catch{error.textContent='Session locale fermée. La révocation distante n’a pas pu être confirmée.';}}
+// A single physical glass indicator travels between the actual tab centers.
+const navGlassState={ready:false,motion:null,x:0};
+function updateNavGlass(page,animate=true){
+ const nav=app.querySelector('nav'),glass=nav?.querySelector('.nav-glass-indicator');if(!nav||!glass)return;
+ const buttons=[...nav.querySelectorAll('button[data-page]')],target=buttons.find(b=>b.dataset.page===page);
+ for(const b of buttons){if(b===target)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+ if(!target||!nav.clientWidth){glass.hidden=true;navGlassState.ready=false;return;}
+ const x=target.offsetLeft+(target.offsetWidth-glass.offsetWidth)/2;
+ let previous=navGlassState.x;
+ if(navGlassState.motion){const matrix=getComputedStyle(glass).transform;try{previous=new DOMMatrixReadOnly(matrix).m41}catch{}navGlassState.motion.cancel();navGlassState.motion=null;}
+ const move=navGlassState.ready&&animate&&Math.abs(previous-x)>.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&glass.animate;
+ glass.hidden=false;glass.style.transform='translate3d('+x+'px,0,0)';navGlassState.x=x;
+ if(move){const distance=Math.abs(x-previous),direction=Math.sign(x-previous),stretch=Math.min(1.24,1+distance/850);
+ const a=glass.animate([{transform:'translate3d('+previous+'px,0,0) scale(1)',offset:0},{transform:'translate3d('+(previous+(x-previous)*.38)+'px,0,0) scale('+stretch+',.91)',offset:.36},{transform:'translate3d('+(x+direction*3)+'px,0,0) scale(1.035,.98)',offset:.78},{transform:'translate3d('+x+'px,0,0) scale(1)',offset:1}],{duration:310,easing:'cubic-bezier(.22,.72,.2,1)'});navGlassState.motion=a;a.finished.then(()=>{if(navGlassState.motion===a)navGlassState.motion=null;},()=>{});}
+ navGlassState.ready=true;
+}
+window.addEventListener('resize',()=>{if(!app.hidden)updateNavGlass(app.dataset.screen,false)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app.hidden)updateNavGlass(app.dataset.screen,false)});
 function navigate(page,initialMessage=null){if(page==='life')page='gym';if(page==='profile'){openSettings(initialMessage||{});return;}if(!settingsOverlay.hidden&&page!=='agent')closeSettings(false);agentDrawer.close(false);closeActionMenu();const user=currentUser();if(!user){checkSession();return;}if(!pages.has(page))page='agent';
  if(mountedUser!==user.id){cancelPreload();root.replaceChildren();mounted.clear();mountedUser=user.id;threadId=null;threadTitle='Mon espace';}
  if(page===currentPage&&mounted.has(page)&&!initialMessage)return;
  const previous=mounted.get(currentPage);if(previous){if(!previous.host.hidden){previous.scroll=root.scrollTop;previous.host.querySelectorAll('details[open]').forEach(d=>d.open=false);if(previous.host.contains(document.activeElement))document.activeElement.blur();}previous.controller?.suspend?.();previous.host.hidden=true;previous.host.inert=true;}
  const order=['tasks','finance','agent','notes','gym','goals'];const direction=order.indexOf(page)>=order.indexOf(currentPage)?1:-1;currentPage=page;setMascotMood('neutral');app.classList.remove('agent-typing');app.style.removeProperty('--agent-visible-height');app.dataset.screen=page;document.querySelector('#screen-label').textContent=({agent:threadTitle,notes:'Notes',tasks:'Tâches',goals:'Objectifs',finance:'Finances',gym:'Gym',profile:'Paramètres'})[page];app.classList.toggle('agent-layout',page==='agent');app.classList.toggle('shared-chrome',page!=='profile');app.classList.toggle('settings-layout',page==='profile');
- for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+ updateNavGlass(page);
  let entry=mounted.get(page);const reusable=['agent','notes','tasks','finance','goals','gym'].includes(page);
  if(entry&&!reusable){entry.host.remove();mounted.delete(page);entry=null;}
  if(!entry){const host=document.createElement('div');host.className='page-host';host.dataset.view=page;root.append(host);entry={host,scroll:0};mounted.set(page,entry);entry.controller=render(page,host,user,logout,navigate,initialMessage,()=>navigate('agent'),threadId);}
