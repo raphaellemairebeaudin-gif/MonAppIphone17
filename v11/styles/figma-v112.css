@@ -51,3 +51,6 @@ html.drawer-lock,body.drawer-lock{overflow:hidden}
 
 /* V11.7: preserve vertical scrolling while capturing horizontal pans even on menu rows. */
 .agent-drawer,.drawer-scroll,.drawer-row,.drawer-footer{touch-action:pan-y}.agent-drawer[inert]{pointer-events:none}.drawer-shade:not([hidden]){touch-action:pan-y;pointer-events:auto}.drawer-shade{user-select:none;-webkit-user-select:none}.drawer-row{user-select:none;-webkit-user-select:none}
+
+/* Keep the magnifier and settings icons visually balanced. */
+.drawer-search-trigger svg{width:23px;height:23px;display:block;flex:none}
