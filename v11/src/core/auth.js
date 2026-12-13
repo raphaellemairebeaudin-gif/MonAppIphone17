@@ -12,7 +12,7 @@ async function request(path,options={}){
 function decodeStored(){try{const v=JSON.parse(read());return typeof v?.refresh==='string'&&typeof v?.uid==='string'?v:null;}catch{return null;}}
 function accept(data,remember,expected=null){
  if(typeof data.access_token!=='string'||typeof data.refresh_token!=='string'||!data.user?.id||!Number.isFinite(Number(data.expires_in))||Number(data.expires_in)<=0||(expected&&data.user.id!==expected))throw Error('Session invalide');
- session={token:data.access_token,refresh:data.refresh_token,user:{id:data.user.id,email:data.user.email},expires:Date.now()+Number(data.expires_in)*1000};
+ session={token:data.access_token,refresh:data.refresh_token,user:{id:data.user.id,email:data.user.email,phone:data.user.phone,user_metadata:data.user.user_metadata||{}},expires:Date.now()+Number(data.expires_in)*1000};
  persistent=remember&&write(JSON.stringify({refresh:session.refresh,uid:session.user.id}));
  return session.user;
 }
@@ -58,3 +58,5 @@ export async function signOut(){
  await locked(async()=>{if(token){await request('logout?scope=local',{method:'POST',headers:{Authorization:'Bearer '+token}});}else if(refresh){const data=await request('token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:refresh})});await request('logout?scope=local',{method:'POST',headers:{Authorization:'Bearer '+data.access_token}});}});
 }
 export function handleStorageChange(event){if((event.key===KEY||event.key===null)&&persistent){const stored=decodeStored();if(!stored||stored.uid!==session?.user.id){++generation;session=null;persistent=false;return true;}}return false;}
+
+export async function updateProfile(patch){const token=await validAccessToken();if(!token)throw Error('Session expirée');const before=sessionIdentity();const u=await request('user',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify(patch)});if(before.uid!==sessionIdentity()?.uid||before.generation!==sessionIdentity()?.generation)throw Error('Session modifiée');session.user.email=u.email;session.user.phone=u.phone;session.user.user_metadata=u.user_metadata||{};return session.user;}

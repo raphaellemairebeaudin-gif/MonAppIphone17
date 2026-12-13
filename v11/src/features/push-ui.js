@@ -46,9 +46,10 @@ export function renderPush(root){
  const row=(card,label,control,detail='')=>{const line=node('label','','notification-row'),copy=node('span','','settings-copy');copy.append(node('strong',label));if(detail)copy.append(node('small',detail));line.append(copy,control);card.append(line);};
  for(const c of [tasks,goals,insights]){c.type='checkbox';c.setAttribute('role','switch');}
  for(const select of [hour,quietStart,quietEnd])for(let h=0;h<24;h++){const o=node('option',String(h).padStart(2,'0')+':00');o.value=String(h);select.append(o);}
- const types=group('Alertes');row(types,'Tâches',tasks);row(types,'Objectifs',goals);row(types,'Recommandations',insights);
- const reminders=group('Rappel quotidien');row(reminders,'Heure du rappel',hour);
- const silence=group('Heures silencieuses');row(silence,'Début',quietStart);row(silence,'Fin',quietEnd);
+ const types=group('Alertes');row(types,'Tâches',tasks);row(types,'Objectifs',goals);row(types,'Recommandations',insights);for(const c of [tasks,goals,insights])c.className='figma-switch';
+ const reminders=group('');row(reminders,'Rappel quotidien',node('span',''));row(reminders,'Heure du rappel',hour);
+ const silence=group('');row(silence,'Heures silencieuses',node('span',''));row(silence,'Début',quietStart);row(silence,'Fin',quietEnd);
+ for(const sel of [hour,quietStart,quietEnd]){const wrap=node('div','','time-stepper'),minus=node('button','−'),plus=node('button','+');minus.type=plus.type='button';minus.setAttribute('aria-label','Diminuer l’heure');plus.setAttribute('aria-label','Augmenter l’heure');sel.replaceWith(wrap);wrap.append(minus,sel,plus);minus.onclick=()=>{if(sel.disabled)return;sel.value=String((Number(sel.value)+23)%24);sel.dispatchEvent(new Event('change'))};plus.onclick=()=>{if(sel.disabled)return;sel.value=String((Number(sel.value)+1)%24);sel.dispatchEvent(new Event('change'))};for(const o of sel.options)o.textContent=Number(o.value)+' h 00';}
  panel.append(status);root.append(panel);
  let prefs=null,busy=false;const identity=sessionIdentity();const active=()=>panel.isConnected&&guard(identity);
  const lock=state=>{for(const c of controls)c.disabled=state;};
