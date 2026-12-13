@@ -9,6 +9,7 @@ on:
       - 'assets/**'
       - '*.webmanifest'
       - 'ios/**'
+      - 'native/**'
       - '.github/workflows/build-ios.yml'
   workflow_dispatch:
 permissions:
@@ -27,8 +28,9 @@ jobs:
           xcrun --sdk iphoneos swiftc -parse-as-library -sdk "$sdk" -target arm64-apple-ios16.0 -O ios/MonEspace.swift -o "$app/MonEspace"
           cp ios/Info.plist "$app/Info.plist"
           mkdir -p "$app/Web"
-          cp -R index.html src styles assets *.webmanifest "$app/Web/"
+          cp -R index.html src styles assets native *.webmanifest "$app/Web/"
           test -s "$app/Web/src/app.js"
+          test -s "$app/Web/native/index.html"
           cp assets/app-icon-gold-edge-180.png "$app/AppIcon@3x.png"
           sips -z 120 120 "$app/AppIcon@3x.png" --out "$app/AppIcon@2x.png"
           plutil -lint "$app/Info.plist"
