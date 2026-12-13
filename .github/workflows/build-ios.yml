@@ -1,0 +1,30 @@
+name: Mon espace iPhone
+on:
+  push:
+    branches: [ios-sidestore]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iPhone app
+        run: |
+          set -euo pipefail
+          app="Payload/MonEspace.app"
+          mkdir -p "$app"
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos swiftc -parse-as-library -sdk "$sdk" -target arm64-apple-ios16.0 -O ios/MonEspace.swift -o "$app/MonEspace"
+          cp ios/Info.plist "$app/Info.plist"
+          cp v11/assets/app-icon-gold-edge-180.png "$app/AppIcon@3x.png"
+          sips -z 120 120 "$app/AppIcon@3x.png" --out "$app/AppIcon@2x.png"
+          plutil -lint "$app/Info.plist"
+          xcrun vtool -show-build "$app/MonEspace"
+          zip -qr MonEspace.ipa Payload
+          unzip -t MonEspace.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonEspace-iPhone
+          path: MonEspace.ipa
+          if-no-files-found: error
