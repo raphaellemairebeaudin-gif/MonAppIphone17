@@ -4,7 +4,7 @@ import {icon} from './core/icons.js';
 import {renderSettings} from './features/settings-ui.js?v=11.3';
 import {startMessage} from './features/goal-chat.js';
 import {renderGoals} from './features/goals-ui.js?v=9.63';
-import {renderTasks} from './features/tasks.js?v=11.3';
+import {renderTasks} from './features/tasks.js?v=11.11';
 import {renderNotes} from './features/notes.js?v=10.0';
 import {renderAgent} from './features/agent.js?v=11.3';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};

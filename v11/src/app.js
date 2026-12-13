@@ -1,11 +1,11 @@
-import './core/figma-press.js?v=11.8';
+import './core/figma-press.js?v=11.11';
 import './features/app-icon.js?v=9.83';
-import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.10';
+import {installAgentDrawer,installAgentKeyboard} from './core/agent-drawer.js?v=11.11';
 import {setMascotMood,animateIn} from './core/identity.js?v=10.8';
 import {closeActionMenu} from './core/ui.js?v=6.0';
 import {installViewport} from './core/viewport.js?v=9.41';
 import {signIn,signOut,currentUser,restoreSession,renewSession,handleStorageChange} from './core/auth.js';import {disableDevice,restorePushPreferences} from './features/push-ui.js?v=10.14';import {resumeBankLink,recoverBank} from './features/bank-connector.js?v=9.78';
-import {render} from './views.js?v=11.3';
+import {render} from './views.js?v=11.11';
 import {icon as headerIcon} from './core/icons.js?v=9.64';
 const launch=document.querySelector('#launch'),launchStatus=document.querySelector('#launch-status'),retry=document.querySelector('#launch-retry');let starting=false;
 const login=document.querySelector('#login'),app=document.querySelector('#app'),form=document.querySelector('#login-form'),error=document.querySelector('#error'),root=document.querySelector('#page');const pages=new Set(['agent','tasks','finance','profile']);let expiryTimer,checking=false,authEpoch=0,currentPage='agent';const mounted=new Map();let preloadTimer=0,preloadEpoch=0;let mountedUser=null,threadId=null,threadTitle='Mon espace';
@@ -40,8 +40,8 @@ function openSettings(initial={}){
   settingsMotion=settingsContent.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.22,.8,.22,1)',fill:'both'});
   const motion=settingsMotion;motion.finished.then(()=>{if(epoch===settingsEpoch&&settingsMotion===motion)stopSettingsMotion();},()=>{});
  }
- // The cover remains opaque while the drawer closes beneath it.
- settingsFrame=requestAnimationFrame(()=>{settingsFrame=requestAnimationFrame(()=>{settingsFrame=0;if(epoch!==settingsEpoch||settingsOverlay.hidden)return;agentDrawer.close(false,true);app.inert=true;});});
+ // Keep the real menu in place behind the sheet throughout both transitions.
+ agentDrawer.restoreBehindSettings();app.inert=true;
 }
 function showLogin(){cancelPreload();closeSettings(false);setMascotMood('neutral');launch.hidden=true;agentDrawer.close(false);closeActionMenu();++authEpoch;clearInterval(expiryTimer);app.hidden=true;app.classList.remove('agent-layout','shared-chrome','settings-layout','agent-typing','keyboard-open','drawer-open');app.inert=true;for(const el of [document.documentElement,document.body])el.classList.remove('agent-keyboard-lock','drawer-lock');for(const key of ['--agent-visible-height','--agent-visible-top','--keyboard-inset','--drawer-frozen-height'])app.style.removeProperty(key);currentPage='agent';for(const e of mounted.values())e.controller?.suspend?.();mounted.clear();mountedUser=null;threadId=null;threadTitle='Mon espace';root.replaceChildren();login.hidden=false;login.inert=false;form.reset();}
 async function logout(){try{/* ne pas désabonner la PWA principale */}catch{if(!confirm('Impossible de désactiver les rappels de cet appareil. Se déconnecter quand même ?'))return;}const closing=signOut();showLogin();try{await closing;}catch{error.textContent='Session locale fermée. La révocation distante n’a pas pu être confirmée.';}}
