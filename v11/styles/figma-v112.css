@@ -102,3 +102,6 @@ button,nav{-webkit-user-select:none;user-select:none}
 #app nav button[aria-current=page] .nav-detail{stroke:#ebebeb}
 @media(max-width:365px){#app nav .nav-glass-indicator{width:70px}}
 @media(prefers-reduced-transparency:reduce){#app nav .nav-glass-indicator{background:#efeff2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* V11.13: elastic liquid capsule, unchanged resting geometry. */
+#app nav .nav-glass-indicator{transform-origin:center center;overflow:hidden;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(230,230,236,.48) 54%,rgba(255,255,255,.72));box-shadow:inset 0 1px 1.5px rgba(255,255,255,.99),inset 0 -1px 2px rgba(255,255,255,.9),0 2px 9px rgba(26,26,36,.085)}
